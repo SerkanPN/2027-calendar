@@ -12,197 +12,229 @@ interface CalendarEngineTabProps {
 export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, onChangeConfig }) => {
   const allMonthsIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
+  const handleSetMonthCount = (count: 1 | 2 | 3 | 4 | 6 | 12) => {
+    let months: number[] = [];
+    if (count === 1) months = [config.activeSingleMonth || 0];
+    else if (count === 2) months = [0, 1];
+    else if (count === 3) months = [0, 1, 2];
+    else if (count === 4) months = [0, 1, 2, 3];
+    else if (count === 6) months = [0, 1, 2, 3, 4, 5];
+    else months = allMonthsIndices;
+
+    onChangeConfig((prev) => ({
+      ...prev,
+      monthCountPreset: count,
+      selectedMonths: months,
+    }));
+  };
+
+  const handleSelectSingleMonth = (mIdx: number) => {
+    onChangeConfig((prev) => ({
+      ...prev,
+      activeSingleMonth: mIdx,
+      selectedMonths: [mIdx],
+    }));
+  };
+
   const handleToggleMonth = (mIdx: number) => {
     onChangeConfig((prev) => {
       const exists = prev.selectedMonths.includes(mIdx);
       let updated: number[];
       if (exists) {
-        if (prev.selectedMonths.length === 1) return prev; // Keep at least one
+        if (prev.selectedMonths.length === 1) return prev; // At least one month must remain
         updated = prev.selectedMonths.filter((m) => m !== mIdx);
       } else {
         updated = [...prev.selectedMonths, mIdx].sort((a, b) => a - b);
       }
-      return { ...prev, selectedMonths: updated };
+      return {
+        ...prev,
+        monthCountPreset: 'custom',
+        selectedMonths: updated,
+      };
     });
-  };
-
-  const handleSelectAllMonths = () => {
-    onChangeConfig((prev) => ({ ...prev, selectedMonths: allMonthsIndices }));
-  };
-
-  const handleSelectH1 = () => {
-    onChangeConfig((prev) => ({ ...prev, selectedMonths: [0, 1, 2, 3, 4, 5] }));
-  };
-
-  const handleSelectH2 = () => {
-    onChangeConfig((prev) => ({ ...prev, selectedMonths: [6, 7, 8, 9, 10, 11] }));
   };
 
   return (
     <div className="space-y-6">
-      {/* SECTION 1: YEAR & LOCALE */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* SECTION 1: DYNAMIC MONTH COUNT PRESETS */}
+      <div>
+        <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1.5">
+          <CalendarDays className="w-3.5 h-3.5 text-amber-400" />
+          <span>Displayed Months (Adaptive Layout)</span>
+        </label>
+        <p className="text-xs text-neutral-400 mb-2.5">
+          The calendar layout and typography scale automatically based on your selection.
+        </p>
+
+        {/* Quick Month Count Selectors */}
+        <div className="grid grid-cols-3 gap-2 mb-3">
+          {[
+            { count: 1 as const, label: '1 Month (Hero)' },
+            { count: 2 as const, label: '2 Months' },
+            { count: 3 as const, label: '3 Months' },
+            { count: 4 as const, label: '4 Months' },
+            { count: 6 as const, label: '6 Months' },
+            { count: 12 as const, label: '12 Months (Full)' },
+          ].map((item) => {
+            const isSelected = config.selectedMonths.length === item.count;
+            return (
+              <button
+                key={item.count}
+                onClick={() => handleSetMonthCount(item.count)}
+                className={`py-2 px-2 text-xs font-semibold rounded-xl border transition-all text-center ${
+                  isSelected
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-sm'
+                    : 'bg-neutral-800/70 text-neutral-300 border-neutral-700/80 hover:bg-neutral-750'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* If 1 month selected: Choose which month */}
+        {config.selectedMonths.length === 1 && (
+          <div className="p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-1.5">
+            <label className="block text-xs font-medium text-amber-300">
+              Select Displayed Month:
+            </label>
+            <select
+              value={config.selectedMonths[0]}
+              onChange={(e) => handleSelectSingleMonth(parseInt(e.target.value))}
+              className="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none focus:border-amber-500"
+            >
+              {allMonthsIndices.map((i) => (
+                <option key={i} value={i}>
+                  {getMonthName(2027, i, config.locale || 'en-US', 'long')}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      {/* SECTION 2: CALENDAR YEAR & FIRST DAY OF WEEK */}
+      <div className="pt-4 border-t border-neutral-800 grid grid-cols-2 gap-3">
         <div>
           <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
             <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
-            <span>Yıl (Year)</span>
+            <span>Calendar Year</span>
           </label>
-          <input
-            type="number"
-            min={2020}
-            max={2050}
-            value={config.year}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({
-                ...prev,
-                year: parseInt(e.target.value) || 2026,
-              }))
-            }
-            className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500 font-mono font-bold transition-colors"
-          />
+          <div className="w-full bg-neutral-800/90 border border-neutral-700 text-amber-300 text-xs rounded-xl p-2.5 font-mono font-bold flex items-center justify-between">
+            <span>2027</span>
+            <span className="text-[10px] uppercase font-sans text-neutral-400">Locked</span>
+          </div>
         </div>
 
         <div>
           <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
             <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span>Takvim Dili</span>
+            <span>Week Starts On</span>
           </label>
           <select
-            value={config.locale}
+            value={config.weekStart}
             onChange={(e) => {
-              const selected = SUPPORTED_LOCALES.find((l) => l.code === e.target.value);
+              const ws = parseInt(e.target.value) as 0 | 1;
               onChangeConfig((prev) => ({
                 ...prev,
-                locale: e.target.value,
-                weekStart: selected ? selected.defaultStart : prev.weekStart,
+                weekStart: ws,
               }));
             }}
             className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500 transition-colors"
           >
-            {SUPPORTED_LOCALES.map((loc) => (
-              <option key={loc.code} value={loc.code}>
-                {loc.name}
-              </option>
-            ))}
+            <option value={0}>Sunday (US Standard)</option>
+            <option value={1}>Monday (ISO / European)</option>
           </select>
         </div>
       </div>
 
-      {/* SECTION 2: WEEK START DAY */}
-      <div className="pt-4 border-t border-neutral-800">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-1.5 block">
-          Haftanın İlk Günü (Week Start)
+      {/* SECTION 3: CALENDAR DISPLAY TOGGLES */}
+      <div className="pt-4 border-t border-neutral-800 space-y-3">
+        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 block mb-1">
+          Calendar Display Options
         </label>
-        <p className="text-xs text-neutral-500 mb-2.5">
-          Tarihlerin gün başlıklarıyla kusursuz eşleşmesini sağlar.
-        </p>
 
-        <div className="grid grid-cols-2 gap-2">
+        {/* Show/Hide Weekdays */}
+        <div className="flex items-center justify-between p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl">
+          <div>
+            <div className="text-xs font-medium text-neutral-200">Weekday Names (S, M, T...)</div>
+            <div className="text-[10px] text-neutral-400">Display header row above calendar numbers</div>
+          </div>
           <button
-            onClick={() => onChangeConfig((prev) => ({ ...prev, weekStart: 1 }))}
-            className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
-              config.weekStart === 1
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/50 shadow-xs'
-                : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
+            onClick={() => onChangeConfig((prev) => ({ ...prev, showWeekdays: !prev.showWeekdays }))}
+            className={`w-9 h-5 rounded-full transition-colors relative ${
+              config.showWeekdays ? 'bg-amber-500' : 'bg-neutral-700'
             }`}
           >
-            <div>Pazartesi (Monday)</div>
-            <div className="text-[10px] text-neutral-500 mt-0.5">TR / Avrupa Standart</div>
+            <span
+              className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                config.showWeekdays ? 'left-4.5' : 'left-0.5'
+              }`}
+            />
           </button>
+        </div>
 
+        {/* Text Shadow for Readability */}
+        <div className="flex items-center justify-between p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl">
+          <div>
+            <div className="text-xs font-medium text-neutral-200">High-Contrast Text Shadow</div>
+            <div className="text-[10px] text-neutral-400">Ensures dates are legible over bright photo areas</div>
+          </div>
           <button
-            onClick={() => onChangeConfig((prev) => ({ ...prev, weekStart: 0 }))}
-            className={`py-2 px-3 rounded-xl border text-xs font-medium transition-all ${
-              config.weekStart === 0
-                ? 'bg-amber-500/15 text-amber-300 border-amber-500/50 shadow-xs'
-                : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
+            onClick={() =>
+              onChangeConfig((prev) => ({ ...prev, textShadowEnabled: !prev.textShadowEnabled }))
+            }
+            className={`w-9 h-5 rounded-full transition-colors relative ${
+              config.textShadowEnabled ? 'bg-amber-500' : 'bg-neutral-700'
             }`}
           >
-            <div>Pazar (Sunday)</div>
-            <div className="text-[10px] text-neutral-500 mt-0.5">ABD / Global Standart</div>
+            <span
+              className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                config.textShadowEnabled ? 'left-4.5' : 'left-0.5'
+              }`}
+            />
           </button>
         </div>
       </div>
 
-      {/* SECTION 3: TOGGLES */}
-      <div className="pt-4 border-t border-neutral-800 space-y-2.5">
-        <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-          <input
-            type="checkbox"
-            checked={config.showWeekdays}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({ ...prev, showWeekdays: e.target.checked }))
-            }
-            className="rounded bg-neutral-800 border-neutral-700 text-amber-500 focus:ring-0"
-          />
-          <span>Haftanın gün isimlerini göster (P, S, Ç, P, C, C, P)</span>
-        </label>
-
-        <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-          <input
-            type="checkbox"
-            checked={config.showYearBadge}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({ ...prev, showYearBadge: e.target.checked }))
-            }
-            className="rounded bg-neutral-800 border-neutral-700 text-amber-500 focus:ring-0"
-          />
-          <span>Üstte zarif yıl rozetini göster (✦ {config.year} ✦)</span>
-        </label>
-      </div>
-
-      {/* SECTION 4: MONTH SELECTION */}
+      {/* SECTION 4: SELECT SPECIFIC MONTHS (FOR CUSTOM COMBINATIONS) */}
       <div className="pt-4 border-t border-neutral-800">
         <div className="flex items-center justify-between mb-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5">
-            <CalendarDays className="w-3.5 h-3.5 text-amber-400" />
-            <span>Görüntülenecek Aylar ({config.selectedMonths.length}/12)</span>
+          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300">
+            Customize Visible Months
           </label>
+          <div className="flex gap-2">
+            <button
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  monthCountPreset: 12,
+                  selectedMonths: allMonthsIndices,
+                }))
+              }
+              className="text-[11px] text-amber-400 hover:text-amber-300"
+            >
+              Select All
+            </button>
+          </div>
         </div>
 
-        {/* Quick select buttons */}
-        <div className="flex gap-1.5 mb-3">
-          <button
-            onClick={handleSelectAllMonths}
-            className="flex-1 py-1.5 px-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-[11px] rounded-lg border border-neutral-700 transition-colors"
-          >
-            Tüm 12 Ay
-          </button>
-          <button
-            onClick={handleSelectH1}
-            className="flex-1 py-1.5 px-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-[11px] rounded-lg border border-neutral-700 transition-colors"
-          >
-            1. Yarı (Oca-Haz)
-          </button>
-          <button
-            onClick={handleSelectH2}
-            className="flex-1 py-1.5 px-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-[11px] rounded-lg border border-neutral-700 transition-colors"
-          >
-            2. Yarı (Tem-Ara)
-          </button>
-        </div>
-
-        {/* 12 Months Checkbox Grid */}
-        <div className="grid grid-cols-3 gap-1.5">
-          {allMonthsIndices.map((mIdx) => {
-            const isChecked = config.selectedMonths.includes(mIdx);
-            const mName = getMonthName(config.year, mIdx, config.locale, 'short');
+        <div className="grid grid-cols-4 gap-1.5">
+          {allMonthsIndices.map((i) => {
+            const isSelected = config.selectedMonths.includes(i);
+            const mName = getMonthName(2027, i, config.locale || 'en-US', 'short');
             return (
               <button
-                key={mIdx}
-                onClick={() => handleToggleMonth(mIdx)}
-                className={`py-1.5 px-2 rounded-lg text-xs font-medium border flex items-center justify-between transition-all ${
-                  isChecked
-                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                    : 'border-neutral-800 bg-neutral-900/50 text-neutral-400 hover:border-neutral-700'
+                key={i}
+                onClick={() => handleToggleMonth(i)}
+                className={`py-1.5 px-1 text-xs rounded-lg border text-center transition-all ${
+                  isSelected
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                    : 'bg-neutral-850 text-neutral-400 border-neutral-800 hover:border-neutral-700'
                 }`}
               >
-                <span>{mName}</span>
-                {isChecked ? (
-                  <CheckSquare className="w-3.5 h-3.5 text-amber-400" />
-                ) : (
-                  <Square className="w-3.5 h-3.5 text-neutral-600" />
-                )}
+                {mName}
               </button>
             );
           })}

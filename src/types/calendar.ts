@@ -61,6 +61,7 @@ export interface PosterConfig {
   locale: string;
   weekStart: WeekStartDay;
   selectedMonths: number[]; // Array of month indices 0-11
+  monthCountPreset: 1 | 2 | 3 | 4 | 6 | 12 | 'custom';
   showWeekdays: boolean;
   showWeekNumbers: boolean;
   activeSingleMonth: number;
@@ -69,18 +70,20 @@ export interface PosterConfig {
   sizeId: string;
   orientation: 'portrait' | 'landscape' | 'square';
   
-  // Layout & Calendar Zone Style (Requested: Blur vs Solid vs Direct Overlay)
+  // Layout & Calendar Zone Style
   layout: LayoutMode;
   zoneStyle: CalendarZoneStyle; // 'blur' | 'solid' | 'overlay'
   calendarPosition: CalendarPosition; // 'bottom-band' | 'bottom-card' | 'top-band' | 'side-right' | 'center-overlay'
-  monthColumns: 3 | 4 | 6;
+  monthColumns: 1 | 2 | 3 | 4 | 6;
   blurIntensity: number; // 8 to 40 px
   zoneBgColor: string; // Background color for solid or tint for blur
   zoneOpacity: number; // 0.1 to 1.0
-  monthGroupScale: number; // 0.7 to 1.3 - scales entire month atomic groups together without distortion!
+  monthGroupScale: number; // 0.7 to 1.6 - scales entire month atomic groups
   
-  // Image & Styling (The Artwork is the Hero!)
+  // Image & Styling (The Artwork is the Hero! Never cropped unless user wants!)
   imageUrl: string | null;
+  imageFit: 'contain' | 'cover'; // 'contain' = Orijinal Oran, Asla Kırpmaz! 'cover' = Alanı Doldur
+  backdropFill: 'blur-image' | 'solid-color'; // Görsel ile canvas farklı orandaysa kenarları estetik doldurma
   imageScale: number; // 0.5 to 3.0
   imageX: number; // -100 to 100 percentage pan
   imageY: number; // -100 to 100 percentage pan
@@ -89,10 +92,15 @@ export interface PosterConfig {
   framePadding: number; // in mm or percentage (0 to 30)
   borderRadius: number; // 0 to 24px
   
-  // Colors & Typography
-  bgColor: string; // Poster background / border color
-  textColor: string;
-  accentColor: string;
+  // Granular Colors (Full Freedom for the User!)
+  bgColor: string; // Canvas arka plan rengi
+  textColor: string; // Genel metin rengi
+  monthTitleColor: string; // Ay isimleri rengi (Ocak, Şubat vb.)
+  weekdayHeaderColor: string; // Gün isimleri rengi (P, S, Ç vb.)
+  dayNumberColor: string; // Hafta içi gün rakamları
+  weekendColor: string; // Hafta sonu gün rakamları
+  titleColor: string; // Ana başlık & yıl rozeti rengi
+  accentColor: string; // Özel günler & yıldızlar
   textShadowEnabled: boolean;
   
   fontHeading: string;

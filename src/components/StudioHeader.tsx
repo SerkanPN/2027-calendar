@@ -1,7 +1,6 @@
 import React from 'react';
-import { Calendar, Download, FileDown, Sparkles, CodeXml } from 'lucide-react';
+import { FileDown, Sparkles } from 'lucide-react';
 import { PosterConfig } from '../types/calendar';
-import { downloadStandaloneHtmlFile } from '../utils/exportEngine';
 
 interface StudioHeaderProps {
   config: PosterConfig;
@@ -24,55 +23,33 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif font-bold text-base sm:text-lg tracking-wide text-neutral-100">
-              Aesthetic Calendar Studio
+              2027 Calendar Poster Studio
             </h1>
             <span className="hidden sm:inline-flex items-center gap-1 text-[10px] uppercase font-mono font-semibold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
               <Sparkles className="w-2.5 h-2.5" />
-              Etsy & Print Ready
+              2027 Edition
             </span>
           </div>
           <p className="text-[11px] text-neutral-400 hidden xs:block">
-            Mac, PC, iOS & Android uyumlu · 300 DPI Matbaa & Dijital Poster Motoru
+            Aesthetic Wall Art Calendar Maker · High-Resolution 300 DPI Print Export
           </p>
         </div>
       </div>
 
-      {/* Quick Actions & Header Controls */}
+      {/* Header Actions */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Quick Year Switcher */}
-        <div className="hidden md:flex items-center bg-neutral-800/80 rounded-lg p-0.5 border border-neutral-700/80">
-          {[2025, 2026, 2027, 2028].map((yr) => (
-            <button
-              key={yr}
-              onClick={() => onChangeConfig((prev) => ({ ...prev, year: yr }))}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-all ${
-                config.year === yr
-                  ? 'bg-amber-500 text-neutral-950 shadow-sm'
-                  : 'text-neutral-400 hover:text-neutral-200'
-              }`}
-            >
-              {yr}
-            </button>
-          ))}
+        {/* Fixed 2027 Badge */}
+        <div className="flex items-center px-3 py-1 rounded-lg bg-neutral-800/90 border border-neutral-700/80 text-xs font-mono font-bold text-amber-300">
+          <span>YEAR 2027</span>
         </div>
 
-        {/* Etsy Standalone HTML Download Button */}
-        <button
-          onClick={downloadStandaloneHtmlFile}
-          title="Etsy müşterilerinize gönderebileceğiniz, her tarayıcıda çalışan tek dosya HTML çıktısını indirin"
-          className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700/90 text-amber-300 hover:text-amber-200 text-xs font-medium border border-amber-500/30 transition-all flex items-center gap-1.5 shadow-sm hover:border-amber-500/60"
-        >
-          <CodeXml className="w-3.5 h-3.5 text-amber-400" />
-          <span className="hidden sm:inline">Etsy İçin</span> Tek Dosya HTML İndir
-        </button>
-
-        {/* Export Modal Trigger */}
+        {/* High-Resolution Export Button */}
         <button
           onClick={onOpenExportModal}
-          className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 text-xs font-bold shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5"
+          className="px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-neutral-950 text-xs font-bold shadow-md shadow-amber-500/20 transition-all flex items-center gap-1.5"
         >
-          <FileDown className="w-3.5 h-3.5" />
-          <span>Baskı / Çıktı Al</span>
+          <FileDown className="w-4 h-4" />
+          <span>Export Poster (PNG / PDF)</span>
         </button>
       </div>
     </header>

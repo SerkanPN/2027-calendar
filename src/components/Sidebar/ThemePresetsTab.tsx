@@ -1,7 +1,7 @@
 import React from 'react';
 import { POSTER_SIZES, THEME_PRESETS } from '../../constants/calendarPresets';
 import { CalendarPosition, CalendarZoneStyle, PosterConfig, ThemePreset } from '../../types/calendar';
-import { Sparkles, Layers, Sliders, Maximize2, Check, Eye } from 'lucide-react';
+import { Sparkles, Layers, Sliders, Check } from 'lucide-react';
 
 interface ThemePresetsTabProps {
   config: PosterConfig;
@@ -35,27 +35,27 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
   const zoneStyles: { id: CalendarZoneStyle; name: string; desc: string }[] = [
     {
       id: 'blur',
-      name: '1. Buzlu Cam (Blur / Frosted Glass)',
-      desc: 'Görsel ayların arkasında bulanık devam eder. En estetik ve modern görünüm.',
+      name: '1. Frosted Glass (Backdrop Blur)',
+      desc: 'The artwork softly blurs behind calendar dates. Modern, aesthetic & premium.',
     },
     {
       id: 'solid',
-      name: '2. Tek Renk (Solid / Opak Panel)',
-      desc: 'Özel renk tonu ve opaklık ile belirlenen temiz zemin paneli.',
+      name: '2. Solid Panel (Custom Color)',
+      desc: 'Clean opaque or translucent panel with customizable color and opacity.',
     },
     {
       id: 'overlay',
-      name: '3. Doğrudan Görsel Üzeri (Şeffaf)',
-      desc: 'Zemin tamamen şeffaftır, aylar doğrudan görselin üzerine yüksek kontrastla basılır.',
+      name: '3. Direct Overlay (Transparent)',
+      desc: 'No background panel. Dates render directly over artwork with contrast shadows.',
     },
   ];
 
   const positions: { id: CalendarPosition; name: string }[] = [
-    { id: 'bottom-band', name: 'Alt Şerit (Bottom Band)' },
-    { id: 'bottom-card', name: 'Yüzen Alt Kart (Bottom Card)' },
-    { id: 'top-band', name: 'Üst Şerit (Top Band)' },
-    { id: 'side-right', name: 'Sağ Yan Sütun' },
-    { id: 'center-overlay', name: 'Merkez Kart' },
+    { id: 'bottom-band', name: 'Bottom Band (Full Width)' },
+    { id: 'bottom-card', name: 'Floating Bottom Card' },
+    { id: 'top-band', name: 'Top Band' },
+    { id: 'side-right', name: 'Right Side Column' },
+    { id: 'center-overlay', name: 'Center Card' },
   ];
 
   return (
@@ -65,12 +65,12 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         <div className="flex items-center justify-between mb-2">
           <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Hazır Estetik Temalar</span>
+            <span>Curated Theme Presets</span>
           </label>
-          <span className="text-[10px] text-neutral-500">Tek Tıkla Uygula</span>
+          <span className="text-[10px] text-neutral-500">One-Click Apply</span>
         </div>
         <p className="text-xs text-neutral-400 mb-3">
-          Posterinizdeki görseli ön plana çıkaran profesyonel renk ve font kombinasyonları.
+          Handcrafted aesthetic typography & color pairings designed for wall posters.
         </p>
 
         <div className="grid grid-cols-2 gap-2">
@@ -91,17 +91,17 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
                   <span
                     className="w-4 h-4 rounded-full border border-neutral-700/60 shadow-xs"
                     style={{ backgroundColor: p.bgColor }}
-                    title="Arka Plan"
+                    title="Background"
                   />
                   <span
                     className="w-4 h-4 rounded-full border border-neutral-700/60 shadow-xs"
                     style={{ backgroundColor: p.textColor }}
-                    title="Yazı Rengi"
+                    title="Text"
                   />
                   <span
                     className="w-4 h-4 rounded-full border border-neutral-700/60 shadow-xs"
                     style={{ backgroundColor: p.accentColor }}
-                    title="Vurgu Rengi"
+                    title="Accent"
                   />
                   {isSelected && (
                     <span className="ml-auto w-4 h-4 rounded-full bg-amber-500 text-neutral-950 flex items-center justify-center">
@@ -112,10 +112,10 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
 
                 <div>
                   <div className="text-xs font-semibold text-neutral-200 group-hover:text-amber-300 transition-colors">
-                    {p.nameTr}
+                    {p.name}
                   </div>
                   <div className="text-[10px] text-neutral-500 font-mono mt-0.5">
-                    {p.name}
+                    {p.id}
                   </div>
                 </div>
               </button>
@@ -124,14 +124,14 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         </div>
       </div>
 
-      {/* SECTION 2: 3 CORE BACKGROUND MODES REQUESTED */}
+      {/* SECTION 2: 3 CORE BACKGROUND MODES */}
       <div className="pt-4 border-t border-neutral-800">
         <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1.5">
           <Layers className="w-4 h-4 text-amber-400" />
-          <span>Ayların Arka Plan Stili (3 Opsiyon)</span>
+          <span>Calendar Background Style (3 Modes)</span>
         </label>
         <p className="text-xs text-neutral-400 mb-3">
-          Ayların fotoğraf üzerindeki görsel zeminini belirleyin:
+          Control how dates and months sit above your artwork:
         </p>
 
         <div className="space-y-2">
@@ -158,239 +158,144 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
                     <span>{zs.name}</span>
                     {isSelected && (
                       <span className="text-[9px] px-1.5 py-0.5 bg-amber-500 text-neutral-950 rounded-full font-bold">
-                        AKTİF
+                        ACTIVE
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-neutral-400 mt-1">{zs.desc}</div>
-                </div>
-                {isSelected && (
-                  <div className="w-4 h-4 rounded-full bg-amber-500 text-neutral-950 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  <div className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
+                    {zs.desc}
                   </div>
-                )}
+                </div>
               </button>
             );
           })}
         </div>
 
-        {/* Dynamic Controls based on selected Zone Style */}
+        {/* Zone Blur / Opacity Fine-Tuning */}
         {config.zoneStyle === 'blur' && (
-          <div className="mt-3 p-3 rounded-xl bg-neutral-950/60 border border-neutral-800 space-y-3">
-            <div>
-              <div className="flex justify-between text-xs text-neutral-400 mb-1">
-                <span>Bulanıklık Yoğunluğu (Blur)</span>
-                <span className="font-mono text-neutral-200">{config.blurIntensity}px</span>
-              </div>
-              <input
-                type="range"
-                min="8"
-                max="40"
-                step="2"
-                value={config.blurIntensity}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({
-                    ...prev,
-                    blurIntensity: parseInt(e.target.value),
-                  }))
-                }
-                className="w-full"
-              />
+          <div className="mt-3 p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2">
+            <div className="flex justify-between text-xs text-neutral-400">
+              <span>Glass Blur Strength</span>
+              <span className="font-mono text-neutral-200">{config.blurIntensity}px</span>
             </div>
-
-            <div>
-              <label className="block text-[11px] text-neutral-400 mb-1">
-                Cam Ton Rengi (Açık veya Koyu Cam)
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() =>
-                    onChangeConfig((prev) => ({
-                      ...prev,
-                      zoneBgColor: 'rgba(255, 255, 255, 0.45)',
-                      textColor: '#1A1817',
-                    }))
-                  }
-                  className="py-1.5 text-xs rounded-lg border border-neutral-700 bg-white/20 text-white font-medium hover:bg-white/30"
-                >
-                  Açık Buzlu Cam
-                </button>
-                <button
-                  onClick={() =>
-                    onChangeConfig((prev) => ({
-                      ...prev,
-                      zoneBgColor: 'rgba(0, 0, 0, 0.55)',
-                      textColor: '#FFFFFF',
-                    }))
-                  }
-                  className="py-1.5 text-xs rounded-lg border border-neutral-700 bg-black/40 text-neutral-200 font-medium hover:bg-black/60"
-                >
-                  Koyu Gece Camı
-                </button>
-              </div>
-            </div>
+            <input
+              type="range"
+              min="8"
+              max="40"
+              step="2"
+              value={config.blurIntensity}
+              onChange={(e) =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  blurIntensity: parseInt(e.target.value),
+                }))
+              }
+              className="w-full accent-amber-500"
+            />
           </div>
         )}
 
         {config.zoneStyle === 'solid' && (
-          <div className="mt-3 p-3 rounded-xl bg-neutral-950/60 border border-neutral-800 space-y-3">
-            <div>
-              <label className="block text-[11px] text-neutral-400 mb-1">Panel Rengi</label>
-              <input
-                type="color"
-                value={config.zoneBgColor.startsWith('#') ? config.zoneBgColor : '#FAF7F2'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, zoneBgColor: e.target.value }))
-                }
-                className="w-full h-8 rounded bg-neutral-800 border border-neutral-700 cursor-pointer"
-              />
+          <div className="mt-3 p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2">
+            <div className="flex justify-between text-xs text-neutral-400">
+              <span>Panel Opacity</span>
+              <span className="font-mono text-neutral-200">
+                {Math.round(config.zoneOpacity * 100)}%
+              </span>
             </div>
-            <div>
-              <div className="flex justify-between text-xs text-neutral-400 mb-1">
-                <span>Panel Opaklığı</span>
-                <span className="font-mono text-neutral-200">
-                  %{Math.round(config.zoneOpacity * 100)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="0.2"
-                max="1.0"
-                step="0.05"
-                value={config.zoneOpacity}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({
-                    ...prev,
-                    zoneOpacity: parseFloat(e.target.value),
-                  }))
-                }
-                className="w-full"
-              />
-            </div>
-          </div>
-        )}
-
-        {config.zoneStyle === 'overlay' && (
-          <div className="mt-3 p-3 rounded-xl bg-neutral-950/60 border border-neutral-800">
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-              <input
-                type="checkbox"
-                checked={config.textShadowEnabled}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({
-                    ...prev,
-                    textShadowEnabled: e.target.checked,
-                  }))
-                }
-                className="rounded bg-neutral-800 border-neutral-700 text-amber-500 focus:ring-0"
-              />
-              <span>Yüksek Kontrast Gölgesi (Görsel üzerinde net okunabilirlik)</span>
-            </label>
+            <input
+              type="range"
+              min="0.2"
+              max="1.0"
+              step="0.05"
+              value={config.zoneOpacity}
+              onChange={(e) =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  zoneOpacity: parseFloat(e.target.value),
+                }))
+              }
+              className="w-full accent-amber-500"
+            />
           </div>
         )}
       </div>
 
-      {/* SECTION 3: GROUP RESIZING (SCALES MONTHS AS ATOMIC COHESIVE UNITS) */}
+      {/* SECTION 3: CALENDAR PLACEMENT ON POSTER */}
       <div className="pt-4 border-t border-neutral-800">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
-          <Sliders className="w-3.5 h-3.5 text-amber-400" />
-          <span>Ay Gruplarını Büyüt / Küçült</span>
+        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 block mb-1.5">
+          Calendar Zone Position
         </label>
-        <p className="text-xs text-neutral-500 mb-2.5">
-          Aylar bağımsız kırılmadan, grup halinde orantılı boyutlandırılır.
+        <p className="text-xs text-neutral-400 mb-2.5">
+          Select where the calendar block is placed within the 3% safe margin.
         </p>
 
-        <div>
-          <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Ay Grubu Ölçeği</span>
-            <span className="font-mono text-neutral-200">
-              {config.monthGroupScale.toFixed(2)}x
-            </span>
-          </div>
-          <input
-            type="range"
-            min="0.75"
-            max="1.25"
-            step="0.02"
-            value={config.monthGroupScale}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({
-                ...prev,
-                monthGroupScale: parseFloat(e.target.value),
-              }))
-            }
-            className="w-full"
-          />
-        </div>
-
-        <div className="mt-3">
-          <label className="block text-xs font-medium text-neutral-400 mb-1.5">
-            Ay Sütun Düzeni
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { cols: 4 as const, label: '4 Sütun (4 × 3)' },
-              { cols: 3 as const, label: '3 Sütun (3 × 4)' },
-              { cols: 6 as const, label: '6 Sütun (6 × 2)' },
-            ].map((c) => (
+        <div className="grid grid-cols-1 gap-1.5">
+          {positions.map((pos) => {
+            const isSelected = config.calendarPosition === pos.id;
+            return (
               <button
-                key={c.cols}
+                key={pos.id}
                 onClick={() =>
-                  onChangeConfig((prev) => ({ ...prev, monthColumns: c.cols }))
+                  onChangeConfig((prev) => ({ ...prev, calendarPosition: pos.id }))
                 }
-                className={`py-1.5 text-xs rounded-lg border font-medium transition-all ${
-                  config.monthColumns === c.cols
+                className={`py-2 px-3 text-xs rounded-xl border text-left transition-all flex items-center justify-between ${
+                  isSelected
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-                    : 'bg-neutral-800 text-neutral-300 border-neutral-700 hover:bg-neutral-700'
+                    : 'bg-neutral-850 text-neutral-300 border-neutral-800 hover:border-neutral-700'
                 }`}
               >
-                {c.label}
+                <span>{pos.name}</span>
+                {isSelected && <span className="text-amber-400 font-bold">✓</span>}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* SECTION 4: CALENDAR POSITION */}
-      <div className="pt-4 border-t border-neutral-800">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2 block">
-          Takvim Konumu
-        </label>
-        <div className="grid grid-cols-2 gap-2">
-          {positions.map((pos) => (
-            <button
-              key={pos.id}
-              onClick={() =>
-                onChangeConfig((prev) => ({ ...prev, calendarPosition: pos.id }))
-              }
-              className={`p-2.5 text-xs font-medium rounded-xl border text-left transition-all ${
-                config.calendarPosition === pos.id
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/50'
-                  : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
-              }`}
-            >
-              {pos.name}
-            </button>
-          ))}
+      {/* SECTION 4: SAFE SCALE & PROPORTIONS */}
+      <div className="pt-4 border-t border-neutral-800 space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5">
+            <Sliders className="w-3.5 h-3.5 text-amber-400" />
+            <span>Calendar Proportion Scale</span>
+          </label>
+          <span className="text-xs font-mono text-neutral-300">
+            {config.monthGroupScale.toFixed(2)}x
+          </span>
         </div>
+        <p className="text-xs text-neutral-400">
+          Scales typography comfortably within the safe 3% canvas boundary.
+        </p>
+        <input
+          type="range"
+          min="0.8"
+          max="1.2"
+          step="0.05"
+          value={config.monthGroupScale}
+          onChange={(e) =>
+            onChangeConfig((prev) => ({
+              ...prev,
+              monthGroupScale: parseFloat(e.target.value),
+            }))
+          }
+          className="w-full accent-amber-500"
+        />
       </div>
 
-      {/* SECTION 5: PRINT SIZE */}
+      {/* SECTION 5: POSTER ASPECT RATIO & PRINT SIZE */}
       <div className="pt-4 border-t border-neutral-800">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
-          <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
-          <span>Baskı Boyutu (Etsy Standartları)</span>
+        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 block mb-1.5">
+          Print Dimension / Canvas Size
         </label>
         <select
           value={config.sizeId}
-          onChange={(e) =>
-            onChangeConfig((prev) => ({ ...prev, sizeId: e.target.value }))
-          }
-          className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500 transition-colors"
+          onChange={(e) => onChangeConfig((prev) => ({ ...prev, sizeId: e.target.value }))}
+          className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
         >
-          {POSTER_SIZES.map((sz) => (
-            <option key={sz.id} value={sz.id}>
-              {sz.name} — {sz.description}
+          {POSTER_SIZES.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name} - {s.category}
             </option>
           ))}
         </select>

@@ -52,13 +52,13 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
   };
 
   const filters: { id: ImageFilter; label: string }[] = [
-    { id: 'none', label: 'Doğal (Original)' },
-    { id: 'warm', label: 'Sıcak Bej' },
-    { id: 'bw', label: 'Siyah & Beyaz' },
+    { id: 'none', label: 'Original (Natural)' },
+    { id: 'warm', label: 'Warm Sunlight' },
+    { id: 'bw', label: 'Black & White' },
     { id: 'vintage', label: 'Vintage Film' },
-    { id: 'moody', label: 'Moody Kontrast' },
-    { id: 'soft', label: 'Yumuşak Işık' },
-    { id: 'sepia', label: 'Klasik Sepya' },
+    { id: 'moody', label: 'Moody Contrast' },
+    { id: 'soft', label: 'Soft Glow' },
+    { id: 'sepia', label: 'Classic Sepia' },
   ];
 
   return (
@@ -67,10 +67,10 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
       <div>
         <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
           <Upload className="w-3.5 h-3.5 text-amber-400" />
-          <span>Kendi Fotoğrafınızı Yükleyin</span>
+          <span>Upload Your Photo / Artwork</span>
         </label>
-        <p className="text-xs text-neutral-500 mb-3">
-          JPG, PNG veya WEBP. Görseliniz tamamen tarayıcınızda yerel olarak işlenir.
+        <p className="text-xs text-neutral-400 mb-3">
+          JPG, PNG, or WEBP. Processed locally in your browser with full resolution.
         </p>
 
         <div className="flex gap-2">
@@ -79,7 +79,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
             className="flex-1 py-3 px-4 rounded-xl border border-dashed border-amber-500/40 hover:border-amber-400 bg-amber-500/5 hover:bg-amber-500/10 text-amber-300 text-xs font-medium transition-all flex items-center justify-center gap-2 group"
           >
             <Upload className="w-4 h-4 group-hover:-translate-y-0.5 transition-transform" />
-            <span>Fotoğraf Seç veya Buraya Sürükle</span>
+            <span>Select Photo or Drag & Drop</span>
           </button>
           <input
             ref={fileInputRef}
@@ -92,7 +92,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
           {config.imageUrl && (
             <button
               onClick={handleRemovePhoto}
-              title="Fotoğrafı Kaldır"
+              title="Remove Photo"
               className="p-3 rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-400 hover:text-red-400 hover:border-red-500/40 transition-colors"
             >
               <Trash2 className="w-4 h-4" />
@@ -105,10 +105,10 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
       <div className="pt-4 border-t border-neutral-800">
         <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
           <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>Örnek Estetik Fotoğraflar</span>
+          <span>Curated Aesthetic Photos</span>
         </label>
-        <p className="text-xs text-neutral-500 mb-2.5">
-          Müşterilerinize ilham vermek için yüksek çözünürlüklü örnekler.
+        <p className="text-xs text-neutral-400 mb-2.5">
+          Inspiring high-resolution photos to kickstart your calendar poster.
         </p>
 
         <div className="grid grid-cols-3 gap-2">
@@ -146,26 +146,89 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
         </div>
       </div>
 
-      {/* SECTION 3: CROP, ZOOM & PAN */}
+      {/* SECTION 3: IMAGE FIT & RATIO (NEVER CROPS BY DEFAULT!) */}
+      <div className="pt-4 border-t border-neutral-800 space-y-3">
+        <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 block mb-1">
+          Photo Aspect Ratio & Cropping Mode
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => onChangeConfig((prev) => ({ ...prev, imageFit: 'contain' }))}
+            className={`p-2.5 rounded-xl border text-left transition-all ${
+              config.imageFit === 'contain'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-xs'
+                : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
+            }`}
+          >
+            <div className="text-xs font-bold">Fit Photo (Never Crop)</div>
+            <div className="text-[10px] text-neutral-400 mt-0.5">100% of original photo is preserved without cropping.</div>
+          </button>
+
+          <button
+            onClick={() => onChangeConfig((prev) => ({ ...prev, imageFit: 'cover' }))}
+            className={`p-2.5 rounded-xl border text-left transition-all ${
+              config.imageFit === 'cover'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/60 shadow-xs'
+                : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
+            }`}
+          >
+            <div className="text-xs font-bold">Fill Canvas (Cover)</div>
+            <div className="text-[10px] text-neutral-400 mt-0.5">Fills entire poster canvas, crops outer edges.</div>
+          </button>
+        </div>
+
+        {/* Backdrop Ambient Fill */}
+        {config.imageFit === 'contain' && (
+          <div className="p-2.5 rounded-xl bg-neutral-950/70 border border-neutral-800 space-y-1.5">
+            <label className="block text-[11px] text-neutral-300 font-medium">
+              When Photo & Canvas Aspect Ratios Differ:
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => onChangeConfig((prev) => ({ ...prev, backdropFill: 'blur-image' }))}
+                className={`py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
+                  config.backdropFill === 'blur-image'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                    : 'bg-neutral-850 text-neutral-400 border-neutral-700'
+                }`}
+              >
+                Ambient Blur Fill
+              </button>
+              <button
+                onClick={() => onChangeConfig((prev) => ({ ...prev, backdropFill: 'solid-color' }))}
+                className={`py-1.5 px-2 rounded-lg text-xs font-medium border transition-all ${
+                  config.backdropFill === 'solid-color'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                    : 'bg-neutral-850 text-neutral-400 border-neutral-700'
+                }`}
+              >
+                Solid Canvas Color
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* SECTION 4: ZOOM & PAN */}
       <div className="pt-4 border-t border-neutral-800 space-y-4">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5">
             <Sliders className="w-3.5 h-3.5 text-amber-400" />
-            <span>Yakınlaştırma & Konumlandırma</span>
+            <span>Position & Scale</span>
           </label>
           <button
             onClick={handleResetFit}
             className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
-            <span>Sıfırla</span>
+            <span>Reset</span>
           </button>
         </div>
 
         {/* Zoom Slider */}
         <div>
           <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Yakınlaştırma (Zoom)</span>
+            <span>Zoom Scale</span>
             <span className="font-mono text-neutral-200">
               {config.imageScale.toFixed(2)}x
             </span>
@@ -179,14 +242,14 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
             onChange={(e) =>
               onChangeConfig((prev) => ({ ...prev, imageScale: parseFloat(e.target.value) }))
             }
-            className="w-full"
+            className="w-full accent-amber-500"
           />
         </div>
 
-        {/* Pan X Slider */}
+        {/* Horizontal Pan */}
         <div>
           <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Yatay Kaydır (Pan X)</span>
+            <span>Horizontal Position (X)</span>
             <span className="font-mono text-neutral-200">{config.imageX}%</span>
           </div>
           <input
@@ -198,14 +261,14 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
             onChange={(e) =>
               onChangeConfig((prev) => ({ ...prev, imageX: parseInt(e.target.value) }))
             }
-            className="w-full"
+            className="w-full accent-amber-500"
           />
         </div>
 
-        {/* Pan Y Slider */}
+        {/* Vertical Pan */}
         <div>
           <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Dikey Kaydır (Pan Y)</span>
+            <span>Vertical Position (Y)</span>
             <span className="font-mono text-neutral-200">{config.imageY}%</span>
           </div>
           <input
@@ -217,82 +280,35 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
             onChange={(e) =>
               onChangeConfig((prev) => ({ ...prev, imageY: parseInt(e.target.value) }))
             }
-            className="w-full"
-          />
-        </div>
-
-        {/* Gallery Frame Padding */}
-        <div>
-          <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Galeri Paspartu Kenar Payı</span>
-            <span className="font-mono text-neutral-200">{config.framePadding}px</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="32"
-            step="2"
-            value={config.framePadding}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({ ...prev, framePadding: parseInt(e.target.value) }))
-            }
-            className="w-full"
+            className="w-full accent-amber-500"
           />
         </div>
       </div>
 
-      {/* SECTION 4: FILTERS */}
+      {/* SECTION 5: ARTISTIC PHOTO FILTERS */}
       <div className="pt-4 border-t border-neutral-800">
-        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 block mb-2.5">
-          Fotoğraf Filtresi
+        <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 block mb-2">
+          Color Filter & Grading
         </label>
         <div className="grid grid-cols-2 gap-2">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              onClick={() => onChangeConfig((prev) => ({ ...prev, imageFilter: f.id }))}
-              className={`py-2 px-3 rounded-lg text-xs font-medium border text-left transition-all ${
-                config.imageFilter === f.id
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/50'
-                  : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* SECTION 5: BORDER & CORNER RADIUS */}
-      <div className="pt-4 border-t border-neutral-800 space-y-3">
-        <label className="flex items-center gap-2 cursor-pointer text-xs text-neutral-300">
-          <input
-            type="checkbox"
-            checked={config.imageBorder}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({ ...prev, imageBorder: e.target.checked }))
-            }
-            className="rounded bg-neutral-800 border-neutral-700 text-amber-500 focus:ring-0"
-          />
-          <span>Fotoğraf etrafında zarif ince çerçeve çizgisi</span>
-        </label>
-
-        <div>
-          <div className="flex justify-between text-xs text-neutral-400 mb-1">
-            <span>Köşe Yuvarlaklığı</span>
-            <span className="font-mono text-neutral-200">{config.borderRadius}px</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="24"
-            step="2"
-            value={config.borderRadius}
-            onChange={(e) =>
-              onChangeConfig((prev) => ({ ...prev, borderRadius: parseInt(e.target.value) }))
-            }
-            className="w-full"
-          />
+          {filters.map((f) => {
+            const isSelected = config.imageFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                onClick={() =>
+                  onChangeConfig((prev) => ({ ...prev, imageFilter: f.id }))
+                }
+                className={`py-2 px-3 text-xs rounded-xl border text-left transition-all ${
+                  isSelected
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                    : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/80 hover:bg-neutral-800'
+                }`}
+              >
+                {f.label}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

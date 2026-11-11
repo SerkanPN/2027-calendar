@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PosterConfig, PosterSize } from '../types/calendar';
-import { exportPoster, downloadStandaloneHtmlFile } from '../utils/exportEngine';
-import { X, Check, FileDown, Image as ImageIcon, FileText, CodeXml, Sparkles, Loader2 } from 'lucide-react';
+import { exportPoster } from '../utils/exportEngine';
+import { X, Check, FileDown, Image as ImageIcon, FileText, Sparkles, Loader2 } from 'lucide-react';
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -34,15 +34,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const handleExport = async () => {
     if (!artboardElement) return;
     setIsExporting(true);
-    setExportMessage(`${qualityDpi} DPI çözünürlükte hazırlanıyor…`);
+    setExportMessage(`Generating high-resolution poster at ${qualityDpi} DPI…`);
 
     try {
       await exportPoster(artboardElement, size, config, {
         format,
         qualityDpi,
-        filename: `${config.mainTitle.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'calendar'}-${config.year}-${size.id}`,
+        filename: `${config.mainTitle.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'calendar'}-2027-${size.id}`,
       });
-      setExportMessage('Tamamlandı! Dosyanız indiriliyor.');
+      setExportMessage('Completed! Your download will begin automatically.');
       setTimeout(() => {
         setIsExporting(false);
         setExportMessage('');
@@ -50,8 +50,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       }, 1200);
     } catch (err: unknown) {
       console.error(err);
-      const message = err instanceof Error ? err.message : 'Bilinmeyen hata';
-      setExportMessage(`Hata oluştu: ${message}`);
+      const message = err instanceof Error ? err.message : 'Unknown export error';
+      setExportMessage(`Export error: ${message}`);
       setIsExporting(false);
     }
   };
@@ -67,10 +67,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
             <div>
               <h3 className="font-serif font-bold text-base text-neutral-100">
-                Poster Baskı ve Dışa Aktarma
+                Export Calendar Poster
               </h3>
               <p className="text-[11px] text-neutral-400">
-                Etsy müşterileri ve profesyonel matbaa baskısı için hazırla
+                High-resolution ready for printing, framing, or digital display
               </p>
             </div>
           </div>
@@ -88,7 +88,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div className="p-3.5 rounded-xl bg-neutral-950/70 border border-neutral-800 flex items-center justify-between">
             <div>
               <div className="text-[10px] uppercase font-mono tracking-wider text-neutral-400">
-                Çıkış Çözünürlüğü ({qualityDpi} DPI)
+                Output Resolution ({qualityDpi} DPI)
               </div>
               <div className="text-base font-bold text-amber-300 font-mono mt-0.5">
                 {targetWidthPx.toLocaleString()} × {targetHeightPx.toLocaleString()} px
@@ -100,7 +100,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <div className="text-right">
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
                 <Sparkles className="w-3 h-3" />
-                Ultra Net
+                Ultra Sharp
               </span>
             </div>
           </div>
@@ -108,7 +108,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {/* Format Picker */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
-              Dosya Formatı
+              File Format
             </label>
             <div className="grid grid-cols-3 gap-2">
               <button
@@ -123,8 +123,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <ImageIcon className="w-4 h-4 text-amber-400" />
                   {format === 'png' && <Check className="w-3.5 h-3.5 text-amber-400" />}
                 </div>
-                <div className="text-xs font-bold text-neutral-100">PNG Resim</div>
-                <div className="text-[10px] text-neutral-500">Kayıpsız & Net</div>
+                <div className="text-xs font-bold text-neutral-100">PNG Image</div>
+                <div className="text-[10px] text-neutral-500">Lossless & Sharp</div>
               </button>
 
               <button
@@ -139,8 +139,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <FileText className="w-4 h-4 text-amber-400" />
                   {format === 'pdf' && <Check className="w-3.5 h-3.5 text-amber-400" />}
                 </div>
-                <div className="text-xs font-bold text-neutral-100">PDF Baskı</div>
-                <div className="text-[10px] text-neutral-500">Doğrudan Matbaa</div>
+                <div className="text-xs font-bold text-neutral-100">PDF Print</div>
+                <div className="text-[10px] text-neutral-500">Print Shop Ready</div>
               </button>
 
               <button
@@ -156,7 +156,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   {format === 'jpeg' && <Check className="w-3.5 h-3.5 text-amber-400" />}
                 </div>
                 <div className="text-xs font-bold text-neutral-100">JPEG</div>
-                <div className="text-[10px] text-neutral-500">Kompakt Boyut</div>
+                <div className="text-[10px] text-neutral-500">Standard File</div>
               </button>
             </div>
           </div>
@@ -164,7 +164,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {/* Quality DPI Selection */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-300 mb-2">
-              Çıktı Kalitesi (DPI)
+              Print Resolution (DPI)
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -175,8 +175,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     : 'border-neutral-800 bg-neutral-950/50 text-neutral-400 hover:border-neutral-700'
                 }`}
               >
-                <div className="text-xs font-bold text-neutral-100">300 DPI (Önerilen)</div>
-                <div className="text-[10px] text-neutral-500">Matbaa ve poster çerçeveletme</div>
+                <div className="text-xs font-bold text-neutral-100">300 DPI (Recommended)</div>
+                <div className="text-[10px] text-neutral-500">Professional print & frame quality</div>
               </button>
 
               <button
@@ -187,29 +187,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     : 'border-neutral-800 bg-neutral-950/50 text-neutral-400 hover:border-neutral-700'
                 }`}
               >
-                <div className="text-xs font-bold text-neutral-100">150 DPI (Hızlı)</div>
-                <div className="text-[10px] text-neutral-500">Ekran ve dijital paylaşım</div>
+                <div className="text-xs font-bold text-neutral-100">150 DPI (Fast)</div>
+                <div className="text-[10px] text-neutral-500">Web display & digital screens</div>
               </button>
             </div>
-          </div>
-
-          {/* Etsy Standalone Bundle Box */}
-          <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 flex items-center justify-between">
-            <div>
-              <div className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-                <CodeXml className="w-3.5 h-3.5" />
-                <span>Etsy Dijital Ürün Çıktısı</span>
-              </div>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
-                Müşterilerinize tek dosya HTML verin; istedikleri her cihazda açıp tasarlasınlar.
-              </p>
-            </div>
-            <button
-              onClick={downloadStandaloneHtmlFile}
-              className="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-amber-300 text-xs font-medium border border-amber-500/40 shrink-0 transition-colors"
-            >
-              HTML İndir
-            </button>
           </div>
 
           {/* Status Message */}
@@ -227,7 +208,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             disabled={isExporting}
             className="px-4 py-2 rounded-xl text-neutral-400 hover:text-neutral-200 text-xs font-medium transition-colors"
           >
-            Vazgeç
+            Cancel
           </button>
           <button
             onClick={handleExport}
@@ -237,12 +218,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             {isExporting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Hazırlanıyor…</span>
+                <span>Exporting…</span>
               </>
             ) : (
               <>
                 <FileDown className="w-4 h-4" />
-                <span>Posteri İndir ({format.toUpperCase()})</span>
+                <span>Download Poster ({format.toUpperCase()})</span>
               </>
             )}
           </button>

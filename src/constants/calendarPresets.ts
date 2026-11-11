@@ -2,6 +2,17 @@ import { PosterConfig, PosterSize, ThemePreset } from '../types/calendar';
 
 export const POSTER_SIZES: PosterSize[] = [
   {
+    id: '18x24',
+    name: '18 × 24 in (Etsy Best Seller)',
+    category: 'Imperial Print',
+    widthMm: 457,
+    heightMm: 610,
+    widthIn: 18,
+    heightIn: 24,
+    aspectRatio: 18 / 24,
+    description: 'Most popular 3:4 aspect ratio for US & international wall art prints.'
+  },
+  {
     id: 'a3',
     name: 'A3 (297 × 420 mm)',
     category: 'ISO Metric',
@@ -10,7 +21,7 @@ export const POSTER_SIZES: PosterSize[] = [
     widthIn: 11.7,
     heightIn: 16.5,
     aspectRatio: 297 / 420,
-    description: 'En popüler uluslararası duvar takvimi boyutu. Odalar ve ofisler için ideal.'
+    description: 'Standard international wall calendar size. Ideal for bedrooms and home offices.'
   },
   {
     id: 'a4',
@@ -21,84 +32,73 @@ export const POSTER_SIZES: PosterSize[] = [
     widthIn: 8.3,
     heightIn: 11.7,
     aspectRatio: 210 / 297,
-    description: 'Masaüstü, buzdolabı veya standart ev yazıcıları için kusursuz ebat.'
+    description: 'Perfect for desktop display, clipboard framing, or standard home printers.'
   },
   {
     id: '50x70',
-    name: '50 × 70 cm (Büyük Tablo)',
+    name: '50 × 70 cm (Gallery Frame)',
     category: 'ISO Metric',
     widthMm: 500,
     heightMm: 700,
     widthIn: 19.7,
     heightIn: 27.6,
     aspectRatio: 500 / 700,
-    description: 'IKEA çerçeveleri ve salon duvarları için estetik galeri ebatı.'
-  },
-  {
-    id: '18x24',
-    name: '18 × 24 inç (Etsy Best Seller)',
-    category: 'Imperial Print',
-    widthMm: 457,
-    heightMm: 610,
-    widthIn: 18,
-    heightIn: 24,
-    aspectRatio: 18 / 24,
-    description: 'Etsy ABD ve global müşterilerin en çok tercih ettiği 3:4 poster boyutu.'
+    description: 'Standard IKEA frame size. Statement wall art for living rooms.'
   },
   {
     id: '16x20',
-    name: '16 × 20 inç (40 × 50 cm)',
+    name: '16 × 20 in (4:5 Ratio)',
     category: 'Imperial Print',
     widthMm: 406,
     heightMm: 508,
     widthIn: 16,
     heightIn: 20,
     aspectRatio: 16 / 20,
-    description: 'Standart 4:5 çerçeve oranı.'
+    description: 'Classic 4:5 frame ratio for medium-large wall prints.'
   },
   {
     id: '24x36',
-    name: '24 × 36 inç (Dev Poster)',
+    name: '24 × 36 in (Giant Poster)',
     category: 'Imperial Print',
     widthMm: 610,
     heightMm: 914,
     widthIn: 24,
     heightIn: 36,
     aspectRatio: 24 / 36,
-    description: 'Büyük format odak noktası duvar sanatı.'
+    description: 'Dramatic focal point wall poster for modern spaces.'
   },
   {
     id: '11x14',
-    name: '11 × 14 inç',
+    name: '11 × 14 in',
     category: 'Imperial Print',
     widthMm: 279,
     heightMm: 356,
     widthIn: 11,
     heightIn: 14,
     aspectRatio: 11 / 14,
-    description: 'Küçük ve orta boy çerçeveler için şık oran.'
+    description: 'Compact frame size, great for gallery walls and gifts.'
   },
   {
     id: 'square',
-    name: 'Kare (12 × 12 inç / 30 × 30 cm)',
+    name: 'Square (12 × 12 in / 30 × 30 cm)',
     category: 'Social & Digital',
     widthMm: 305,
     heightMm: 305,
     widthIn: 12,
     heightIn: 12,
     aspectRatio: 1,
-    description: 'Modern albüm kapağı ve kare çerçeve tarzı.'
+    description: 'Modern 1:1 square canvas, vinyl album sleeve aesthetic.'
   },
   {
     id: 'wallpaper',
-    name: 'Telefon / Kilit Ekranı (9:16)',
+    name: 'Phone Lock Screen (9:16)',
     category: 'Social & Digital',
     widthMm: 180,
     heightMm: 320,
     widthIn: 7.1,
     heightIn: 12.6,
     aspectRatio: 9 / 16,
-    description: 'Akıllı telefonlar için estetik kilit ekranı takvimi.'
+    description: 'High-res smartphone wallpaper & lock screen calendar.'
   }
 ];
 
@@ -106,7 +106,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'scandi-warm',
     name: 'Scandi Minimalist',
-    nameTr: 'İskandinav Sıcak (Buzlu Cam)',
+    nameTr: 'Scandi Minimalist (Frosted Glass)',
     fontHeading: "'Cormorant Garamond', serif",
     fontBody: "'Plus Jakarta Sans', sans-serif",
     bgColor: '#FAF7F2',
@@ -121,7 +121,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'editorial-vogue',
     name: 'Editorial Vogue',
-    nameTr: 'Editorial Şıklık (Doğrudan Üzeri)',
+    nameTr: 'Editorial Vogue (Direct Overlay)',
     fontHeading: "'Playfair Display', serif",
     fontBody: "'Montserrat', sans-serif",
     bgColor: '#1A1817',
@@ -136,7 +136,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'botanical-sage',
     name: 'Botanical Sage',
-    nameTr: 'Botanik Adaçayı (Buzlu Cam)',
+    nameTr: 'Botanical Sage (Frosted Glass)',
     fontHeading: "'DM Serif Display', serif",
     fontBody: "'Plus Jakarta Sans', sans-serif",
     bgColor: '#EFF2EE',
@@ -151,7 +151,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'terracotta-sun',
     name: 'Terracotta Earth',
-    nameTr: 'Toprak & Kiremit (Opak Panel)',
+    nameTr: 'Terracotta Earth (Solid Panel)',
     fontHeading: "'Playfair Display', serif",
     fontBody: "'Outfit', sans-serif",
     bgColor: '#F9F5F0',
@@ -166,7 +166,7 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: 'dark-luxury',
     name: 'Midnight Gold',
-    nameTr: 'Gece & Altın (Koyu Cam)',
+    nameTr: 'Midnight Gold (Dark Glass)',
     fontHeading: "'Cinzel', serif",
     fontBody: "'Montserrat', sans-serif",
     bgColor: '#121214',
@@ -180,8 +180,8 @@ export const THEME_PRESETS: ThemePreset[] = [
   },
   {
     id: 'gallery-frame',
-    name: 'Gallery Paspartu',
-    nameTr: 'Galeri Çerçevesi (Beyaz Kenar)',
+    name: 'Gallery Mat',
+    nameTr: 'Gallery Mat (Crisp White)',
     fontHeading: "'Plus Jakarta Sans', sans-serif",
     fontBody: "'Inter', sans-serif",
     bgColor: '#FFFFFF',
@@ -198,93 +198,101 @@ export const THEME_PRESETS: ThemePreset[] = [
 export const SAMPLE_IMAGES = [
   {
     id: 'architecture',
-    name: 'Minimal Arch',
+    name: 'Minimal Arch & Shadows',
     url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
-    description: 'Estetik bej kemerler ve sıcak gölgeler'
+    description: 'Neutral beige architecture with warm geometric shadows'
   },
   {
     id: 'couple-wedding',
-    name: 'Love & Wedding',
+    name: 'Love & Wedding Moments',
     url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80',
-    description: 'Romantik çift portresi ve doğal ışık'
+    description: 'Romantic couple portrait in soft natural golden light'
   },
   {
     id: 'nature-lake',
-    name: 'Misty Pines',
+    name: 'Misty Alpine Lake',
     url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
-    description: 'Huzurlu sisli göl ve çam ormanları'
+    description: 'Peaceful misty lake surrounded by evergreen pine trees'
   },
   {
     id: 'floral-botany',
     name: 'Botanical Bloom',
     url: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=80',
-    description: 'Sıcak tonlu taze çiçekler ve yapraklar'
+    description: 'Soft warm aesthetic floral arrangement and delicate petals'
   },
   {
     id: 'vintage-interior',
-    name: 'Cozy Atelier',
+    name: 'Cozy Sunlit Corner',
     url: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80',
-    description: 'Sıcak kahve, kitap ve huzurlu ev köşesi'
+    description: 'Warm coffee, curated art books, and cozy interior vibes'
   }
 ];
 
 export const AVAILABLE_FONTS = [
-  { id: 'cormorant', name: 'Cormorant Garamond (Zarif Klasik Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
-  { id: 'playfair', name: 'Playfair Display (Lüks Moda & Başlık)', value: "'Playfair Display', serif", category: 'Serif' },
-  { id: 'dm-serif', name: 'DM Serif Display (Sıcak & Dolgun Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
-  { id: 'cinzel', name: 'Cinzel (Antik Roma & Asil Roman)', value: "'Cinzel', serif", category: 'Serif' },
-  { id: 'jakarta', name: 'Plus Jakarta Sans (Modern & Geometrik)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
-  { id: 'montserrat', name: 'Montserrat (Mimari & Güçlü Temiz)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
-  { id: 'outfit', name: 'Outfit (Yumuşak & Estetik Çağdaş)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
-  { id: 'inter', name: 'Inter (Kusursuz Okunabilirlik)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
+  { id: 'cormorant', name: 'Cormorant Garamond (Graceful Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
+  { id: 'playfair', name: 'Playfair Display (Editorial Luxury)', value: "'Playfair Display', serif", category: 'Serif' },
+  { id: 'dm-serif', name: 'DM Serif Display (Warm & Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
+  { id: 'cinzel', name: 'Cinzel (Classical Roman Elegance)', value: "'Cinzel', serif", category: 'Serif' },
+  { id: 'jakarta', name: 'Plus Jakarta Sans (Modern Geometric)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
+  { id: 'montserrat', name: 'Montserrat (Architectural Clean)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
+  { id: 'outfit', name: 'Outfit (Contemporary Soft)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
+  { id: 'inter', name: 'Inter (Crisp Legibility)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
 ];
 
 export const SUPPORTED_LOCALES = [
-  { code: 'tr-TR', name: 'Türkçe', defaultStart: 1 as const },
-  { code: 'en-US', name: 'English (US)', defaultStart: 0 as const },
-  { code: 'en-GB', name: 'English (UK / EU)', defaultStart: 1 as const },
-  { code: 'de-DE', name: 'Deutsch', defaultStart: 1 as const },
+  { code: 'en-US', name: 'English (US - Sunday First)', defaultStart: 0 as const },
+  { code: 'en-GB', name: 'English (UK - Monday First)', defaultStart: 1 as const },
+  { code: 'es-US', name: 'Español (US)', defaultStart: 0 as const },
   { code: 'fr-FR', name: 'Français', defaultStart: 1 as const },
-  { code: 'es-ES', name: 'Español', defaultStart: 1 as const },
-  { code: 'it-IT', name: 'Italiano', defaultStart: 1 as const },
-  { code: 'nl-NL', name: 'Nederlands', defaultStart: 1 as const }
+  { code: 'de-DE', name: 'Deutsch', defaultStart: 1 as const },
+  { code: 'it-IT', name: 'Italiano', defaultStart: 1 as const }
 ];
 
 export const DEFAULT_CONFIG: PosterConfig = {
-  year: 2026,
-  locale: 'tr-TR',
-  weekStart: 1, // Pazartesi
+  // Calendar strictly locked to 2027
+  year: 2027,
+  locale: 'en-US',
+  weekStart: 0, // US Standard: Sunday first
   selectedMonths: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  monthCountPreset: 12,
   showWeekdays: true,
   showWeekNumbers: false,
-  activeSingleMonth: 0,
+  activeSingleMonth: 0, // January by default
   
   sizeId: '18x24',
   orientation: 'portrait',
   
   // The Artwork is the Hero!
-  layout: 'full-poster', // Full bleed poster with calendar panel
-  zoneStyle: 'blur', // 'blur' (Buzlu Cam) | 'solid' (Tek Renk) | 'overlay' (Doğrudan Görsel Üzeri)
-  calendarPosition: 'bottom-band', // 'bottom-band' | 'bottom-card' | 'top-band' | 'side-right' | 'center-overlay'
+  layout: 'full-poster',
+  zoneStyle: 'blur', // 'blur' (Frosted Glass) | 'solid' (Solid Panel) | 'overlay' (Direct on Artwork)
+  calendarPosition: 'bottom-band',
   monthColumns: 4,
   blurIntensity: 24,
-  zoneBgColor: 'rgba(255, 255, 255, 0.65)',
+  zoneBgColor: 'rgba(0, 0, 0, 0.45)',
   zoneOpacity: 0.85,
   monthGroupScale: 1.0,
   textShadowEnabled: true,
   
   imageUrl: SAMPLE_IMAGES[0].url,
+  imageFit: 'contain', // Artwork is NEVER cropped! Original aspect ratio preserved!
+  backdropFill: 'blur-image', // Ambient blur fills empty canvas margins if aspect ratios differ
   imageScale: 1,
   imageX: 0,
   imageY: 0,
-  imageFilter: 'warm',
+  imageFilter: 'none',
   imageBorder: false,
   framePadding: 16,
   borderRadius: 12,
   
-  bgColor: '#FAF7F2',
-  textColor: '#1A1817',
-  accentColor: '#B08968',
+  // Granular Colors (Full Freedom for the User!)
+  bgColor: '#18181B',
+  textColor: '#FFFFFF',
+  monthTitleColor: '#F5F5F5',
+  weekdayHeaderColor: '#E4E4E7',
+  dayNumberColor: '#FFFFFF',
+  weekendColor: '#FBBF24',
+  titleColor: '#F5F5F5',
+  accentColor: '#D4AF37',
   
   fontHeading: "'Cormorant Garamond', serif",
   fontBody: "'Plus Jakarta Sans', sans-serif",
@@ -292,13 +300,14 @@ export const DEFAULT_CONFIG: PosterConfig = {
   daySizeMultiplier: 1.0,
   letterSpacing: 'wide',
   
-  mainTitle: 'OUR BEAUTIFUL YEAR',
+  mainTitle: 'OUR 2027 MEMORIES',
   subtitle: 'Moments to cherish · Everyday magic',
   footerQuote: 'Design your days with intention and joy',
   showYearBadge: true,
   
   specialDates: [
-    { id: '1', month: 0, day: 1, label: 'Yeni Yıl', type: 'star', color: '#D4AF37' },
-    { id: '2', month: 1, day: 14, label: 'Sevgililer Günü', type: 'heart', color: '#E63946' }
+    { id: '1', month: 0, day: 1, label: "New Year's Day", type: 'star', color: '#D4AF37' },
+    { id: '2', month: 1, day: 14, label: "Valentine's Day", type: 'heart', color: '#F43F5E' },
+    { id: '3', month: 6, day: 4, label: "Independence Day", type: 'star', color: '#38BDF8' }
   ]
 };
