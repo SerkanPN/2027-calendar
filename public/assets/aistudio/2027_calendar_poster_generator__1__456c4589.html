@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 Calendar Poster Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0f0f0f;--panel:#1a1a1a;--panel2:#202020;--line:#303030;--muted:#a0a0a0;--text:#f5f5f5;--accent:#c6a875;--accent2:#e0c18d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button,select,input[type=text],input[type=color]{color:var(--text)}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:340px minmax(0,1fr)}
+.sidebar{height:100vh;overflow:auto;background:#141414;border-right:1px solid var(--line);padding:20px 18px 30px}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:20px}.brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#d8bc8b,#826844);display:grid;place-items:center;color:#17130d;font-size:19px;font-weight:800}.brand h1{font-size:16px;line-height:1.2;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.section{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#191919;overflow:hidden}.section summary{list-style:none;cursor:pointer;padding:14px 15px;font-weight:650;display:flex;justify-content:space-between;align-items:center;min-height:48px}.section summary::-webkit-details-marker{display:none}.section summary:after{content:"+";color:var(--muted);font-size:18px}.section[open] summary:after{content:"−"}.section-body{padding:0 14px 15px;border-top:1px solid #292929}
+.field{margin-top:14px}.field label,.field-label{display:block;color:#c8c8c8;font-size:12px;font-weight:600;margin-bottom:7px}.hint{color:#858585;font-size:11px;margin-top:6px}
+input[type=file]{width:100%;font-size:12px;color:#aaa}input[type=file]::file-selector-button{background:#303030;color:#eee;border:1px solid #444;border-radius:7px;padding:8px 10px;margin-right:9px;cursor:pointer}
+select,input[type=text],input[type=number]{width:100%;background:#242424;border:1px solid #3a3a3a;border-radius:8px;padding:10px 11px;min-height:40px;outline:none}
+select:focus,input:focus{border-color:var(--accent)}input[type=color]{width:100%;height:40px;padding:4px;border:1px solid #3a3a3a;border-radius:8px;background:#242424}
+input[type=range]{width:100%;accent-color:var(--accent)}.range-line{display:flex;justify-content:space-between;color:#aaa;font-size:11px;margin-bottom:5px}
+.segment{display:flex;gap:5px;background:#111;padding:4px;border:1px solid #333;border-radius:9px}.segment button{flex:1;background:transparent;border:0;border-radius:6px;color:#aaa;padding:8px 5px;font-size:11px;min-height:36px}.segment button.active{background:#3a3328;color:#f2d7a6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.btn{border:1px solid #414141;background:#282828;color:#eee;border-radius:8px;padding:9px 11px;min-height:40px}.btn:hover{background:#333}.btn.primary{background:var(--accent);color:#17130d;border-color:var(--accent);font-weight:750}.btn.primary:hover{background:var(--accent2)}.btn.full{width:100%}
+.month-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin-top:12px}.check{display:flex;align-items:center;gap:7px;color:#c8c8c8;font-size:12px}.check input{accent-color:var(--accent);width:15px;height:15px}
+.preview-area{min-width:0;height:100vh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#202020 0,#121212 60%,#0f0f0f 100%)}
+.topbar{height:64px;border-bottom:1px solid #292929;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px}.topbar .title{font-weight:650}.topbar .meta{font-size:11px;color:#888;margin-top:2px}.top-actions{display:flex;gap:8px}
+.preview-scroll{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:36px 24px 48px}
+.poster-wrap{position:relative;filter:drop-shadow(0 18px 35px #000b);transition:width .25s,height .25s;flex:none}
+.poster{position:relative;width:100%;height:100%;overflow:hidden;background:#eee;color:#222;isolation:isolate;user-select:none}
+.poster *{box-sizing:border-box}
+.image-zone{position:absolute;overflow:hidden;z-index:1}
+.photo{position:absolute;max-width:none;max-height:none;object-fit:contain;transform-origin:center center;cursor:grab;touch-action:none;user-select:none}
+.photo:active{cursor:grabbing}
+.image-zone.selected:after{content:"";position:absolute;inset:0;border:1px dashed #d7b779;pointer-events:none}
+.resize-handle{position:absolute;width:12px;height:12px;background:#f0d29b;border:2px solid #29221a;border-radius:50%;z-index:8;display:none;touch-action:none}
+.image-zone.selected .resize-handle{display:block}.resize-handle.nw{left:0;top:0;transform:translate(-50%,-50%)}.resize-handle.ne{right:0;top:0;transform:translate(50%,-50%)}.resize-handle.sw{left:0;bottom:0;transform:translate(-50%,50%)}.resize-handle.se{right:0;bottom:0;transform:translate(50%,50%)}
+.calendar-zone{position:absolute;z-index:3;display:grid;gap:0;padding:2.5%;overflow:hidden}
+.month-card{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden;padding:3%;border:0}
+.month-title{font-weight:700;line-height:1.05;text-align:center;letter-spacing:.045em;text-transform:uppercase;margin:0 0 5%;white-space:nowrap}
+.month-year{font-weight:400;opacity:.72;margin-left:.35em;letter-spacing:.02em}
+.month-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-variant-numeric:tabular-nums}
+.month-table th{font-weight:500;opacity:.65;padding:0 0 4%;white-space:nowrap}
+.month-table td{padding:2.2% 0;line-height:1.15}
+.month-table .weeknum{opacity:.45}
+.calendar-zone .month-card{background:transparent}
+.overlay-panel{position:absolute;z-index:4;padding:2%;border-radius:2px;backdrop-filter:blur(8px);background:#101010a8;color:#fff;display:grid;gap:1%;overflow:hidden}
+.frame-zone{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid}
+.frame-month{pointer-events:none;padding:5%;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.frame-month .month-title{margin-bottom:3%}.frame-month .month-table td{padding:1% 0}
+.split-zone{position:absolute;inset:0;z-index:4;display:grid;gap:1.2%;padding:2%}
+.split-cell{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#242424;color:#fff;min-width:0;min-height:0}
+.split-cell .month-card{width:100%;height:100%;padding:7%;justify-content:center}
+.split-cell .cell-placeholder{font-size:10px;letter-spacing:.12em;color:#777;text-transform:uppercase}
+.poster-note{position:absolute;z-index:8;bottom:1.2%;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.18em;opacity:.55;pointer-events:none}
+.empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#888;text-align:center;padding:20px;z-index:10;background:#222}.empty-state strong{color:#ddd;font-size:15px}
+.status{font-size:11px;color:#aaa;min-height:17px;margin-top:8px}.progress{height:5px;background:#333;border-radius:10px;overflow:hidden;margin-top:8px;display:none}.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.orientation{display:none}.orientation.visible{display:block}.split-assignments{display:grid;gap:8px;margin-top:12px}.assignment{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center}.assignment span{font-size:11px;color:#aaa}
+@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:auto minmax(600px,1fr)}.sidebar{height:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:14px}.preview-area{height:85vh;min-height:560px}.preview-scroll{justify-content:flex-start;align-items:flex-start;padding:24px 18px;overflow:auto}.poster-wrap{margin:0 auto}.topbar{padding:0 15px;height:58px}.brand{margin-bottom:12px}}
+@media(max-width:420px){.topbar .meta{display:none}.top-actions .btn{padding:8px;font-size:11px}.grid3{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">✦</div><div><h1>2027 Calendar Poster</h1><p>Design studio · Print ready</p></div></div>
+
+  <details class="section" open>
+    <summary>01 · Upload Image</summary>
+    <div class="section-body">
+      <div class="field"><label for="imageUpload">Choose your photo</label><input id="imageUpload" type="file" accept="image/*"><div class="hint">Your image stays in this browser. Use Reset Image Fit to restore its original proportions.</div></div>
+      <div class="grid2 field"><button class="btn" id="resetImage">Reset image fit</button><button class="btn" id="removeImage">Remove image</button></div>
+      <div class="hint">Tip: Select the image in the preview to drag it. Use the corner handles to resize.</div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>02 · Poster Size & Orientation</summary>
+    <div class="section-body">
+      <div class="field"><label for="posterSize">Print size (inches)</label><select id="posterSize">
+        <option>5×7</option><option>8×10</option><option>8.5×11</option><option>11×14</option><option>11×17</option><option>12×12</option><option>12×18</option><option>16×20</option><option>18×24</option><option>20×24</option><option>20×30</option><option>24×30</option><option>24×36</option><option>30×40</option><option>40×60</option>
+      </select></div>
+      <div class="field"><span class="field-label">Orientation</span><div class="segment" id="orientationControl"><button data-value="portrait" class="active">Portrait</button><button data-value="landscape">Landscape</button><button data-value="square">Square</button></div><div class="hint" id="sizeHint">5 × 7 in · 750 × 1050 px at 150 DPI</div></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>03 · Layout Mode</summary>
+    <div class="section-body">
+      <div class="field"><label for="layoutMode">Layout preset</label><select id="layoutMode">
+        <option value="topbottom">Top / Bottom</option><option value="leftright">Left / Right</option><option value="frame">Frame</option><option value="overlay">Overlay</option><option value="split">Split Grid</option>
+      </select></div>
+      <div class="field" id="flipField"><span class="field-label">Layout direction</span><div class="segment" id="flipControl"><button data-value="normal" class="active">Image first</button><button data-value="flipped">Flip</button></div></div>
+      <div class="field" id="ratioField"><div class="range-line"><label for="imageRatio">Image zone size</label><span id="ratioValue">60%</span></div><input id="imageRatio" type="range" min="35" max="75" value="60"></div>
+      <div class="field" id="frameField" style="display:none"><div class="range-line"><label for="frameThickness">Frame thickness</label><span id="frameValue">16%</span></div><input id="frameThickness" type="range" min="8" max="25" value="16"></div>
+      <div class="field" id="overlayField" style="display:none"><label for="overlayPosition">Calendar panel position</label><select id="overlayPosition"><option value="bottom">Bottom</option><option value="top">Top</option><option value="center">Center</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></div>
+      <div class="field" id="splitField" style="display:none"><label for="splitPattern">Grid pattern</label><select id="splitPattern"><option value="2x2">2 × 2 · Four cells</option><option value="3x2">3 × 2 · Six cells</option><option value="4x3">4 × 3 · Twelve cells</option></select><div class="split-assignments" id="splitAssignments"></div></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>04 · Month Selection</summary>
+    <div class="section-body">
+      <div class="field"><div class="segment"><button id="allMonths" class="active">All 12 months</button><button id="clearMonths">Clear all</button></div></div>
+      <div class="month-list" id="monthList"></div>
+      <div class="hint">Choose 1–12 months. In Split Grid, assign a month or photo to each cell.</div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>05 · Background Style</summary>
+    <div class="section-body">
+      <div class="field"><label for="backgroundStyle">Calendar background</label><select id="backgroundStyle"><option value="color">Color</option><option value="full">Full Image</option><option value="blurry">Blurry image</option></select></div>
+      <div class="field" id="colorField"><label for="backgroundColor">Background color</label><input type="color" id="backgroundColor" value="#f1eee7"></div>
+      <div class="field" id="blurField" style="display:none"><div class="range-line"><label for="blurIntensity">Blur intensity</label><span id="blurValue">18 px</span></div><input type="range" id="blurIntensity" min="0" max="40" value="18"></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>06 · Calendar Language & Typography</summary>
+    <div class="section-body">
+      <div class="field"><label for="language">Calendar language</label><select id="language"><option value="en-US">English</option><option value="de-DE">German</option><option value="es-ES">Spanish</option><option value="custom">+ Add language</option></select></div>
+      <div class="field" id="customLocaleField" style="display:none"><label for="customLocale">Custom locale (BCP 47)</label><input id="customLocale" type="text" placeholder="e.g. fr-FR" value="fr-FR"></div>
+      <div class="field"><label for="fontFamily">Font family</label><select id="fontFamily"><option value="Georgia,serif">Elegant Serif</option><option value="Arial,Helvetica,sans-serif">Modern Sans</option><option value="'Courier New',monospace">Monospace</option><option value="Trebuchet MS,sans-serif">Soft Display</option><option value="system-ui,sans-serif">System Sans</option><option value="Palatino Linotype,Book Antiqua,serif">Classic Book</option></select></div>
+      <div class="field"><div class="range-line"><label for="daySize">Day number size</label><span id="daySizeValue">12</span></div><input type="range" id="daySize" min="7" max="22" value="12"></div>
+      <div class="field"><div class="range-line"><label for="headingSize">Month / year heading</label><span id="headingSizeValue">23</span></div><input type="range" id="headingSize" min="12" max="42" value="23"></div>
+      <div class="field"><label for="textColor">Calendar text color</label><input type="color" id="textColor" value="#252525"></div>
+      <div class="field"><label for="fontWeight">Font weight</label><select id="fontWeight"><option value="400">Regular</option><option value="500">Medium</option><option value="700" selected>Bold</option></select></div>
+      <div class="field grid2"><label class="check"><input id="showWeekdays" type="checkbox" checked> Weekday labels</label><label class="check"><input id="showWeekNumbers" type="checkbox"> Week numbers</label></div>
+    </div>
+  </details>
+
+  <details class="section" open>
+    <summary>07 · Export</summary>
+    <div class="section-body">
+      <div class="field"><button class="btn primary full" id="exportBtn">↓ &nbsp; Export Poster</button><div class="hint">PNG · 150 DPI · High resolution</div><div class="progress" id="progress"><span id="progressBar"></span></div><div class="status" id="exportStatus" aria-live="polite"></div></div>
+    </div>
+  </details>
+</aside>
+
+<main class="preview-area">
+  <header class="topbar"><div><div class="title">Live poster preview</div><div class="meta" id="previewMeta">5 × 7 inches · Portrait · 150 DPI export</div></div><div class="top-actions"><button class="btn" id="deselectBtn">Deselect image</button></div></header>
+  <div class="preview-scroll" id="previewScroll">
+    <div class="poster-wrap" id="posterWrap"><div class="poster" id="poster">
+    </div></div>
+  </div>
+</main>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const monthKeys = Array.from({length:12},(_,i)=>i);
+const monthChecks = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const state = {
+  size:'5×7', orientation:'portrait', layout:'topbottom', flip:'normal', imageRatio:60, frameThickness:16,
+  overlayPosition:'bottom', splitPattern:'2x2', assignments:['photo',0,1,2],
+  months:[...monthKeys], background:'color', backgroundColor:'#f1eee7', blur:18, locale:'en-US',
+  font:'Georgia,serif', daySize:12, headingSize:23, textColor:'#252525', weight:'700',
+  weekdays:true, weekNumbers:false, image:null, imageUrl:null, imageX:0, imageY:0, imageScale:1,
+  selected:false, imageNaturalW:0, imageNaturalH:0
+};
+let drag = null;
+let posterW = 500, posterH = 700;
+const parseSize = str => str.split('×').map(v=>parseFloat(v));
+function dimensions(){
+  let [w,h]=parseSize(state.size);
+  if(state.orientation==='landscape' && w!==h) [w,h]=[h,w];
+  if(state.orientation==='square') { const s=Math.min(w,h); w=s;h=s; }
+  if(state.orientation==='portrait' && w>h) [w,h]=[h,w];
+  return [w,h];
+}
+function updateOrientationButtons(){
+  document.querySelectorAll('#orientationControl button').forEach(b=>b.classList.toggle('active',b.dataset.value===state.orientation));
+}
+function updateSize(){
+  const [w,h]=dimensions();
+  const maxW=Math.min(window.innerWidth<=800?window.innerWidth-48:window.innerWidth-420,760);
+  const maxH=window.innerWidth<=800?window.innerHeight*.68:window.innerHeight-160;
+  const scale=Math.min(maxW/w,maxH/h,1);
+  posterW=Math.max(240,w*scale*96); posterH=Math.max(240,h*scale*96);
+  $('posterWrap').style.width=posterW+'px'; $('posterWrap').style.height=posterH+'px';
+  $('sizeHint').textContent=`${w} × ${h} in · ${Math.round(w*150)} × ${Math.round(h*150)} px at 150 DPI`;
+  $('previewMeta').textContent=`${w} × ${h} inches · ${state.orientation[0].toUpperCase()+state.orientation.slice(1)} · 150 DPI export`;
+}
+function locale(){
+  const raw=state.locale;
+  try { new Intl.DateTimeFormat(raw); return raw; } catch(e){ return 'en-US'; }
+}
+function monthName(m, short=false){
+  return new Intl.DateTimeFormat(locale(),{month:short?'short':'long',timeZone:'UTC'}).format(new Date(Date.UTC(2027,m,1)));
+}
+function weekdayNames(){
+  const fmt=new Intl.DateTimeFormat(locale(),{weekday:'short',timeZone:'UTC'});
+  return Array.from({length:7},(_,i)=>fmt.format(new Date(Date.UTC(2027,0,3+i))));
+}
+function monthMarkup(m, compact=false){
+  const first=new Date(Date.UTC(2027,m,1));
+  const days=new Date(Date.UTC(2027,m+1,0)).getUTCDate();
+  const offset=(first.getUTCDay()+6)%7;
+  const weekHeads=state.weekdays?weekdayNames().map(d=>`<th>${d}</th>`).join(''):'';
+  const weekCol=state.weekNumbers?'<th class="weeknum">W</th>':'';
+  let rows='';
+  const total=Math.ceil((offset+days)/7);
+  for(let r=0;r<total;r++){
+    let cells='';
+    if(state.weekNumbers){
+      const dayNum=r*7-offset+1;
+      const date=new Date(Date.UTC(2027,m,Math.max(1,dayNum)));
+      const jan1=new Date(Date.UTC(2027,0,1));
+      const weekNo=Math.ceil((((date-jan1)/86400000)+jan1.getUTCDay()+1)/7);
+      cells+=`<td class="weeknum">${weekNo}</td>`;
+    }
+    for(let c=0;c<7;c++){
+      const d=r*7+c-offset+1;
+      cells+=`<td>${d>0&&d<=days?d:''}</td>`;
+    }
+    rows+=`<tr>${cells}</tr>`;
+  }
+  return `<div class="month-card"><div class="month-title">${monthName(m)}${compact?'':'<span class="month-year">2027</span>'}</div><table class="month-table"><thead><tr>${weekCol}${weekHeads}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function styleCalendar(root,compact=false){
+  const cols = monthsPerRow();
+  const cardW = posterW / cols;
+  root.querySelectorAll('.month-title').forEach(el=>el.style.fontSize=`${Math.min(state.headingSize*posterW/500, cardW*.14)}px`);
+  root.querySelectorAll('.month-table').forEach(el=>el.style.fontSize=`${Math.min(state.daySize*posterW/500, cardW*.09)}px`);
+  root.querySelectorAll('.month-card').forEach(el=>{el.style.fontFamily=state.font;el.style.fontWeight=state.weight;el.style.color=state.textColor;});
+}
+function monthsPerRow(){
+  if(state.layout==='topbottom'||state.layout==='overlay') return state.months.length>6?4:state.months.length>3?3:Math.max(1,state.months.length);
+  if(state.layout==='leftright') return state.months.length>6?2:1;
+  return 4;
+}
+function createMonthCard(m, className=''){
+  const wrap=document.createElement('div'); wrap.className=className; wrap.innerHTML=monthMarkup(m);
+  const title=wrap.querySelector('.month-title'); if(title) title.style.fontSize=Math.min(state.headingSize*posterW/500,(posterW/monthsPerRow())*.14)+'px';
+  const table=wrap.querySelector('.month-table'); if(table) table.style.fontSize=Math.min(state.daySize*posterW/500,(posterW/monthsPerRow())*.09)+'px';
+  wrap.style.fontFamily=state.font;wrap.style.fontWeight=state.weight;wrap.style.color=state.textColor;
+  return wrap;
+}
+function addImageZone(poster, rect){
+  const zone=document.createElement('div');zone.className='image-zone'+(state.selected?' selected':'');
+  Object.assign(zone.style,{left:rect.x+'%',top:rect.y+'%',width:rect.w+'%',height:rect.h+'%'});
+  if(state.imageUrl){
+    const img=document.createElement('img');img.className='photo';img.src=state.imageUrl;img.draggable=false;
+    const baseW=rect.w/100*posterW,baseH=rect.h/100*posterH;
+    const fit=Math.min(baseW/state.imageNaturalW,baseH/state.imageNaturalH);
+    const iw=state.imageNaturalW*fit*state.imageScale, ih=state.imageNaturalH*fit*state.imageScale;
+    img.style.width=iw+'px';img.style.height=ih+'px';img.style.left=`calc(50% + ${state.imageX}px)`;img.style.top=`calc(50% + ${state.imageY}px)`;img.style.transform='translate(-50%,-50%)';
+    zone.appendChild(img);
+    ['nw','ne','sw','se'].forEach(c=>{const h=document.createElement('span');h.className='resize-handle '+c;h.dataset.handle=c;zone.appendChild(h)});
+    zone.addEventListener('pointerdown',onImagePointerDown);
+  } else {
+    zone.style.background='linear-gradient(145deg,#303030,#191919)';
+    zone.innerHTML='<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#aaa;text-align:center;padding:12px"><span style="font-size:clamp(20px,4vw,38px);color:#c6a875">✧</span><strong style="font-size:clamp(9px,1.3vw,14px);letter-spacing:.12em;font-weight:600">YOUR PHOTO</strong><span style="font-size:clamp(8px,1vw,11px);color:#777">Upload an image to personalize this area</span></div>';
+  }
+  poster.appendChild(zone);
+  return zone;
+}
+function applyCalendarBackground(el){
+  if(state.background==='full' && state.imageUrl){
+    el.style.background='transparent';el.style.color='#fff';
+    el.style.textShadow='0 1px 5px #000';
+  } else if(state.background==='blurry' && state.imageUrl){
+    el.style.backgroundColor='rgba(20,20,20,.48)';el.style.backdropFilter=`blur(${state.blur}px) brightness(.68)`;el.style.color='#fff';el.style.textShadow='0 1px 4px #000';
+  } else {
+    el.style.background=state.backgroundColor;el.style.color=state.textColor;el.style.textShadow='none';
+  }
+}
+function render(){
+  updateSize();
+  const poster=$('poster');poster.innerHTML='';
+  poster.style.background=state.background==='full'&&state.imageUrl?'#222':state.backgroundColor;
+  const months=state.months.slice();
+  const layout=state.layout;
+  if(layout==='topbottom'){
+    const imageH=state.imageRatio, calH=100-imageH;
+    const imgRect=state.flip==='normal'?{x:0,y:0,w:100,h:imageH}:{x:0,y:calH,w:100,h:imageH};
+    addImageZone(poster,imgRect);
+    const cal=document.createElement('div');cal.className='calendar-zone';
+    Object.assign(cal.style,{left:'0',width:'100%',height:calH+'%',top:(state.flip==='normal'?imageH:0)+'%',gridTemplateColumns:months.length>6?'repeat(4,1fr)':months.length>3?'repeat(3,1fr)':`repeat(${Math.max(1,months.length)},1fr)`,gridTemplateRows:`repeat(${Math.ceil(months.length/(months.length>6?4:months.length>3?3:Math.max(1,months.length)))},1fr)`});
+    applyCalendarBackground(cal);months.forEach(m=>cal.appendChild(createMonthCard(m)));poster.appendChild(cal);
+  } else if(layout==='leftright'){
+    const imageW=state.imageRatio,calW=100-imageW;
+    const imgRect=state.flip==='normal'?{x:0,y:0,w:imageW,h:100}:{x:calW,y:0,w:imageW,h:100};
+    addImageZone(poster,imgRect);
+    const cal=document.createElement('div');cal.className='calendar-zone';
+    Object.assign(cal.style,{top:'0',height:'100%',width:calW+'%',left:(state.flip==='normal'?imageW:0)+'%',gridTemplateColumns:months.length>6?'repeat(2,1fr)':'1fr',gridTemplateRows:`repeat(${Math.ceil(months.length/(months.length>6?2:1))},1fr)`});
+    applyCalendarBackground(cal);months.forEach(m=>cal.appendChild(createMonthCard(m)));poster.appendChild(cal);
+  } else if(layout==='frame'){
+    addImageZone(poster,{x:state.frameThickness,y:state.frameThickness,w:100-2*state.frameThickness,h:100-2*state.frameThickness});
+    const f=state.frameThickness, frame=document.createElement('div');frame.className='frame-zone';
+    frame.style.gridTemplateColumns='repeat(4,1fr)';frame.style.gridTemplateRows=`${f}% 1fr ${f}%`;
+    applyCalendarBackground(frame);
+    const top=months.slice(0,Math.ceil(months.length/4)),right=months.slice(top.length,top.length+Math.ceil((months.length-top.length)/2)),bottom=months.slice(top.length+right.length,top.length+right.length+Math.ceil((months.length-top.length-right.length)/2)),left=months.slice(top.length+right.length+bottom.length);
+    const append=(arr,style)=>arr.forEach(m=>{const c=createMonthCard(m,'frame-month');Object.assign(c.style,style);frame.appendChild(c)});
+    append(top,{gridRow:'1',background:'transparent'});append(right,{gridColumn:'4',gridRow:'2',background:'transparent'});append(bottom,{gridRow:'3',background:'transparent'});append(left,{gridColumn:'1',gridRow:'2',background:'transparent'});
+    poster.appendChild(frame);
+  } else if(layout==='overlay'){
+    addImageZone(poster,{x:0,y:0,w:100,h:100});
+    const panel=document.createElement('div');panel.className='overlay-panel';
+    const pos=state.overlayPosition;
+    const dims=months.length>6?{w:94,h:58}:{w:82,h:45};
+    Object.assign(panel.style,{width:dims.w+'%',height:dims.h+'%',gridTemplateColumns:months.length>6?'repeat(4,1fr)':months.length>3?'repeat(3,1fr)':`repeat(${Math.max(1,months.length)},1fr)`,gridTemplateRows:`repeat(${Math.ceil(months.length/(months.length>6?4:months.length>3?3:Math.max(1,months.length)))},1fr)`});
+    if(pos==='center'){panel.style.left=(100-dims.w)/2+'%';panel.style.top=(100-dims.h)/2+'%'}
+    else {panel.style[pos.includes('left')?'left':pos.includes('right')?'right':'left']=pos.includes('left')?'3%':pos.includes('right')?'3%':(100-dims.w)/2+'%';panel.style[pos.startsWith('top')?'top':'bottom']='3%';}
+    applyCalendarBackground(panel);months.forEach(m=>panel.appendChild(createMonthCard(m)));poster.appendChild(panel);
+  } else if(layout==='split'){
+    const [cols,rows]=state.splitPattern.split('x').map(Number);
+    const zone=document.createElement('div');zone.className='split-zone';zone.style.gridTemplateColumns=`repeat(${cols},1fr)`;zone.style.gridTemplateRows=`repeat(${rows},1fr)`;
+    const total=cols*rows;
+    for(let i=0;i<total;i++){
+      const cell=document.createElement('div');cell.className='split-cell';
+      const assigned=state.assignments[i]??'photo';
+      if(assigned==='photo'){
+        if(state.imageUrl){const img=document.createElement('img');img.src=state.imageUrl;img.style.cssText='width:100%;height:100%;object-fit:contain';cell.appendChild(img)}
+        else cell.innerHTML='<span class="cell-placeholder">Photo cell</span>';
+      } else if(assigned!=='blank' && Number.isInteger(assigned)){cell.appendChild(createMonthCard(assigned))}
+      else cell.innerHTML='<span class="cell-placeholder">Empty cell</span>';
+      if(state.background==='color')cell.style.background=state.backgroundColor;
+      else if(state.background==='blurry'&&state.imageUrl){cell.style.backgroundImage=`linear-gradient(#1118,#1118),url("${state.imageUrl}")`;cell.style.backgroundSize='cover';cell.style.filter=`blur(${Math.min(state.blur,12)/3}px)`;}
+      zone.appendChild(cell);
+    }
+    poster.appendChild(zone);
+  }
+  const note=document.createElement('div');note.className='poster-note';note.textContent='2027';poster.appendChild(note);
+  $('poster').style.fontFamily=state.font;
+}
+function onImagePointerDown(e){
+  if(e.target.classList.contains('resize-handle')){
+    e.preventDefault();e.stopPropagation();drag={type:'resize',startX:e.clientX,startY:e.clientY,startScale:state.imageScale,zone:e.currentTarget};return;
+  }
+  if(!e.target.classList.contains('photo'))return;
+  e.preventDefault();state.selected=true;render();
+  drag={type:'move',startX:e.clientX,startY:e.clientY,startPX:state.imageX,startPY:state.imageY};
+}
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(drag.type==='move'){state.imageX=drag.startPX+(e.clientX-drag.startX);state.imageY=drag.startPY+(e.clientY-drag.startY)}
+  else {const delta=Math.max(e.clientX-drag.startX,e.clientY-drag.startY);state.imageScale=Math.max(.15,Math.min(1,drag.startScale+delta/Math.max(100,posterW)*2))}
+  render();
+});
+window.addEventListener('pointerup',()=>{drag=null});
+function makeMonthChecks(){
+  $('monthList').innerHTML='';
+  monthChecks.forEach((name,i)=>{
+    const label=document.createElement('label');label.className='check';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=state.months.includes(i);cb.value=i;
+    cb.addEventListener('change',()=>{if(cb.checked){if(!state.months.includes(i))state.months.push(i)}else state.months=state.months.filter(x=>x!==i);state.months.sort((a,b)=>a-b);render()});
+    label.append(cb,document.createTextNode(name));$('monthList').appendChild(label);
+  });
+}
+function makeAssignments(){
+  const [cols,rows]=state.splitPattern.split('x').map(Number),total=cols*rows;
+  while(state.assignments.length<total)state.assignments.push('photo');
+  state.assignments=state.assignments.slice(0,total);
+  $('splitAssignments').innerHTML='';
+  for(let i=0;i<total;i++){
+    const row=document.createElement('label');row.className='assignment';const span=document.createElement('span');span.textContent=`Cell ${i+1}`;
+    const select=document.createElement('select');
+    const opts=[['photo','Photo'],...state.months.map(m=>[String(m),monthName(m)]),['blank','Empty']];
+    opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;select.appendChild(o)});
+    select.value=state.assignments[i]==='photo'?'photo':state.assignments[i]==='blank'?'blank':String(state.assignments[i]);
+    select.addEventListener('change',()=>{state.assignments[i]=select.value==='photo'?'photo':select.value==='blank'?'blank':Number(select.value);render()});
+    row.append(span,select);$('splitAssignments').appendChild(row);
+  }
+}
+function syncLayoutFields(){
+  const l=state.layout;
+  $('flipField').style.display=['topbottom','leftright'].includes(l)?'block':'none';
+  $('ratioField').style.display=['topbottom','leftright'].includes(l)?'block':'none';
+  $('frameField').style.display=l==='frame'?'block':'none';
+  $('overlayField').style.display=l==='overlay'?'block':'none';
+  $('splitField').style.display=l==='split'?'block':'none';
+}
+function syncBackground(){
+  $('colorField').style.display=state.background==='color'?'block':'none';
+  $('blurField').style.display=state.background==='blurry'?'block':'none';
+}
+function bind(id,key,transform=v=>v){
+  $(id).addEventListener('input',e=>{state[key]=transform(e.target.value);render()});
+  $(id).addEventListener('change',e=>{state[key]=transform(e.target.value);render()});
+}
+$('imageUpload').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);
+  state.imageUrl=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{state.imageNaturalW=img.naturalWidth;state.imageNaturalH=img.naturalHeight;state.imageScale=1;state.imageX=0;state.imageY=0;state.selected=true;render()};
+  img.src=state.imageUrl;
+});
+$('resetImage').onclick=()=>{state.imageScale=1;state.imageX=0;state.imageY=0;render()};
+$('removeImage').onclick=()=>{if(state.imageUrl)URL.revokeObjectURL(state.imageUrl);state.imageUrl=null;state.image=null;state.selected=false;$('imageUpload').value='';render()};
+$('deselectBtn').onclick=()=>{state.selected=false;render()};
+$('posterSize').onchange=e=>{state.size=e.target.value;render()};
+document.querySelectorAll('#orientationControl button').forEach(b=>b.onclick=()=>{state.orientation=b.dataset.value;updateOrientationButtons();render()});
+$('layoutMode').onchange=e=>{state.layout=e.target.value;syncLayoutFields();if(state.layout==='split')makeAssignments();render()};
+document.querySelectorAll('#flipControl button').forEach(b=>b.onclick=()=>{state.flip=b.dataset.value;document.querySelectorAll('#flipControl button').forEach(x=>x.classList.toggle('active',x===b));render()});
+bind('imageRatio','imageRatio',Number);$('imageRatio').oninput=e=>{state.imageRatio=Number(e.target.value);$('ratioValue').textContent=e.target.value+'%';render()};
+bind('frameThickness','frameThickness',Number);$('frameThickness').oninput=e=>{state.frameThickness=Number(e.target.value);$('frameValue').textContent=e.target.value+'%';render()};
+$('overlayPosition').onchange=e=>{state.overlayPosition=e.target.value;render()};
+$('splitPattern').onchange=e=>{state.splitPattern=e.target.value;makeAssignments();render()};
+$('allMonths').onclick=()=>{state.months=[...monthKeys];makeMonthChecks();makeAssignments();render()};
+$('clearMonths').onclick=()=>{state.months=[];makeMonthChecks();makeAssignments();render()};
+$('backgroundStyle').onchange=e=>{state.background=e.target.value;syncBackground();render()};
+$('backgroundColor').oninput=e=>{state.backgroundColor=e.target.value;render()};
+$('blurIntensity').oninput=e=>{state.blur=Number(e.target.value);$('blurValue').textContent=e.target.value+' px';render()};
+$('language').onchange=e=>{state.locale=e.target.value==='custom'?$('customLocale').value:e.target.value;$('customLocaleField').style.display=e.target.value==='custom'?'block':'none';makeAssignments();render()};
+$('customLocale').oninput=e=>{state.locale=e.target.value||'en-US';makeAssignments();render()};
+$('fontFamily').onchange=e=>{state.font=e.target.value;render()};
+$('daySize').oninput=e=>{state.daySize=Number(e.target.value);$('daySizeValue').textContent=e.target.value;render()};
+$('headingSize').oninput=e=>{state.headingSize=Number(e.target.value);$('headingSizeValue').textContent=e.target.value;render()};
+$('textColor').oninput=e=>{state.textColor=e.target.value;render()};
+$('fontWeight').onchange=e=>{state.weight=e.target.value;render()};
+$('showWeekdays').onchange=e=>{state.weekdays=e.target.checked;render()};
+$('showWeekNumbers').onchange=e=>{state.weekNumbers=e.target.checked;render()};
+window.addEventListener('resize',()=>render());
+makeMonthChecks();syncLayoutFields();syncBackground();render();
+
+async function exportPoster(){
+  const btn=$('exportBtn'),progress=$('progress'),bar=$('progressBar'),status=$('exportStatus');
+  if(!state.imageUrl){status.textContent='Please upload a photo before exporting.';return}
+  if(!state.months.length && state.layout!=='split'){status.textContent='Select at least one month before exporting.';return}
+  if(typeof html2canvas==='undefined'){status.textContent='Export library could not load. Check your internet connection and retry.';return}
+  btn.disabled=true;btn.textContent='Rendering…';progress.style.display='block';bar.style.width='8%';status.textContent='Preparing print-size artwork…';
+  try{
+    const [w,h]=dimensions(),targetW=Math.round(w*150),targetH=Math.round(h*150);
+    const clone=$('poster').cloneNode(true);
+    const wrapper=document.createElement('div');wrapper.style.cssText=`position:fixed;left:-20000px;top:0;width:${posterW}px;height:${posterH}px;z-index:-1;overflow:hidden`;
+    clone.style.width=posterW+'px';clone.style.height=posterH+'px';wrapper.appendChild(clone);document.body.appendChild(wrapper);
+    clone.querySelectorAll('.resize-handle').forEach(el=>el.remove());clone.querySelectorAll('.image-zone').forEach(el=>el.classList.remove('selected'));
+    bar.style.width='25%';status.textContent=`Rendering ${targetW.toLocaleString()} × ${targetH.toLocaleString()} pixels…`;
+    const canvas=await html2canvas(clone,{backgroundColor:null,scale:targetW/posterW,width:posterW,height:posterH,useCORS:true,allowTaint:false,logging:false});
+    bar.style.width='75%';
+    const finalCanvas=document.createElement('canvas');finalCanvas.width=targetW;finalCanvas.height=targetH;
+    const ctx=finalCanvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(canvas,0,0,targetW,targetH);
+    bar.style.width='92%';
+    finalCanvas.toBlob(blob=>{
+      if(!blob){status.textContent='Could not create PNG. Please try again.';btn.disabled=false;btn.textContent='↓  Export Poster';progress.style.display='none';wrapper.remove();return}
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='calendar-poster-2027.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      bar.style.width='100%';status.textContent=`Export complete · ${targetW.toLocaleString()} × ${targetH.toLocaleString()} px PNG`;
+      btn.disabled=false;btn.textContent='↓  Export Poster';setTimeout(()=>{progress.style.display='none';bar.style.width='0'},1800);wrapper.remove();
+    },'image/png');
+  }catch(err){
+    console.error(err);status.textContent='Export failed: '+(err.message||'unknown error');btn.disabled=false;btn.textContent='↓  Export Poster';progress.style.display='none';
+    const temp=document.querySelector('body > div[style*="-20000px"]');if(temp)temp.remove();
+  }
+}
+$('exportBtn').addEventListener('click',exportPoster);
+})();
+</script>
+</body>
+</html>

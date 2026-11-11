@@ -1,0 +1,6 @@
+{
+  "name": "Aesthetic Calendar Poster Studio",
+  "description": "Create, customize, and export stunning print-ready calendar posters in ultra high-resolution (300 DPI PNG & PDF). Fully compatible across Mac, PC, iOS, Android, and standalone single-file distribution.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
