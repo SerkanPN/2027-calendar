@@ -227,9 +227,19 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         desiredDay = Math.min(best.maxDayW * naturalRatio * scaleSlider, best.maxDayH);
       }
 
+      const maxWeekdayLen = Math.max(
+        1,
+        ...monthsData.flatMap((m) => m.weekdayHeaders.map((d) => d.length))
+      );
+      const weekdayCap = maxWeekdayLen > 1 ? 0.72 : 0.95;
       const dayFontPx = Math.max(4.5, Math.min(best.maxSafeDay, desiredDay));
-      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * 0.95, dayFontPx * 0.88 * config.daySizeMultiplier));
-      const maxMonthTitleW = (best.cellW - best.cellPadX * 2) / 6.1;
+      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * weekdayCap, dayFontPx * 0.88 * config.daySizeMultiplier));
+
+      const maxMonthNameUnits = Math.max(
+        5.5,
+        ...monthsData.map((m) => m.monthName.length * 0.68)
+      );
+      const maxMonthTitleW = (best.cellW - best.cellPadX * 2) / maxMonthNameUnits;
       const monthTitleFontPx = Math.max(
         6,
         Math.min(maxMonthTitleW, dayFontPx * 1.3 * config.headingSizeMultiplier)
@@ -268,6 +278,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       config.footerQuote,
       monthCount,
       maxWeeksInMonths,
+      monthsData,
     ]);
 
     // Interactive Pointer Drag-to-Resize on the Artboard
@@ -344,6 +355,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       return (
         <div
           key={data.monthIndex}
+          lang={config.locale || 'en-US'}
           className="atomic-month-group flex flex-col justify-start select-none w-full min-w-0"
           style={{
             fontFamily: config.fontBody,
@@ -353,7 +365,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         >
           {/* Month Title */}
           <div
-            className={`font-bold uppercase text-center mb-1 pb-0.5 border-b border-current/20 ${trackingClass} whitespace-nowrap`}
+            className={`font-bold text-center mb-1 pb-0.5 border-b border-current/20 ${trackingClass} whitespace-nowrap`}
             style={{
               fontFamily: config.fontHeading,
               color: monthTitleColor,
@@ -362,7 +374,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
               ...textShadowStyle,
             }}
           >
-            {data.monthName}
+            {data.monthName.toLocaleUpperCase(config.locale || 'en-US')}
           </div>
 
           {/* Weekday Row (7 columns) */}

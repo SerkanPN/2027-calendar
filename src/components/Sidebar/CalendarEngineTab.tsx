@@ -109,7 +109,7 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
             >
               {allMonthsIndices.map((i) => (
                 <option key={i} value={i}>
-                  {getMonthName(2027, i, config.locale || 'en-US', 'long')}
+                  {getMonthName(2027, i, 'en-US', 'long')}
                 </option>
               ))}
             </select>
@@ -147,38 +147,67 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
         )}
       </div>
 
-      {/* SECTION 2: CALENDAR YEAR & FIRST DAY OF WEEK */}
-      <div className="pt-4 border-t border-neutral-800 grid grid-cols-2 gap-3">
+      {/* SECTION 2: CALENDAR LANGUAGE, YEAR & FIRST DAY OF WEEK */}
+      <div className="pt-4 border-t border-neutral-800 space-y-3">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
-            <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
-            <span>Calendar Year</span>
-          </label>
-          <div className="w-full bg-neutral-800/90 border border-neutral-700 text-amber-300 text-xs rounded-xl p-2.5 font-mono font-bold flex items-center justify-between">
-            <span>2027</span>
-            <span className="text-[10px] uppercase font-sans text-neutral-400">Locked</span>
-          </div>
-        </div>
-
-        <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1.5">
             <Globe className="w-3.5 h-3.5 text-amber-400" />
-            <span>Week Starts On</span>
+            <span>Calendar Language (Months & Days)</span>
           </label>
           <select
-            value={config.weekStart}
+            value={config.locale || 'en-US'}
             onChange={(e) => {
-              const ws = parseInt(e.target.value) as 0 | 1;
+              const nextLocale = e.target.value;
               onChangeConfig((prev) => ({
                 ...prev,
-                weekStart: ws,
+                locale: nextLocale,
               }));
             }}
             className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500 transition-colors"
           >
-            <option value={0}>Sunday (US Standard)</option>
-            <option value={1}>Monday (ISO / European)</option>
+            {SUPPORTED_LOCALES.map((loc) => (
+              <option key={loc.code} value={loc.code}>
+                {loc.name}
+              </option>
+            ))}
           </select>
+          <p className="text-[10px] text-neutral-400 mt-1">
+            Interface stays in English; calendar month & weekday names use the selected language&apos;s native script.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
+              <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
+              <span>Calendar Year</span>
+            </label>
+            <div className="w-full bg-neutral-800/90 border border-neutral-700 text-amber-300 text-xs rounded-xl p-2.5 font-mono font-bold flex items-center justify-between">
+              <span>2027</span>
+              <span className="text-[10px] uppercase font-sans text-neutral-400">Locked</span>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
+              <CalendarDays className="w-3.5 h-3.5 text-amber-400" />
+              <span>Week Starts On</span>
+            </label>
+            <select
+              value={config.weekStart}
+              onChange={(e) => {
+                const ws = parseInt(e.target.value) as 0 | 1;
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  weekStart: ws,
+                }));
+              }}
+              className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500 transition-colors"
+            >
+              <option value={0}>Sunday (US Standard)</option>
+              <option value={1}>Monday (ISO / European)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -256,7 +285,7 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
         <div className="grid grid-cols-4 gap-1.5">
           {allMonthsIndices.map((i) => {
             const isSelected = config.selectedMonths.includes(i);
-            const mName = getMonthName(2027, i, config.locale || 'en-US', 'short');
+            const mName = getMonthName(2027, i, 'en-US', 'short');
             return (
               <button
                 key={i}

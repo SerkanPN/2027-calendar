@@ -239,13 +239,28 @@ export const AVAILABLE_FONTS = [
   { id: 'inter', name: 'Inter (Crisp Legibility)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
 ];
 
+export const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';
+export const PUBLISHER_NAME = 'musicposter.shop';
+
+// Alphabetically sorted by English UI label; English ('en-US') is always the default
 export const SUPPORTED_LOCALES = [
-  { code: 'en-US', name: 'English (US - Sunday First)', defaultStart: 0 as const },
-  { code: 'en-GB', name: 'English (UK - Monday First)', defaultStart: 1 as const },
-  { code: 'es-US', name: 'Español (US)', defaultStart: 0 as const },
-  { code: 'fr-FR', name: 'Français', defaultStart: 1 as const },
-  { code: 'de-DE', name: 'Deutsch', defaultStart: 1 as const },
-  { code: 'it-IT', name: 'Italiano', defaultStart: 1 as const }
+  { code: 'eu-ES', name: 'Basque', defaultStart: 1 as const },
+  { code: 'ca-ES', name: 'Catalan', defaultStart: 1 as const },
+  { code: 'zh-CN', name: 'Chinese', defaultStart: 1 as const },
+  { code: 'nl-NL', name: 'Dutch', defaultStart: 1 as const },
+  { code: 'en-US', name: 'English', defaultStart: 0 as const },
+  { code: 'fr-FR', name: 'French', defaultStart: 1 as const },
+  { code: 'de-DE', name: 'German', defaultStart: 1 as const },
+  { code: 'el-GR', name: 'Greek', defaultStart: 1 as const },
+  { code: 'hi-IN', name: 'Hindi', defaultStart: 0 as const },
+  { code: 'id-ID', name: 'Indonesian', defaultStart: 1 as const },
+  { code: 'it-IT', name: 'Italian', defaultStart: 1 as const },
+  { code: 'ja-JP', name: 'Japanese', defaultStart: 0 as const },
+  { code: 'ko-KR', name: 'Korean', defaultStart: 0 as const },
+  { code: 'pt-PT', name: 'Portuguese', defaultStart: 1 as const },
+  { code: 'ru-RU', name: 'Russian', defaultStart: 1 as const },
+  { code: 'es-ES', name: 'Spanish', defaultStart: 1 as const },
+  { code: 'tr-TR', name: 'Turkish', defaultStart: 1 as const }
 ];
 
 export const DEFAULT_CONFIG: PosterConfig = {

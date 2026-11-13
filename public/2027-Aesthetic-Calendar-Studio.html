@@ -1,19 +1,23 @@
 <!-- 
-  2027 Aesthetic Calendar Poster Studio · Standalone Zero-Dependency Edition
-  100% English · US Calendar Format · Strictly 2027 · 3% Safe Boundary · Resizable Calendar Frame · Zero Crop Artwork
+  PODSY PRO - 2027 Calendar Wizard · Standalone Zero-Dependency Edition
+  Published by musicposter.shop
+  100% English Interface · 17 Native-Script Calendar Languages · Strictly 2027 · 3% Safe Boundary · Resizable Frame · Zero Crop Artwork
   Open directly in any modern browser on Mac, Windows, iOS, Android, Linux.
-  Self-contained ready for Etsy digital product distribution.
 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>2027 Aesthetic Calendar Poster Studio</title>
+  <title>PODSY PRO - 2027 Calendar Wizard | musicposter.shop</title>
+  <meta name="application-name" content="PODSY PRO - 2027 Calendar Wizard">
+  <meta name="author" content="musicposter.shop">
+  <meta name="publisher" content="musicposter.shop">
+  <meta name="copyright" content="musicposter.shop">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
   <!-- Tailwind CSS & Libraries via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -38,10 +42,10 @@
       </div>
       <div>
         <h1 class="font-serif font-bold text-base sm:text-lg tracking-wide text-neutral-100 flex items-center gap-2">
-          2027 Calendar Poster Studio
-          <span class="text-[10px] uppercase font-mono font-semibold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">2027 Edition</span>
+          PODSY PRO - 2027 Calendar Wizard
+          <span class="text-[10px] uppercase font-mono font-semibold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">musicposter.shop</span>
         </h1>
-        <p class="text-[11px] text-neutral-400">Resizable Calendar Frame · Artwork Never Cropped · 300 DPI Export</p>
+        <p class="text-[11px] text-neutral-400">Published by musicposter.shop · Resizable Calendar Frame · Artwork Never Cropped · 300 DPI Export</p>
       </div>
     </div>
 
@@ -201,20 +205,46 @@
           <div id="arrangement-btns-cal" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-neutral-800">
+        <div class="pt-3 border-t border-neutral-800 space-y-3">
           <div>
-            <label class="block text-xs text-neutral-400 mb-1">Calendar Year</label>
-            <div class="w-full bg-neutral-800/90 border border-neutral-700 text-amber-300 text-xs rounded-lg p-2 font-mono font-bold flex justify-between items-center">
-              <span>2027</span>
-              <span class="text-[10px] uppercase text-neutral-400">Locked</span>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs text-neutral-400 mb-1">First Day of Week</label>
-            <select id="week-start-select" onchange="window.setWeekStart(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
-              <option value="0">Sunday (US Standard)</option>
-              <option value="1">Monday (ISO / EU)</option>
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">Calendar Language (Months &amp; Days)</label>
+            <select id="locale-select" onchange="window.setLocale(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
+              <option value="eu-ES">Basque</option>
+              <option value="ca-ES">Catalan</option>
+              <option value="zh-CN">Chinese</option>
+              <option value="nl-NL">Dutch</option>
+              <option value="en-US" selected>English</option>
+              <option value="fr-FR">French</option>
+              <option value="de-DE">German</option>
+              <option value="el-GR">Greek</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="id-ID">Indonesian</option>
+              <option value="it-IT">Italian</option>
+              <option value="ja-JP">Japanese</option>
+              <option value="ko-KR">Korean</option>
+              <option value="pt-PT">Portuguese</option>
+              <option value="ru-RU">Russian</option>
+              <option value="es-ES">Spanish</option>
+              <option value="tr-TR">Turkish</option>
             </select>
+            <p class="text-[10px] text-neutral-400 mt-1">Interface stays in English; calendar uses the selected language's native script.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-neutral-400 mb-1">Calendar Year</label>
+              <div class="w-full bg-neutral-800/90 border border-neutral-700 text-amber-300 text-xs rounded-lg p-2 font-mono font-bold flex justify-between items-center">
+                <span>2027</span>
+                <span class="text-[10px] uppercase text-neutral-400">Locked</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-neutral-400 mb-1">First Day of Week</label>
+              <select id="week-start-select" onchange="window.setWeekStart(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
+                <option value="0">Sunday (US Standard)</option>
+                <option value="1">Monday (ISO / EU)</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -308,7 +338,7 @@
 
           <!-- Hero Artwork Layer -->
           <div class="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-1">
-            <img id="poster-img" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
+            <img id="poster-img" crossorigin="anonymous" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
           </div>
 
           <!-- INVISIBLE 3% SAFE BOUNDARY CONTAINER -->
@@ -357,8 +387,12 @@
   </div>
 
   <script>
+    const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';
+    const PUBLISHER_NAME = 'musicposter.shop';
+
     const state = {
       year: 2027,
+      locale: 'en-US',
       weekStart: 0,
       monthCount: 12,
       activeSingleMonth: 0,
@@ -382,9 +416,25 @@
       }
     };
 
-    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const weekdayNamesSun = ["S", "M", "T", "W", "T", "F", "S"];
-    const weekdayNamesMon = ["M", "T", "W", "T", "F", "S", "S"];
+    const LOCALE_DICT = {
+      'eu-ES': { label: 'Basque', months: ['Urtarrila', 'Otsaila', 'Martxoa', 'Apirila', 'Maiatza', 'Ekaina', 'Uztaila', 'Abuztua', 'Iraila', 'Urria', 'Azaroa', 'Abendua'], sunFirst: ['Ig', 'Al', 'Ar', 'Az', 'Og', 'Or', 'Lr'] },
+      'ca-ES': { label: 'Catalan', months: ['Gener', 'Febrer', 'Març', 'Abril', 'Maig', 'Juny', 'Juliol', 'Agost', 'Setembre', 'Octubre', 'Novembre', 'Desembre'], sunFirst: ['Dg', 'Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds'] },
+      'zh-CN': { label: 'Chinese', months: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'], sunFirst: ['日', '一', '二', '三', '四', '五', '六'] },
+      'nl-NL': { label: 'Dutch', months: ['Januari', 'Februari', 'Maart', 'April', 'Mei', 'Juni', 'Juli', 'Augustus', 'September', 'Oktober', 'November', 'December'], sunFirst: ['Z', 'M', 'D', 'W', 'D', 'V', 'Z'] },
+      'en-US': { label: 'English', months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], sunFirst: ['S', 'M', 'T', 'W', 'T', 'F', 'S'] },
+      'fr-FR': { label: 'French', months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'], sunFirst: ['D', 'L', 'M', 'M', 'J', 'V', 'S'] },
+      'de-DE': { label: 'German', months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], sunFirst: ['S', 'M', 'D', 'M', 'D', 'F', 'S'] },
+      'el-GR': { label: 'Greek', months: ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'], sunFirst: ['Κ', 'Δ', 'Τ', 'Τ', 'Π', 'Π', 'Σ'] },
+      'hi-IN': { label: 'Hindi', months: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'], sunFirst: ['र', 'सो', 'मं', 'बु', 'गु', 'शु', 'श'] },
+      'id-ID': { label: 'Indonesian', months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], sunFirst: ['M', 'S', 'S', 'R', 'K', 'J', 'S'] },
+      'it-IT': { label: 'Italian', months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'], sunFirst: ['D', 'L', 'M', 'M', 'G', 'V', 'S'] },
+      'ja-JP': { label: 'Japanese', months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'], sunFirst: ['日', '月', '火', '水', '木', '金', '土'] },
+      'ko-KR': { label: 'Korean', months: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'], sunFirst: ['일', '월', '화', '수', '목', '금', '토'] },
+      'pt-PT': { label: 'Portuguese', months: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'], sunFirst: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] },
+      'ru-RU': { label: 'Russian', months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'], sunFirst: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] },
+      'es-ES': { label: 'Spanish', months: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'], sunFirst: ['D', 'L', 'M', 'X', 'J', 'V', 'S'] },
+      'tr-TR': { label: 'Turkish', months: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], sunFirst: ['P', 'P', 'S', 'Ç', 'P', 'C', 'C'] }
+    };
 
     function getMonthCalendar(monthIndex) {
       const firstDay = new Date(Date.UTC(2027, monthIndex, 1));
@@ -527,9 +577,15 @@
         desiredDay = Math.min(best.maxDayW * nat * state.innerScale, best.maxDayH);
       }
 
+      const dict = LOCALE_DICT[state.locale] || LOCALE_DICT['en-US'];
+      const weekdays = state.weekStart === 1 ? [...dict.sunFirst.slice(1), dict.sunFirst[0]] : dict.sunFirst;
+      const maxWeekdayLen = Math.max(1, ...weekdays.map(w => w.length));
+      const weekdayCap = maxWeekdayLen > 1 ? 0.72 : 0.95;
+
       const dayFontPx = Math.max(4.5, Math.min(best.maxSafeDay, desiredDay));
-      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * 0.95, dayFontPx * 0.88));
-      const maxMonthTitleW = (best.cellW - best.cellPadX * 2) / 6.1;
+      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * weekdayCap, dayFontPx * 0.88));
+      const maxMonthNameUnits = Math.max(5.5, ...monthsToRender.map(idx => (dict.months[idx] || '').length * 0.68));
+      const maxMonthTitleW = (best.cellW - best.cellPadX * 2) / maxMonthNameUnits;
       const monthTitleFontPx = Math.max(6, Math.min(maxMonthTitleW, dayFontPx * 1.3));
       const dayRowGapPx = Math.max(1, Math.round(dayFontPx * 0.22));
 
@@ -537,21 +593,20 @@
       container.style.columnGap = `${best.gapX}px`;
       container.style.rowGap = `${best.gapY}px`;
 
-      const weekdays = state.weekStart === 1 ? weekdayNamesMon : weekdayNamesSun;
-
       monthsToRender.forEach(mIdx => {
         const weeks = getMonthCalendar(mIdx);
         const card = document.createElement('div');
+        card.setAttribute('lang', state.locale);
         card.className = 'atomic-month-group flex flex-col justify-start select-none w-full min-w-0';
         card.style.paddingLeft = `${best.cellPadX}px`;
         card.style.paddingRight = `${best.cellPadX}px`;
 
         const mTitle = document.createElement('div');
-        mTitle.className = 'font-bold uppercase text-center mb-1 pb-0.5 border-b border-current/20 tracking-wider whitespace-nowrap';
+        mTitle.className = 'font-bold text-center mb-1 pb-0.5 border-b border-current/20 tracking-wider whitespace-nowrap';
         mTitle.style.color = state.colors.month;
         mTitle.style.fontSize = `${monthTitleFontPx}px`;
         mTitle.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
-        mTitle.textContent = monthNames[mIdx];
+        mTitle.textContent = (dict.months[mIdx] || '').toLocaleUpperCase(state.locale);
         card.appendChild(mTitle);
 
         const wRow = document.createElement('div');
@@ -776,6 +831,11 @@
       renderMonths();
     };
 
+    window.setLocale = function(val) {
+      state.locale = val || 'en-US';
+      renderMonths();
+    };
+
     window.setWeekStart = function(val) {
       state.weekStart = parseInt(val);
       renderMonths();
@@ -877,22 +937,161 @@
       window.setAlignX(state.alignX);
     };
 
+    async function buildSafeFontEmbedCSS(root) {
+      try {
+        const used = new Set();
+        const walk = (el) => {
+          if (el instanceof HTMLElement) {
+            const fam = el.style.fontFamily || getComputedStyle(el).fontFamily;
+            fam.split(',').forEach(p => {
+              const c = p.trim().replace(/^["']|["']$/g, '').toLowerCase();
+              if (c) used.add(c);
+            });
+          }
+          for (let i = 0; i < el.children.length; i++) walk(el.children[i]);
+        };
+        walk(root);
+        const links = Array.from(document.querySelectorAll('link[rel="stylesheet"][href]'));
+        const blocks = [];
+        for (const link of links) {
+          if (!link.href || !link.href.includes('fonts.googleapis.com')) continue;
+          try {
+            const res = await fetch(link.href);
+            if (!res.ok) continue;
+            const cssText = await res.text();
+            const faces = cssText.match(/@font-face\s*\{[^}]*\}/g) || [];
+            for (const block of faces) {
+              const m = block.match(/font-family:\s*([^;]+);/i);
+              if (!m) continue;
+              const fam = m[1].trim().replace(/^["']|["']$/g, '').toLowerCase();
+              if (!used.has(fam)) continue;
+              let resolved = block;
+              const urls = Array.from(block.matchAll(/url\((["']?)([^"')]+)\1\)/g));
+              for (const u of urls) {
+                if (!u[2] || u[2].startsWith('data:')) continue;
+                try {
+                  const abs = new URL(u[2], link.href).href;
+                  const fRes = await fetch(abs);
+                  if (!fRes.ok) continue;
+                  const blob = await fRes.blob();
+                  const dataUrl = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(String(reader.result || ''));
+                    reader.readAsDataURL(blob);
+                  });
+                  if (dataUrl) resolved = resolved.replace(u[0], `url("${dataUrl}")`);
+                } catch {}
+              }
+              blocks.push(resolved);
+            }
+          } catch {}
+        }
+        return blocks.join('\n');
+      } catch {
+        return '';
+      }
+    }
+
+    const PNG_CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function pngCrc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = PNG_CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildPngItxtChunk(keyword, text) {
+      const enc = new TextEncoder();
+      const kb = enc.encode(keyword);
+      const vb = enc.encode(text);
+      const dataLen = kb.length + 5 + vb.length;
+      const chunk = new Uint8Array(12 + dataLen);
+      const view = new DataView(chunk.buffer);
+      view.setUint32(0, dataLen, false);
+      chunk.set([105, 84, 88, 116], 4);
+      chunk.set(kb, 8);
+      let p = 8 + kb.length;
+      chunk[p++] = 0; chunk[p++] = 0; chunk[p++] = 0; chunk[p++] = 0; chunk[p++] = 0;
+      chunk.set(vb, p);
+      view.setUint32(8 + dataLen, pngCrc32(chunk.subarray(4, 8 + dataLen)), false);
+      return chunk;
+    }
+
+    function injectPngMetadata(dataUrl, metadata) {
+      try {
+        const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+        const src = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) src[i] = bin.charCodeAt(i);
+        const view = new DataView(src.buffer);
+        let pos = 8, iendPos = -1;
+        while (pos + 12 <= src.length) {
+          const len = view.getUint32(pos, false);
+          if (src[pos + 4] === 73 && src[pos + 5] === 69 && src[pos + 6] === 78 && src[pos + 7] === 68) {
+            iendPos = pos; break;
+          }
+          pos += 12 + len;
+        }
+        if (iendPos < 0) return dataUrl;
+        const chunks = Object.entries(metadata).map(([k, v]) => buildPngItxtChunk(k, v));
+        const total = chunks.reduce((s, c) => s + c.length, 0);
+        const out = new Uint8Array(src.length + total);
+        out.set(src.subarray(0, iendPos), 0);
+        let off = iendPos;
+        for (const c of chunks) { out.set(c, off); off += c.length; }
+        out.set(src.subarray(iendPos), off);
+        return URL.createObjectURL(new Blob([out], { type: 'image/png' }));
+      } catch {
+        return dataUrl;
+      }
+    }
+
     window.triggerQuickExport = async function(format) {
       const artboard = document.getElementById('artboard');
+      const posterTitle = (document.getElementById('input-title')?.value || '2027 Calendar Poster').trim();
+      const langLabel = (LOCALE_DICT[state.locale]?.label) || 'English';
       try {
+        const fontEmbedCSS = await buildSafeFontEmbedCSS(artboard);
         const dataUrl = await htmlToImage.toPng(artboard, {
           pixelRatio: 3,
           quality: 0.98,
+          fontEmbedCSS,
           filter: (node) => !(node.classList && node.classList.contains('no-export'))
         });
         if (format === 'png') {
+          const url = injectPngMetadata(dataUrl, {
+            Title: posterTitle,
+            Author: PUBLISHER_NAME,
+            Publisher: PUBLISHER_NAME,
+            Application: APP_NAME,
+            Software: `${APP_NAME} (${PUBLISHER_NAME})`,
+            Copyright: `Published by ${PUBLISHER_NAME}`,
+            Source: PUBLISHER_NAME,
+            Description: `2027 Calendar Poster (${langLabel}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
+            'Creation Time': new Date().toISOString()
+          });
           const a = document.createElement('a');
-          a.href = dataUrl;
+          a.href = url;
           a.download = `calendar-poster-2027.png`;
           a.click();
+          if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 10000);
         } else {
           const { jsPDF } = window.jspdf;
           const pdf = new jsPDF({ orientation: 'p', unit: 'in', format: [18, 24] });
+          pdf.setProperties({
+            title: `${posterTitle} — ${APP_NAME}`,
+            subject: `2027 Printable Calendar Poster (${langLabel}) · Published by ${PUBLISHER_NAME}`,
+            author: PUBLISHER_NAME,
+            keywords: `${APP_NAME}, ${PUBLISHER_NAME}, 2027 Calendar, Printable Poster, ${langLabel}`,
+            creator: `${APP_NAME} (${PUBLISHER_NAME})`
+          });
           pdf.addImage(dataUrl, 'PNG', 0, 0, 18, 24);
           pdf.save(`calendar-poster-2027.pdf`);
         }

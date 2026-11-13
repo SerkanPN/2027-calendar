@@ -102,6 +102,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 <Sparkles className="w-3 h-3" />
                 Ultra Sharp
               </span>
+              <div className="text-[10px] text-neutral-500 mt-1">
+                Metadata: PODSY PRO · musicposter.shop
+              </div>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FileDown, Sparkles } from 'lucide-react';
 import { PosterConfig } from '../types/calendar';
+import { APP_NAME, PUBLISHER_NAME } from '../constants/calendarPresets';
 
 interface StudioHeaderProps {
   config: PosterConfig;
@@ -9,8 +10,6 @@ interface StudioHeaderProps {
 }
 
 export const StudioHeader: React.FC<StudioHeaderProps> = ({
-  config,
-  onChangeConfig,
   onOpenExportModal,
 }) => {
   return (
@@ -23,15 +22,15 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h1 className="font-serif font-bold text-base sm:text-lg tracking-wide text-neutral-100">
-              2027 Calendar Poster Studio
+              {APP_NAME}
             </h1>
             <span className="hidden sm:inline-flex items-center gap-1 text-[10px] uppercase font-mono font-semibold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
               <Sparkles className="w-2.5 h-2.5" />
-              2027 Edition
+              {PUBLISHER_NAME}
             </span>
           </div>
           <p className="text-[11px] text-neutral-400 hidden xs:block">
-            Aesthetic Wall Art Calendar Maker · High-Resolution 300 DPI Print Export
+            Published by {PUBLISHER_NAME} · High-Resolution 300 DPI Print Export
           </p>
         </div>
       </div>
