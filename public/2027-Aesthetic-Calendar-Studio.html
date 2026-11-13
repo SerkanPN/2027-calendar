@@ -1,6 +1,6 @@
 <!-- 
   2027 Aesthetic Calendar Poster Studio · Standalone Zero-Dependency Edition
-  100% English · US Calendar Format · Strictly 2027 · 3% Safe Boundary · Zero Crop Artwork
+  100% English · US Calendar Format · Strictly 2027 · 3% Safe Boundary · Resizable Calendar Frame · Zero Crop Artwork
   Open directly in any modern browser on Mac, Windows, iOS, Android, Linux.
   Self-contained ready for Etsy digital product distribution.
 -->
@@ -41,7 +41,7 @@
           2027 Calendar Poster Studio
           <span class="text-[10px] uppercase font-mono font-semibold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">2027 Edition</span>
         </h1>
-        <p class="text-[11px] text-neutral-400">Artwork Never Cropped · Adaptive 1–12 Month Layout · 300 DPI Export</p>
+        <p class="text-[11px] text-neutral-400">Resizable Calendar Frame · Artwork Never Cropped · 300 DPI Export</p>
       </div>
     </div>
 
@@ -64,14 +64,103 @@
     <aside class="w-full lg:w-[440px] bg-neutral-900 border-r border-neutral-800 flex flex-col h-[50vh] lg:h-[calc(100vh-4rem)] overflow-y-auto">
       <!-- Tabs -->
       <div class="flex border-b border-neutral-800 bg-neutral-950/60 p-1.5 gap-1 sticky top-0 z-20 backdrop-blur">
-        <button onclick="window.switchTab('calendar')" id="tab-btn-calendar" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-neutral-800 text-amber-300">Calendar</button>
+        <button onclick="window.switchTab('style')" id="tab-btn-style" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-neutral-800 text-amber-300">Frame & Style</button>
+        <button onclick="window.switchTab('calendar')" id="tab-btn-calendar" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Calendar</button>
         <button onclick="window.switchTab('photo')" id="tab-btn-photo" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Artwork</button>
         <button onclick="window.switchTab('colors')" id="tab-btn-colors" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Colors</button>
-        <button onclick="window.switchTab('style')" id="tab-btn-style" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Glass Style</button>
+      </div>
+
+      <!-- Tab Content: Frame Size, Position & Glass Style -->
+      <div id="tab-style" class="p-4 space-y-4">
+        <div class="p-3.5 rounded-xl bg-neutral-950/80 border border-amber-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Frame Size</label>
+            <button onclick="window.resetFrameSize()" class="text-[11px] text-amber-400 hover:text-amber-300">Reset</button>
+          </div>
+          <p class="text-[11px] text-neutral-400">Drag the frame handles on the poster or adjust sliders below. Months auto-fit with zero overlap.</p>
+
+          <div>
+            <div class="flex justify-between text-xs text-neutral-300 mb-1">
+              <span>Frame Width</span>
+              <span id="lbl-frame-width" class="font-mono text-amber-300">100%</span>
+            </div>
+            <input type="range" id="rng-frame-width" min="28" max="100" step="1" value="100" oninput="window.setFrameWidth(this.value)" class="w-full" />
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-neutral-300">Frame Height</span>
+              <div class="flex bg-neutral-900 p-0.5 rounded-lg border border-neutral-800">
+                <button onclick="window.setHeightMode('auto')" id="btn-h-auto" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500 text-neutral-950">Auto Fit</button>
+                <button onclick="window.setHeightMode('custom')" id="btn-h-custom" class="px-2 py-0.5 text-[10px] font-semibold rounded text-neutral-400">Custom %</button>
+              </div>
+            </div>
+            <div id="wrap-frame-height" class="hidden">
+              <div class="flex justify-between text-[11px] text-neutral-400 mb-1">
+                <span>Custom Height (% of Poster)</span>
+                <span id="lbl-frame-height" class="font-mono text-amber-300">38%</span>
+              </div>
+              <input type="range" id="rng-frame-height" min="18" max="100" step="1" value="38" oninput="window.setFrameHeight(this.value)" class="w-full" />
+            </div>
+          </div>
+
+          <div id="wrap-arrangement-style" class="space-y-1.5 pt-1 border-t border-neutral-800/80">
+            <span class="text-xs text-neutral-300">Month Arrangement</span>
+            <div id="arrangement-btns-style" class="grid grid-cols-3 gap-1"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-neutral-300">Horizontal Align</span>
+            <div class="flex bg-neutral-900 p-0.5 rounded-lg border border-neutral-800 gap-1">
+              <button onclick="window.setAlignX('left')" id="btn-ax-left" class="px-2 py-0.5 text-[11px] rounded text-neutral-400">Left</button>
+              <button onclick="window.setAlignX('center')" id="btn-ax-center" class="px-2 py-0.5 text-[11px] rounded bg-amber-500/20 text-amber-300">Center</button>
+              <button onclick="window.setAlignX('right')" id="btn-ax-right" class="px-2 py-0.5 text-[11px] rounded text-neutral-400">Right</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-neutral-300 mb-1">
+              <span>Inner Content Scale</span>
+              <span id="lbl-inner-scale" class="font-mono text-neutral-300">1.00x</span>
+            </div>
+            <input type="range" id="rng-inner-scale" min="0.6" max="1.8" step="0.05" value="1.0" oninput="window.setInnerScale(this.value)" class="w-full" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-neutral-400 mb-1">Calendar Anchor Position (Within 3% Safe Margin):</label>
+          <select id="select-pos" onchange="window.setCalendarPosition(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
+            <option value="bottom-band">Bottom Band</option>
+            <option value="bottom-card">Floating Bottom Card</option>
+            <option value="top-band">Top Band</option>
+            <option value="side-right">Right Side Column</option>
+            <option value="center-overlay">Center Card</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+            Calendar Background Style (3 Modes)
+          </label>
+          <div class="space-y-2">
+            <button onclick="window.setZoneStyle('blur')" id="zone-btn-blur" class="w-full p-2.5 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-200 text-xs font-bold text-left">
+              1. Frosted Glass (Backdrop Blur)
+              <div class="text-[10px] text-neutral-400 font-normal">Artwork continues softly blurred behind dates.</div>
+            </button>
+            <button onclick="window.setZoneStyle('solid')" id="zone-btn-solid" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-bold text-left">
+              2. Solid Panel (Opaque Color)
+              <div class="text-[10px] text-neutral-400 font-normal">Solid panel block with customized opacity.</div>
+            </button>
+            <button onclick="window.setZoneStyle('overlay')" id="zone-btn-overlay" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-bold text-left">
+              3. Direct on Artwork (Transparent)
+              <div class="text-[10px] text-neutral-400 font-normal">Dates sit directly on photo with high-contrast shadows.</div>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Tab Content: Calendar (1, 2, 3, 4, 6, 12 Months) -->
-      <div id="tab-calendar" class="p-4 space-y-4">
+      <div id="tab-calendar" class="hidden p-4 space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
             Displayed Months (Adaptive Scale)
@@ -105,6 +194,11 @@
             <option value="10">November 2027</option>
             <option value="11">December 2027</option>
           </select>
+        </div>
+
+        <div id="wrap-arrangement-cal" class="p-3 bg-neutral-950/70 border border-amber-500/25 rounded-xl space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">Month Arrangement (Grid Layout)</label>
+          <div id="arrangement-btns-cal" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-3 border-t border-neutral-800">
@@ -202,39 +296,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Tab Content: Glass Style & Position -->
-      <div id="tab-style" class="hidden p-4 space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
-            Calendar Background Style (3 Modes)
-          </label>
-          <div class="space-y-2">
-            <button onclick="window.setZoneStyle('blur')" id="zone-btn-blur" class="w-full p-2.5 rounded-xl border border-amber-500/60 bg-amber-500/15 text-amber-200 text-xs font-bold text-left">
-              1. Frosted Glass (Backdrop Blur)
-              <div class="text-[10px] text-neutral-400 font-normal">Artwork continues softly blurred behind dates.</div>
-            </button>
-            <button onclick="window.setZoneStyle('solid')" id="zone-btn-solid" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-bold text-left">
-              2. Solid Panel (Opaque Color)
-              <div class="text-[10px] text-neutral-400 font-normal">Solid panel block with customized opacity.</div>
-            </button>
-            <button onclick="window.setZoneStyle('overlay')" id="zone-btn-overlay" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-900 text-neutral-300 text-xs font-bold text-left">
-              3. Direct on Artwork (Transparent)
-              <div class="text-[10px] text-neutral-400 font-normal">Dates sit directly on photo with high-contrast shadows.</div>
-            </button>
-          </div>
-        </div>
-
-        <div class="pt-3 border-t border-neutral-800">
-          <label class="block text-xs text-neutral-400 mb-1">Calendar Position (Within 3% Safe Margin):</label>
-          <select id="select-pos" onchange="window.setCalendarPosition(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
-            <option value="bottom-band">Bottom Band (Full Width)</option>
-            <option value="bottom-card">Floating Bottom Card</option>
-            <option value="top-band">Top Band</option>
-            <option value="center-overlay">Center Card</option>
-          </select>
-        </div>
-      </div>
     </aside>
 
     <!-- Artboard Preview -->
@@ -250,31 +311,43 @@
             <img id="poster-img" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
           </div>
 
-          <!-- INVISIBLE 3% SAFE BOUNDARY CONTAINER (Nothing touches canvas edges) -->
-          <div id="safe-boundary" class="absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-end">
-            <!-- Calendar Zone -->
-            <div id="calendar-zone" class="w-full p-4 transition-all overflow-hidden rounded-xl pointer-events-auto" style="backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);">
+          <!-- INVISIBLE 3% SAFE BOUNDARY CONTAINER -->
+          <div id="safe-boundary" class="absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-end items-center">
+            <!-- Resizable Calendar Frame -->
+            <div id="calendar-zone" class="group relative pointer-events-auto flex flex-col justify-between overflow-hidden rounded-xl transition-all duration-150" style="width: 100%; height: auto; max-width: 100%; max-height: 100%; padding: 14px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);">
               <!-- Banner -->
-              <div id="poster-banner" class="text-center mb-1.5 select-none w-full">
-                <div id="year-badge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full border border-current/25 text-[10px] font-semibold tracking-widest uppercase mb-1" style="color: #D4AF37;">
+              <div id="poster-banner" class="text-center mb-1 select-none w-full shrink-0">
+                <div id="year-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-current/25 text-[9px] font-semibold tracking-widest uppercase mb-0.5" style="color: #D4AF37;">
                   <span>✦</span><span>2027</span><span>✦</span>
                 </div>
-                <h2 id="poster-title" class="font-serif font-bold uppercase text-base tracking-widest text-white truncate px-2" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7);">
+                <h2 id="poster-title" class="font-serif font-bold uppercase text-base tracking-widest text-white truncate px-1" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7);">
                   OUR 2027 MEMORIES
                 </h2>
-                <p id="poster-subtitle" class="text-[9px] uppercase tracking-widest text-neutral-300 mt-0.5 truncate px-2" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9);">
+                <p id="poster-subtitle" class="text-[9px] uppercase tracking-widest text-neutral-300 mt-0.5 truncate px-1" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9);">
                   Moments to cherish · Everyday magic
                 </p>
               </div>
 
               <!-- Month Grid Matrix -->
-              <div id="months-container" class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 items-start justify-items-stretch w-full">
+              <div id="months-container" class="grid items-start justify-items-stretch w-full my-auto">
                 <!-- Dynamically Rendered Months -->
               </div>
 
               <!-- Footer Quote -->
-              <div id="poster-quote" class="text-center text-[8px] uppercase tracking-widest text-neutral-300 pt-1.5 border-t border-current/20 mt-1 truncate px-2" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9);">
+              <div id="poster-quote" class="text-center text-[8px] uppercase tracking-widest text-neutral-300 pt-1 border-t border-current/20 mt-1 truncate px-1 shrink-0" style="text-shadow: 0 1px 3px rgba(0,0,0,0.9);">
                 Design your days with intention and joy
+              </div>
+
+              <!-- Interactive Resize Handles (Excluded from Export) -->
+              <div id="resize-overlay" class="no-export pointer-events-none absolute inset-0 rounded-[inherit] border border-amber-400/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button type="button" onpointerdown="window.startDragResize('n', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('s', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('w', event)" style="touch-action:none" class="pointer-events-auto absolute top-1/2 -left-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('e', event)" style="touch-action:none" class="pointer-events-auto absolute top-1/2 -right-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('nw', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('ne', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('sw', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('se', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
               </div>
             </div>
           </div>
@@ -284,17 +357,21 @@
   </div>
 
   <script>
-    // State
     const state = {
       year: 2027,
-      weekStart: 0, // 0 = Sunday (US standard)
+      weekStart: 0,
       monthCount: 12,
       activeSingleMonth: 0,
       imageFit: 'contain',
       backdropFill: 'blur-image',
       zoneStyle: 'blur',
       calendarPosition: 'bottom-band',
-      imageUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80',
+      widthPct: 100,
+      heightMode: 'auto',
+      heightPct: 38,
+      alignX: 'center',
+      monthColumns: 'auto',
+      innerScale: 1.0,
       colors: {
         month: '#FFFFFF',
         weekday: '#E4E4E7',
@@ -316,10 +393,7 @@
       const offset = state.weekStart === 1 ? (rawDay + 6) % 7 : rawDay;
       const weeks = [];
       let currentWeek = [];
-
-      for (let i = 0; i < offset; i++) {
-        currentWeek.push(null);
-      }
+      for (let i = 0; i < offset; i++) currentWeek.push(null);
       for (let d = 1; d <= totalDays; d++) {
         currentWeek.push(d);
         if (currentWeek.length === 7) {
@@ -334,7 +408,28 @@
       return weeks;
     }
 
+    function applyFrameLayout() {
+      const boundary = document.getElementById('safe-boundary');
+      const zone = document.getElementById('calendar-zone');
+
+      let vert = 'justify-end';
+      if (state.calendarPosition === 'top-band') vert = 'justify-start';
+      else if (state.calendarPosition === 'center-overlay' || state.calendarPosition === 'side-right') vert = 'justify-center';
+
+      const effAlign = state.calendarPosition === 'side-right' ? 'right' : state.alignX;
+      let horiz = 'items-center';
+      if (effAlign === 'left') horiz = 'items-start';
+      else if (effAlign === 'right') horiz = 'items-end';
+
+      boundary.className = `absolute inset-[3%] z-20 pointer-events-none flex flex-col ${vert} ${horiz}`;
+      zone.style.width = `${state.widthPct}%`;
+      zone.style.height = state.heightMode === 'custom' ? `${state.heightPct}%` : 'auto';
+    }
+
     function renderMonths() {
+      applyFrameLayout();
+      const zone = document.getElementById('calendar-zone');
+      const boundary = document.getElementById('safe-boundary');
       const container = document.getElementById('months-container');
       container.innerHTML = '';
 
@@ -346,64 +441,136 @@
       else if (state.monthCount === 6) monthsToRender = [0, 1, 2, 3, 4, 5];
       else monthsToRender = [0,1,2,3,4,5,6,7,8,9,10,11];
 
-      // Dynamic adaptive column classes
-      if (state.monthCount === 1) {
-        container.className = 'grid grid-cols-1 max-w-sm sm:max-w-md mx-auto items-start justify-items-stretch w-full';
-      } else if (state.monthCount === 2) {
-        container.className = 'grid grid-cols-2 max-w-xl mx-auto gap-3 sm:gap-4 items-start justify-items-stretch w-full';
-      } else if (state.monthCount === 3) {
-        container.className = 'grid grid-cols-3 max-w-2xl mx-auto gap-2 sm:gap-3 items-start justify-items-stretch w-full';
-      } else if (state.monthCount === 4) {
-        container.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 items-start justify-items-stretch w-full';
-      } else if (state.monthCount === 6) {
-        container.className = 'grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 items-start justify-items-stretch w-full';
-      } else {
-        container.className = 'grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 items-start justify-items-stretch w-full';
+      const bRect = boundary.getBoundingClientRect();
+      const zRect = zone.getBoundingClientRect();
+      const safeW = bRect.width || 560;
+      const safeH = bRect.height || 740;
+      const w = zRect.width || safeW * (state.widthPct / 100);
+      const isCustomH = state.heightMode === 'custom';
+      const h = isCustomH ? (zRect.height || safeH * (state.heightPct / 100)) : safeH;
+
+      const framePad = Math.round(Math.max(8, Math.min(24, Math.min(w, h) * 0.035)));
+      zone.style.padding = `${framePad}px`;
+      const availW = Math.max(48, w - framePad * 2);
+
+      const hasTitle = document.getElementById('input-title').value.trim().length > 0;
+      const hasSub = document.getElementById('input-subtitle').value.trim().length > 0;
+      const hasQuote = document.getElementById('input-quote').value.trim().length > 0;
+
+      const baseTitlePx = Math.max(11, Math.min(24, w * 0.036));
+      const baseSubPx = Math.max(7, Math.min(11, w * 0.016));
+      const baseBadgePx = Math.max(7.5, Math.min(10.5, w * 0.017));
+      const baseFootPx = Math.max(7, Math.min(10, w * 0.015));
+
+      let rawChromeH = baseBadgePx * 1.8 + 4;
+      if (hasTitle) rawChromeH += baseTitlePx * 1.25 + 2;
+      if (hasSub) rawChromeH += baseSubPx * 1.4 + 2;
+      rawChromeH += 6;
+      if (hasQuote) rawChromeH += baseFootPx * 1.6 + 10;
+
+      let chromeScale = 1;
+      if (isCustomH && rawChromeH > h * 0.34) {
+        chromeScale = Math.max(0.55, (h * 0.32) / Math.max(1, rawChromeH));
       }
 
-      // Font size calculations based on month count
-      const isSingle = state.monthCount === 1;
-      const isTwo = state.monthCount === 2;
-      const titleFont = isSingle ? '18px' : isTwo ? '14px' : state.monthCount <= 4 ? '12px' : '10px';
-      const dayFont = isSingle ? '13px' : isTwo ? '10.5px' : state.monthCount <= 4 ? '9px' : '7.5px';
-      const weekdayFont = isSingle ? '12px' : isTwo ? '9.5px' : '7.5px';
-      const gapY = isSingle ? '5px' : '2px';
+      document.getElementById('poster-title').style.fontSize = `${Math.round(baseTitlePx * chromeScale * 10) / 10}px`;
+      document.getElementById('poster-subtitle').style.fontSize = `${Math.round(baseSubPx * chromeScale * 10) / 10}px`;
+      document.getElementById('year-badge').style.fontSize = `${Math.round(baseBadgePx * chromeScale * 10) / 10}px`;
+      document.getElementById('poster-quote').style.fontSize = `${Math.round(baseFootPx * chromeScale * 10) / 10}px`;
+
+      const availMonthH = Math.max(48, h - framePad * 2 - rawChromeH * chromeScale);
+      const maxWeeks = Math.max(5, ...monthsToRender.map(idx => getMonthCalendar(idx).length));
+
+      let candidateCols = [1];
+      if (state.monthColumns !== 'auto') {
+        candidateCols = [Math.min(state.monthCount, state.monthColumns)];
+      } else if (!isCustomH) {
+        if (state.monthCount === 1) candidateCols = [1];
+        else if (state.monthCount === 2) candidateCols = [availW < 210 ? 1 : 2];
+        else if (state.monthCount === 3) candidateCols = [availW < 230 ? 1 : 3];
+        else if (state.monthCount === 4) candidateCols = [availW < 340 ? 2 : 4];
+        else if (state.monthCount <= 6) candidateCols = [availW < 280 ? 2 : availW < 460 ? 3 : 6];
+        else candidateCols = [availW < 260 ? 2 : availW < 380 ? 3 : 4];
+      } else {
+        if (state.monthCount === 2) candidateCols = [1, 2];
+        else if (state.monthCount === 3) candidateCols = [1, 3];
+        else if (state.monthCount === 4) candidateCols = [2, 4];
+        else if (state.monthCount <= 6) candidateCols = [2, 3, 6];
+        else if (state.monthCount > 6) candidateCols = [2, 3, 4, 6];
+      }
+
+      function evalCols(cols) {
+        const rows = Math.ceil(monthsToRender.length / cols);
+        const gapX = Math.max(3, Math.min(14, Math.round(availW / (cols * 14))));
+        const gapY = Math.max(3, Math.min(14, Math.round(gapX * 0.9)));
+        const cellW = Math.max(24, (availW - gapX * (cols - 1)) / cols);
+        const cellH = Math.max(28, (availMonthH - gapY * (rows - 1)) / rows);
+        const cellPadX = Math.max(2, Math.round(cellW * 0.03));
+        const colW = (cellW - cellPadX * 2) / 7;
+        const maxDayW = colW / 1.72;
+        const verticalUnits = 1.45 * 1.25 + 1.35 * 0.88 + maxWeeks * 1.48;
+        const maxDayH = Math.max(4.5, (cellH - 12) / verticalUnits);
+        return { cols, gapX, gapY, cellW, cellPadX, maxDayW, maxDayH, maxSafeDay: Math.min(maxDayW, maxDayH) };
+      }
+
+      let best = evalCols(candidateCols[0]);
+      for (let i = 1; i < candidateCols.length; i++) {
+        const cand = evalCols(candidateCols[i]);
+        if (cand.maxSafeDay > best.maxSafeDay * 1.02) best = cand;
+      }
+
+      let desiredDay;
+      if (isCustomH) {
+        desiredDay = best.maxSafeDay * (0.88 * Math.min(1.13, 0.72 + (state.innerScale - 0.6) * 0.35));
+      } else {
+        const nat = state.monthCount === 1 ? 0.68 : state.monthCount <= 3 ? 0.78 : 0.85;
+        desiredDay = Math.min(best.maxDayW * nat * state.innerScale, best.maxDayH);
+      }
+
+      const dayFontPx = Math.max(4.5, Math.min(best.maxSafeDay, desiredDay));
+      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * 0.95, dayFontPx * 0.88));
+      const maxMonthTitleW = (best.cellW - best.cellPadX * 2) / 6.1;
+      const monthTitleFontPx = Math.max(6, Math.min(maxMonthTitleW, dayFontPx * 1.3));
+      const dayRowGapPx = Math.max(1, Math.round(dayFontPx * 0.22));
+
+      container.style.gridTemplateColumns = `repeat(${best.cols}, minmax(0, 1fr))`;
+      container.style.columnGap = `${best.gapX}px`;
+      container.style.rowGap = `${best.gapY}px`;
 
       const weekdays = state.weekStart === 1 ? weekdayNamesMon : weekdayNamesSun;
 
       monthsToRender.forEach(mIdx => {
         const weeks = getMonthCalendar(mIdx);
         const card = document.createElement('div');
-        card.className = `atomic-month-group flex flex-col justify-start select-none w-full min-w-0 ${isSingle ? 'p-3' : 'p-1'}`;
+        card.className = 'atomic-month-group flex flex-col justify-start select-none w-full min-w-0';
+        card.style.paddingLeft = `${best.cellPadX}px`;
+        card.style.paddingRight = `${best.cellPadX}px`;
 
-        // Month Title
         const mTitle = document.createElement('div');
-        mTitle.className = 'font-bold uppercase text-center mb-1 pb-1 border-b border-current/20 tracking-wider truncate';
+        mTitle.className = 'font-bold uppercase text-center mb-1 pb-0.5 border-b border-current/20 tracking-wider whitespace-nowrap';
         mTitle.style.color = state.colors.month;
-        mTitle.style.fontSize = titleFont;
+        mTitle.style.fontSize = `${monthTitleFontPx}px`;
         mTitle.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
         mTitle.textContent = monthNames[mIdx];
         card.appendChild(mTitle);
 
-        // Weekday Row
         const wRow = document.createElement('div');
         wRow.className = 'grid grid-cols-7 text-center font-semibold mb-0.5 uppercase opacity-90';
         wRow.style.color = state.colors.weekday;
-        wRow.style.fontSize = weekdayFont;
+        wRow.style.fontSize = `${weekdayFontPx}px`;
         wRow.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
         weekdays.forEach(wh => {
           const sp = document.createElement('span');
-          sp.className = 'py-0.5 truncate';
+          sp.className = 'py-0.5';
           sp.textContent = wh;
           wRow.appendChild(sp);
         });
         card.appendChild(wRow);
 
-        // Days Matrix
         const dGrid = document.createElement('div');
         dGrid.className = 'grid grid-cols-7 text-center font-medium font-mono tabular-nums leading-none';
-        dGrid.style.fontSize = dayFont;
-        dGrid.style.rowGap = gapY;
+        dGrid.style.fontSize = `${dayFontPx}px`;
+        dGrid.style.rowGap = `${dayRowGapPx}px`;
         dGrid.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
 
         weeks.forEach(week => {
@@ -426,9 +593,131 @@
       });
     }
 
+    // ResizeObserver for automatic crisp re-fit when window or frame size changes
+    const ro = new ResizeObserver(() => renderMonths());
+    ro.observe(document.getElementById('artboard'));
+
+    // Interactive Drag Resize
+    window.startDragResize = function(dir, e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const boundary = document.getElementById('safe-boundary');
+      const zone = document.getElementById('calendar-zone');
+      const bRect = boundary.getBoundingClientRect();
+      const zRect = zone.getBoundingClientRect();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = state.widthPct;
+      const startH = state.heightMode === 'custom'
+        ? state.heightPct
+        : Math.min(100, Math.max(18, (zRect.height / Math.max(1, bRect.height)) * 100));
+
+      const effAlign = state.calendarPosition === 'side-right' ? 'right' : state.alignX;
+      const isTop = state.calendarPosition === 'top-band';
+      const isCenterY = state.calendarPosition === 'center-overlay' || state.calendarPosition === 'side-right';
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        let newW = startW;
+        let newH = startH;
+
+        if (dir.includes('e')) {
+          const factor = effAlign === 'center' ? 2 : effAlign === 'right' ? 0 : 1;
+          newW = startW + (dx / Math.max(1, bRect.width)) * 100 * factor;
+        }
+        if (dir.includes('w')) {
+          const factor = effAlign === 'center' ? 2 : effAlign === 'left' ? 0 : 1;
+          newW = startW - (dx / Math.max(1, bRect.width)) * 100 * factor;
+        }
+        if (dir.includes('n')) {
+          const factor = isCenterY ? 2 : isTop ? 0 : 1;
+          newH = startH - (dy / Math.max(1, bRect.height)) * 100 * factor;
+        }
+        if (dir.includes('s')) {
+          const factor = isCenterY ? 2 : isTop ? 1 : 0;
+          newH = startH + (dy / Math.max(1, bRect.height)) * 100 * factor;
+        }
+
+        if (dir.includes('e') || dir.includes('w')) {
+          state.widthPct = Math.round(Math.min(100, Math.max(28, newW)));
+          document.getElementById('rng-frame-width').value = state.widthPct;
+          document.getElementById('lbl-frame-width').textContent = `${state.widthPct}%`;
+        }
+        if (dir.includes('n') || dir.includes('s')) {
+          window.setHeightMode('custom', true);
+          state.heightPct = Math.round(Math.min(100, Math.max(18, newH)));
+          document.getElementById('rng-frame-height').value = state.heightPct;
+          document.getElementById('lbl-frame-height').textContent = `${state.heightPct}%`;
+        }
+        renderMonths();
+      }
+
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    window.setFrameWidth = function(val) {
+      state.widthPct = parseInt(val);
+      document.getElementById('lbl-frame-width').textContent = `${state.widthPct}%`;
+      renderMonths();
+    };
+
+    window.setHeightMode = function(mode, skipRender) {
+      state.heightMode = mode;
+      document.getElementById('wrap-frame-height').classList.toggle('hidden', mode !== 'custom');
+      document.getElementById('btn-h-auto').className = mode === 'auto' ? 'px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500 text-neutral-950' : 'px-2 py-0.5 text-[10px] font-semibold rounded text-neutral-400';
+      document.getElementById('btn-h-custom').className = mode === 'custom' ? 'px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500 text-neutral-950' : 'px-2 py-0.5 text-[10px] font-semibold rounded text-neutral-400';
+      if (!skipRender) renderMonths();
+    };
+
+    window.setFrameHeight = function(val) {
+      state.heightPct = parseInt(val);
+      document.getElementById('lbl-frame-height').textContent = `${state.heightPct}%`;
+      renderMonths();
+    };
+
+    window.setAlignX = function(align) {
+      state.alignX = align;
+      ['left', 'center', 'right'].forEach(a => {
+        document.getElementById(`btn-ax-${a}`).className = a === align ? 'px-2 py-0.5 text-[11px] rounded bg-amber-500/20 text-amber-300' : 'px-2 py-0.5 text-[11px] rounded text-neutral-400';
+      });
+      renderMonths();
+    };
+
+    window.setInnerScale = function(val) {
+      state.innerScale = parseFloat(val);
+      document.getElementById('lbl-inner-scale').textContent = `${state.innerScale.toFixed(2)}x`;
+      renderMonths();
+    };
+
+    window.resetFrameSize = function() {
+      state.widthPct = 100;
+      state.heightMode = 'auto';
+      state.heightPct = 38;
+      state.alignX = 'center';
+      state.monthColumns = 'auto';
+      state.innerScale = 1.0;
+      document.getElementById('rng-frame-width').value = 100;
+      document.getElementById('lbl-frame-width').textContent = '100%';
+      document.getElementById('rng-frame-height').value = 38;
+      document.getElementById('lbl-frame-height').textContent = '38%';
+      document.getElementById('rng-inner-scale').value = 1.0;
+      document.getElementById('lbl-inner-scale').textContent = '1.00x';
+      window.setHeightMode('auto', true);
+      window.renderArrangementButtons();
+      window.setAlignX('center');
+    };
+
     // Tab Switching
     window.switchTab = function(tabId) {
-      ['calendar', 'photo', 'colors', 'style'].forEach(t => {
+      ['style', 'calendar', 'photo', 'colors'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.add('hidden');
         document.getElementById(`tab-btn-${t}`).className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200';
       });
@@ -436,8 +725,40 @@
       document.getElementById(`tab-btn-${tabId}`).className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-neutral-800 text-amber-300';
     };
 
+    window.getArrangementOpts = function(count) {
+      if (count <= 1) return [];
+      if (count === 2) return [{ v: 'auto', l: 'Auto' }, { v: 2, l: '2 × 1 (Side by Side)' }, { v: 1, l: '1 × 2 (Stacked)' }];
+      if (count === 3) return [{ v: 'auto', l: 'Auto' }, { v: 3, l: '3 × 1 (Row)' }, { v: 2, l: '2 Cols' }, { v: 1, l: '1 × 3 (Stacked)' }];
+      if (count === 4) return [{ v: 'auto', l: 'Auto' }, { v: 4, l: '4 × 1 (Row)' }, { v: 2, l: '2 × 2 (Grid)' }, { v: 1, l: '1 × 4 (Stacked)' }];
+      if (count <= 6) return [{ v: 'auto', l: 'Auto' }, { v: 6, l: '6 × 1 (Row)' }, { v: 3, l: '3 × 2 (Grid)' }, { v: 2, l: '2 × 3 (Grid)' }, { v: 1, l: '1 × 6 (Stacked)' }];
+      return [{ v: 'auto', l: 'Auto' }, { v: 6, l: '6 × 2 (Wide)' }, { v: 4, l: '4 × 3 (Classic)' }, { v: 3, l: '3 × 4 (Tall)' }, { v: 2, l: '2 × 6 (Column)' }];
+    };
+
+    window.setMonthColumns = function(val) {
+      state.monthColumns = val === 'auto' ? 'auto' : parseInt(val);
+      window.renderArrangementButtons();
+      renderMonths();
+    };
+
+    window.renderArrangementButtons = function() {
+      const opts = window.getArrangementOpts(state.monthCount);
+      const show = opts.length > 0;
+      document.getElementById('wrap-arrangement-style').classList.toggle('hidden', !show);
+      document.getElementById('wrap-arrangement-cal').classList.toggle('hidden', !show);
+      const html = opts.map(o => {
+        const active = state.monthColumns === o.v;
+        const cls = active
+          ? 'py-1 px-1.5 text-[10px] font-semibold rounded-lg border bg-amber-500/20 text-amber-300 border-amber-500/60'
+          : 'py-1 px-1.5 text-[10px] font-semibold rounded-lg border bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-700';
+        return `<button onclick="window.setMonthColumns('${o.v}')" class="${cls}">${o.l}</button>`;
+      }).join('');
+      document.getElementById('arrangement-btns-style').innerHTML = html;
+      document.getElementById('arrangement-btns-cal').innerHTML = html;
+    };
+
     window.setMonthPreset = function(count) {
       state.monthCount = count;
+      state.monthColumns = 'auto';
       document.querySelectorAll('.month-preset-btn').forEach(btn => {
         if (parseInt(btn.getAttribute('data-months')) === count) {
           btn.className = 'month-preset-btn py-2 text-xs font-semibold rounded-lg border border-amber-500/60 bg-amber-500/20 text-amber-300';
@@ -446,6 +767,7 @@
         }
       });
       document.getElementById('single-month-picker').classList.toggle('hidden', count !== 1);
+      window.renderArrangementButtons();
       renderMonths();
     };
 
@@ -503,6 +825,7 @@
       document.getElementById('poster-title').textContent = document.getElementById('input-title').value;
       document.getElementById('poster-subtitle').textContent = document.getElementById('input-subtitle').value;
       document.getElementById('poster-quote').textContent = document.getElementById('input-quote').value;
+      renderMonths();
     };
 
     window.setZoneStyle = function(mode) {
@@ -532,20 +855,36 @@
 
     window.setCalendarPosition = function(pos) {
       state.calendarPosition = pos;
-      const b = document.getElementById('safe-boundary');
-      if (pos === 'bottom-band' || pos === 'bottom-card') {
-        b.className = 'absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-end';
-      } else if (pos === 'top-band') {
-        b.className = 'absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-start';
+      if (pos === 'side-right') {
+        state.widthPct = 42;
+        state.heightMode = 'custom';
+        state.heightPct = 94;
+        state.alignX = 'right';
+      } else if (pos === 'bottom-card' || pos === 'center-overlay') {
+        state.widthPct = 86;
+        state.heightMode = 'auto';
+        state.alignX = 'center';
       } else {
-        b.className = 'absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-center';
+        state.widthPct = 100;
+        state.heightMode = 'auto';
+        state.alignX = 'center';
       }
+      document.getElementById('rng-frame-width').value = state.widthPct;
+      document.getElementById('lbl-frame-width').textContent = `${state.widthPct}%`;
+      document.getElementById('rng-frame-height').value = state.heightPct;
+      document.getElementById('lbl-frame-height').textContent = `${state.heightPct}%`;
+      window.setHeightMode(state.heightMode, true);
+      window.setAlignX(state.alignX);
     };
 
     window.triggerQuickExport = async function(format) {
       const artboard = document.getElementById('artboard');
       try {
-        const dataUrl = await htmlToImage.toPng(artboard, { pixelRatio: 3, quality: 0.98 });
+        const dataUrl = await htmlToImage.toPng(artboard, {
+          pixelRatio: 3,
+          quality: 0.98,
+          filter: (node) => !(node.classList && node.classList.contains('no-export'))
+        });
         if (format === 'png') {
           const a = document.createElement('a');
           a.href = dataUrl;
@@ -563,8 +902,8 @@
       }
     };
 
-    // Initialize
     lucide.createIcons();
+    window.renderArrangementButtons();
     renderMonths();
   </script>
 </body>

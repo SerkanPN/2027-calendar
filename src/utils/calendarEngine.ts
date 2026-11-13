@@ -120,3 +120,54 @@ export function getMonthCalendarData(
     weeks
   };
 }
+
+export interface ArrangementOption {
+  value: 'auto' | 1 | 2 | 3 | 4 | 6;
+  label: string;
+}
+
+export function getArrangementOptions(monthCount: number): ArrangementOption[] {
+  if (monthCount <= 1) {
+    return [{ value: 'auto', label: '1 × 1 (Single Month)' }];
+  }
+  if (monthCount === 2) {
+    return [
+      { value: 'auto', label: 'Auto' },
+      { value: 2, label: '2 × 1 (Side by Side)' },
+      { value: 1, label: '1 × 2 (Stacked)' },
+    ];
+  }
+  if (monthCount === 3) {
+    return [
+      { value: 'auto', label: 'Auto' },
+      { value: 3, label: '3 × 1 (Row)' },
+      { value: 2, label: '2 Cols' },
+      { value: 1, label: '1 × 3 (Stacked)' },
+    ];
+  }
+  if (monthCount === 4) {
+    return [
+      { value: 'auto', label: 'Auto' },
+      { value: 4, label: '4 × 1 (Row)' },
+      { value: 2, label: '2 × 2 (Grid)' },
+      { value: 1, label: '1 × 4 (Stacked)' },
+    ];
+  }
+  if (monthCount <= 6) {
+    return [
+      { value: 'auto', label: 'Auto' },
+      { value: 6, label: '6 × 1 (Row)' },
+      { value: 3, label: '3 × 2 (Grid)' },
+      { value: 2, label: '2 × 3 (Grid)' },
+      { value: 1, label: '1 × 6 (Stacked)' },
+    ];
+  }
+  return [
+    { value: 'auto', label: 'Auto' },
+    { value: 6, label: '6 × 2 (Wide)' },
+    { value: 4, label: '4 × 3 (Classic)' },
+    { value: 3, label: '3 × 4 (Tall)' },
+    { value: 2, label: '2 × 6 (Column)' },
+  ];
+}
+

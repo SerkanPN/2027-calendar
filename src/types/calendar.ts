@@ -74,11 +74,15 @@ export interface PosterConfig {
   layout: LayoutMode;
   zoneStyle: CalendarZoneStyle; // 'blur' | 'solid' | 'overlay'
   calendarPosition: CalendarPosition; // 'bottom-band' | 'bottom-card' | 'top-band' | 'side-right' | 'center-overlay'
-  monthColumns: 1 | 2 | 3 | 4 | 6;
+  calendarWidthPercent: number; // 30 to 100 (% of safe boundary width)
+  calendarHeightMode: 'auto' | 'custom';
+  calendarHeightPercent: number; // 18 to 100 (% of safe boundary height when custom)
+  calendarAlignX: 'left' | 'center' | 'right';
+  monthColumns: 'auto' | 1 | 2 | 3 | 4 | 6;
   blurIntensity: number; // 8 to 40 px
   zoneBgColor: string; // Background color for solid or tint for blur
   zoneOpacity: number; // 0.1 to 1.0
-  monthGroupScale: number; // 0.7 to 1.6 - scales entire month atomic groups
+  monthGroupScale: number; // 0.6 to 1.8 - scales content within frame safely
   
   // Image & Styling (The Artwork is the Hero! Never cropped unless user wants!)
   imageUrl: string | null;

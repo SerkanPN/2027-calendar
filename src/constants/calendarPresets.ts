@@ -266,7 +266,11 @@ export const DEFAULT_CONFIG: PosterConfig = {
   layout: 'full-poster',
   zoneStyle: 'blur', // 'blur' (Frosted Glass) | 'solid' (Solid Panel) | 'overlay' (Direct on Artwork)
   calendarPosition: 'bottom-band',
-  monthColumns: 4,
+  calendarWidthPercent: 100,
+  calendarHeightMode: 'auto',
+  calendarHeightPercent: 38,
+  calendarAlignX: 'center',
+  monthColumns: 'auto',
   blurIntensity: 24,
   zoneBgColor: 'rgba(0, 0, 0, 0.45)',
   zoneOpacity: 0.85,

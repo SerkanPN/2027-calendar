@@ -179,6 +179,7 @@ export default function App() {
                 ref={artboardRef}
                 config={config}
                 size={currentSize}
+                onChangeConfig={setConfig}
               />
             </div>
           </div>

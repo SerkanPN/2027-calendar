@@ -2,7 +2,8 @@ import React from 'react';
 import { SUPPORTED_LOCALES } from '../../constants/calendarPresets';
 import { PosterConfig } from '../../types/calendar';
 import { Calendar as CalendarIcon, Globe, CalendarDays, CheckSquare, Square } from 'lucide-react';
-import { getMonthName } from '../../utils/calendarEngine';
+import { LayoutGrid } from 'lucide-react';
+import { getArrangementOptions, getMonthName } from '../../utils/calendarEngine';
 
 interface CalendarEngineTabProps {
   config: PosterConfig;
@@ -11,6 +12,7 @@ interface CalendarEngineTabProps {
 
 export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, onChangeConfig }) => {
   const allMonthsIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const arrangementOptions = getArrangementOptions(config.selectedMonths.length);
 
   const handleSetMonthCount = (count: 1 | 2 | 3 | 4 | 6 | 12) => {
     let months: number[] = [];
@@ -25,6 +27,7 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
       ...prev,
       monthCountPreset: count,
       selectedMonths: months,
+      monthColumns: 'auto',
     }));
   };
 
@@ -110,6 +113,36 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
                 </option>
               ))}
             </select>
+          </div>
+        )}
+
+        {/* MONTH ARRANGEMENT (Side-by-Side / Stacked / Grid) */}
+        {config.selectedMonths.length > 1 && (
+          <div className="p-3 bg-neutral-950/70 border border-amber-500/25 rounded-xl space-y-2 mt-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <LayoutGrid className="w-3.5 h-3.5 text-amber-400" />
+              <span>Month Arrangement (Grid Layout)</span>
+            </label>
+            <div className="grid grid-cols-3 gap-1.5">
+              {arrangementOptions.map((opt) => {
+                const isSelected = config.monthColumns === opt.value;
+                return (
+                  <button
+                    key={String(opt.value)}
+                    onClick={() =>
+                      onChangeConfig((prev) => ({ ...prev, monthColumns: opt.value }))
+                    }
+                    className={`py-1.5 px-2 text-[11px] font-semibold rounded-lg border transition-all text-center ${
+                      isSelected
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                        : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
