@@ -2,103 +2,158 @@ import { PosterConfig, PosterSize, ThemePreset } from '../types/calendar';
 
 export const POSTER_SIZES: PosterSize[] = [
   {
-    id: '18x24',
-    name: '18 × 24 in (Etsy Best Seller)',
-    category: 'Imperial Print',
-    widthMm: 457,
-    heightMm: 610,
-    widthIn: 18,
-    heightIn: 24,
-    aspectRatio: 18 / 24,
-    description: 'Most popular 3:4 aspect ratio for US & international wall art prints.'
-  },
-  {
-    id: 'a3',
-    name: 'A3 (297 × 420 mm)',
-    category: 'ISO Metric',
-    widthMm: 297,
-    heightMm: 420,
-    widthIn: 11.7,
-    heightIn: 16.5,
-    aspectRatio: 297 / 420,
-    description: 'Standard international wall calendar size. Ideal for bedrooms and home offices.'
-  },
-  {
-    id: 'a4',
-    name: 'A4 (210 × 297 mm)',
-    category: 'ISO Metric',
-    widthMm: 210,
-    heightMm: 297,
-    widthIn: 8.3,
-    heightIn: 11.7,
-    aspectRatio: 210 / 297,
-    description: 'Perfect for desktop display, clipboard framing, or standard home printers.'
-  },
-  {
-    id: '50x70',
-    name: '50 × 70 cm (Gallery Frame)',
-    category: 'ISO Metric',
-    widthMm: 500,
-    heightMm: 700,
-    widthIn: 19.7,
-    heightIn: 27.6,
-    aspectRatio: 500 / 700,
-    description: 'Standard IKEA frame size. Statement wall art for living rooms.'
-  },
-  {
-    id: '16x20',
-    name: '16 × 20 in (4:5 Ratio)',
-    category: 'Imperial Print',
-    widthMm: 406,
-    heightMm: 508,
-    widthIn: 16,
-    heightIn: 20,
-    aspectRatio: 16 / 20,
-    description: 'Classic 4:5 frame ratio for medium-large wall prints.'
-  },
-  {
-    id: '24x36',
-    name: '24 × 36 in (Giant Poster)',
-    category: 'Imperial Print',
-    widthMm: 610,
-    heightMm: 914,
-    widthIn: 24,
-    heightIn: 36,
-    aspectRatio: 24 / 36,
-    description: 'Dramatic focal point wall poster for modern spaces.'
-  },
-  {
-    id: '11x14',
-    name: '11 × 14 in',
-    category: 'Imperial Print',
-    widthMm: 279,
-    heightMm: 356,
-    widthIn: 11,
-    heightIn: 14,
-    aspectRatio: 11 / 14,
-    description: 'Compact frame size, great for gallery walls and gifts.'
-  },
-  {
-    id: 'square',
-    name: 'Square (12 × 12 in / 30 × 30 cm)',
+    id: 'ratio-1-1',
+    name: '1:1 Ratio (40 × 40 in)',
     category: 'Social & Digital',
-    widthMm: 305,
-    heightMm: 305,
-    widthIn: 12,
-    heightIn: 12,
+    widthMm: 1016,
+    heightMm: 1016,
+    widthIn: 40,
+    heightIn: 40,
     aspectRatio: 1,
-    description: 'Modern 1:1 square canvas, vinyl album sleeve aesthetic.'
+    description: '40 × 40 in'
   },
   {
-    id: 'wallpaper',
-    name: 'Phone Lock Screen (9:16)',
+    id: 'ratio-5-6',
+    name: '5:6 Ratio (40 × 48 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1219,
+    widthIn: 40,
+    heightIn: 48,
+    aspectRatio: 5 / 6,
+    description: '40 × 48 in'
+  },
+  {
+    id: 'ratio-9-11',
+    name: '9:11 Ratio (40 × 48.9 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1242,
+    widthIn: 40,
+    heightIn: 48.89,
+    aspectRatio: 9 / 11,
+    description: '40 × 48.9 in'
+  },
+  {
+    id: 'ratio-4-5',
+    name: '4:5 Ratio (40 × 50 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1270,
+    widthIn: 40,
+    heightIn: 50,
+    aspectRatio: 4 / 5,
+    description: '40 × 50 in'
+  },
+  {
+    id: 'ratio-11-14',
+    name: '11:14 Ratio (40 × 50.9 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1293,
+    widthIn: 40,
+    heightIn: 50.91,
+    aspectRatio: 11 / 14,
+    description: '40 × 50.9 in'
+  },
+  {
+    id: 'ratio-3-4',
+    name: '3:4 Ratio (40 × 53.3 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1355,
+    widthIn: 40,
+    heightIn: 53.33,
+    aspectRatio: 3 / 4,
+    description: '40 × 53.3 in'
+  },
+  {
+    id: 'ratio-11-15',
+    name: '11:15 Ratio (40 × 54.5 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1385,
+    widthIn: 40,
+    heightIn: 54.55,
+    aspectRatio: 11 / 15,
+    description: '40 × 54.5 in'
+  },
+  {
+    id: 'ratio-5-7',
+    name: '5:7 Ratio (40 × 56 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1422,
+    widthIn: 40,
+    heightIn: 56,
+    aspectRatio: 5 / 7,
+    description: '40 × 56 in'
+  },
+  {
+    id: 'ratio-a1',
+    name: 'A1 · ISO Ratio (40 × 56.6 in)',
+    category: 'ISO Metric',
+    widthMm: 1016,
+    heightMm: 1437,
+    widthIn: 40,
+    heightIn: 56.57,
+    aspectRatio: 594 / 841,
+    description: '40 × 56.6 in'
+  },
+  {
+    id: 'ratio-7-10',
+    name: '7:10 Ratio (40 × 57.1 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1451,
+    widthIn: 40,
+    heightIn: 57.14,
+    aspectRatio: 7 / 10,
+    description: '40 × 57.1 in'
+  },
+  {
+    id: 'ratio-27-40',
+    name: '27:40 Ratio (40 × 59.3 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1505,
+    widthIn: 40,
+    heightIn: 59.26,
+    aspectRatio: 27 / 40,
+    description: '40 × 59.3 in'
+  },
+  {
+    id: 'ratio-2-3',
+    name: '2:3 Ratio (40 × 60 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1524,
+    widthIn: 40,
+    heightIn: 60,
+    aspectRatio: 2 / 3,
+    description: '40 × 60 in'
+  },
+  {
+    id: 'ratio-11-17',
+    name: '11:17 Ratio (40 × 61.8 in)',
+    category: 'Imperial Print',
+    widthMm: 1016,
+    heightMm: 1570,
+    widthIn: 40,
+    heightIn: 61.82,
+    aspectRatio: 11 / 17,
+    description: '40 × 61.8 in'
+  },
+  {
+    id: 'ratio-9-16',
+    name: '9:16 Ratio (40 × 71.1 in)',
     category: 'Social & Digital',
-    widthMm: 180,
-    heightMm: 320,
-    widthIn: 7.1,
-    heightIn: 12.6,
+    widthMm: 1016,
+    heightMm: 1806,
+    widthIn: 40,
+    heightIn: 71.11,
     aspectRatio: 9 / 16,
-    description: 'High-res smartphone wallpaper & lock screen calendar.'
+    description: '40 × 71.1 in'
   }
 ];
 
@@ -274,7 +329,7 @@ export const DEFAULT_CONFIG: PosterConfig = {
   showWeekNumbers: false,
   activeSingleMonth: 0, // January by default
   
-  sizeId: '18x24',
+  sizeId: 'ratio-3-4',
   orientation: 'portrait',
   
   // The Artwork is the Hero!

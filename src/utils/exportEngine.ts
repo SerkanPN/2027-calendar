@@ -331,8 +331,9 @@ export async function exportPoster(
   options: ExportOptions
 ): Promise<void> {
   const isLandscape = config.orientation === 'landscape';
-  const widthMm = isLandscape ? size.heightMm : size.widthMm;
-  const heightMm = isLandscape ? size.widthMm : size.heightMm;
+  const isSquare = config.orientation === 'square';
+  const widthMm = isSquare ? size.widthMm : isLandscape ? size.heightMm : size.widthMm;
+  const heightMm = isSquare ? size.widthMm : isLandscape ? size.widthMm : size.heightMm;
 
   // Calculate target pixel dimensions based on DPI (1 inch = 25.4 mm)
   const dpi = options.qualityDpi || 300;

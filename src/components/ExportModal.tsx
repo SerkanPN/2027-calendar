@@ -26,8 +26,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   if (!isOpen) return null;
 
   const isLandscape = config.orientation === 'landscape';
-  const widthMm = isLandscape ? size.heightMm : size.widthMm;
-  const heightMm = isLandscape ? size.widthMm : size.heightMm;
+  const isSquare = config.orientation === 'square';
+  const widthMm = isSquare ? size.widthMm : isLandscape ? size.heightMm : size.widthMm;
+  const heightMm = isSquare ? size.widthMm : isLandscape ? size.widthMm : size.heightMm;
   const targetWidthPx = Math.round((widthMm / 25.4) * qualityDpi);
   const targetHeightPx = Math.round((heightMm / 25.4) * qualityDpi);
 

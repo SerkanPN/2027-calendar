@@ -76,6 +76,37 @@
 
       <!-- Tab Content: Frame Size, Position & Glass Style -->
       <div id="tab-style" class="p-4 space-y-4">
+        <div class="p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800 space-y-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Aspect Ratio</label>
+            <select id="select-poster-size" onchange="window.setPosterSize(this.value)" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none">
+              <option value="ratio-1-1">1:1 Ratio (40 × 40 in)</option>
+              <option value="ratio-5-6">5:6 Ratio (40 × 48 in)</option>
+              <option value="ratio-9-11">9:11 Ratio (40 × 48.9 in)</option>
+              <option value="ratio-4-5">4:5 Ratio (40 × 50 in)</option>
+              <option value="ratio-11-14">11:14 Ratio (40 × 50.9 in)</option>
+              <option value="ratio-3-4" selected>3:4 Ratio (40 × 53.3 in)</option>
+              <option value="ratio-11-15">11:15 Ratio (40 × 54.5 in)</option>
+              <option value="ratio-5-7">5:7 Ratio (40 × 56 in)</option>
+              <option value="ratio-a1">A1 · ISO Ratio (40 × 56.6 in)</option>
+              <option value="ratio-7-10">7:10 Ratio (40 × 57.1 in)</option>
+              <option value="ratio-27-40">27:40 Ratio (40 × 59.3 in)</option>
+              <option value="ratio-2-3">2:3 Ratio (40 × 60 in)</option>
+              <option value="ratio-11-17">11:17 Ratio (40 × 61.8 in)</option>
+              <option value="ratio-9-16">9:16 Ratio (40 × 71.1 in)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Canvas Orientation</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="window.setOrientation('portrait')" id="btn-ori-portrait" class="py-1.5 px-2 text-xs font-semibold rounded-lg border bg-amber-500/20 text-amber-300 border-amber-500/60">Portrait</button>
+              <button onclick="window.setOrientation('landscape')" id="btn-ori-landscape" class="py-1.5 px-2 text-xs font-semibold rounded-lg border bg-neutral-900 text-neutral-300 border-neutral-800">Landscape</button>
+              <button onclick="window.setOrientation('square')" id="btn-ori-square" class="py-1.5 px-2 text-xs font-semibold rounded-lg border bg-neutral-900 text-neutral-300 border-neutral-800">Square (1:1)</button>
+            </div>
+          </div>
+        </div>
+
         <div class="p-3.5 rounded-xl bg-neutral-950/80 border border-amber-500/30 space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Frame Size</label>
@@ -390,10 +421,29 @@
     const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';
     const PUBLISHER_NAME = 'musicposter.shop';
 
+    const POSTER_SIZES = {
+      'ratio-1-1': { name: '1:1 Ratio (40 × 40 in)', widthMm: 1016, heightMm: 1016 },
+      'ratio-5-6': { name: '5:6 Ratio (40 × 48 in)', widthMm: 1016, heightMm: 1219 },
+      'ratio-9-11': { name: '9:11 Ratio (40 × 48.9 in)', widthMm: 1016, heightMm: 1242 },
+      'ratio-4-5': { name: '4:5 Ratio (40 × 50 in)', widthMm: 1016, heightMm: 1270 },
+      'ratio-11-14': { name: '11:14 Ratio (40 × 50.9 in)', widthMm: 1016, heightMm: 1293 },
+      'ratio-3-4': { name: '3:4 Ratio (40 × 53.3 in)', widthMm: 1016, heightMm: 1355 },
+      'ratio-11-15': { name: '11:15 Ratio (40 × 54.5 in)', widthMm: 1016, heightMm: 1385 },
+      'ratio-5-7': { name: '5:7 Ratio (40 × 56 in)', widthMm: 1016, heightMm: 1422 },
+      'ratio-a1': { name: 'A1 · ISO Ratio (40 × 56.6 in)', widthMm: 1016, heightMm: 1437 },
+      'ratio-7-10': { name: '7:10 Ratio (40 × 57.1 in)', widthMm: 1016, heightMm: 1451 },
+      'ratio-27-40': { name: '27:40 Ratio (40 × 59.3 in)', widthMm: 1016, heightMm: 1505 },
+      'ratio-2-3': { name: '2:3 Ratio (40 × 60 in)', widthMm: 1016, heightMm: 1524 },
+      'ratio-11-17': { name: '11:17 Ratio (40 × 61.8 in)', widthMm: 1016, heightMm: 1570 },
+      'ratio-9-16': { name: '9:16 Ratio (40 × 71.1 in)', widthMm: 1016, heightMm: 1806 }
+    };
+
     const state = {
       year: 2027,
       locale: 'en-US',
       weekStart: 0,
+      sizeId: 'ratio-3-4',
+      orientation: 'portrait',
       monthCount: 12,
       activeSingleMonth: 0,
       imageFit: 'contain',
@@ -1053,14 +1103,49 @@
       }
     }
 
+    function updateArtboardDimensions() {
+      const sz = POSTER_SIZES[state.sizeId] || POSTER_SIZES['ratio-3-4'];
+      const isLandscape = state.orientation === 'landscape';
+      const isSquare = state.orientation === 'square';
+      const wMm = isSquare ? sz.widthMm : isLandscape ? sz.heightMm : sz.widthMm;
+      const hMm = isSquare ? sz.widthMm : isLandscape ? sz.widthMm : sz.heightMm;
+      const artboard = document.getElementById('artboard');
+      artboard.style.aspectRatio = `${wMm} / ${hMm}`;
+      setTimeout(() => renderMonths(), 40);
+    }
+
+    window.setPosterSize = function(sizeId) {
+      state.sizeId = sizeId || 'ratio-3-4';
+      updateArtboardDimensions();
+    };
+
+    window.setOrientation = function(ori) {
+      state.orientation = ori || 'portrait';
+      ['portrait', 'landscape', 'square'].forEach(o => {
+        document.getElementById(`btn-ori-${o}`).className = o === state.orientation
+          ? 'py-1.5 px-2 text-xs font-semibold rounded-lg border bg-amber-500/20 text-amber-300 border-amber-500/60'
+          : 'py-1.5 px-2 text-xs font-semibold rounded-lg border bg-neutral-900 text-neutral-300 border-neutral-800';
+      });
+      updateArtboardDimensions();
+    };
+
     window.triggerQuickExport = async function(format) {
       const artboard = document.getElementById('artboard');
       const posterTitle = (document.getElementById('input-title')?.value || '2027 Calendar Poster').trim();
       const langLabel = (LOCALE_DICT[state.locale]?.label) || 'English';
+      const sz = POSTER_SIZES[state.sizeId] || POSTER_SIZES['ratio-3-4'];
+      const isLandscape = state.orientation === 'landscape';
+      const isSquare = state.orientation === 'square';
+      const wMm = isSquare ? sz.widthMm : isLandscape ? sz.heightMm : sz.widthMm;
+      const hMm = isSquare ? sz.widthMm : isLandscape ? sz.widthMm : sz.heightMm;
+      const targetWidthPx = Math.round((wMm / 25.4) * 300);
+      const clientW = artboard.clientWidth || 800;
+      const pixelRatio = Math.min(targetWidthPx / clientW, 4);
+
       try {
         const fontEmbedCSS = await buildSafeFontEmbedCSS(artboard);
         const dataUrl = await htmlToImage.toPng(artboard, {
-          pixelRatio: 3,
+          pixelRatio,
           quality: 0.98,
           fontEmbedCSS,
           filter: (node) => !(node.classList && node.classList.contains('no-export'))
@@ -1074,26 +1159,26 @@
             Software: `${APP_NAME} (${PUBLISHER_NAME})`,
             Copyright: `Published by ${PUBLISHER_NAME}`,
             Source: PUBLISHER_NAME,
-            Description: `2027 Calendar Poster (${langLabel}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
+            Description: `2027 Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
             'Creation Time': new Date().toISOString()
           });
           const a = document.createElement('a');
           a.href = url;
-          a.download = `calendar-poster-2027.png`;
+          a.download = `calendar-poster-2027-${state.sizeId}-${state.orientation}.png`;
           a.click();
           if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 10000);
         } else {
           const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF({ orientation: 'p', unit: 'in', format: [18, 24] });
+          const pdf = new jsPDF({ orientation: isLandscape ? 'l' : 'p', unit: 'mm', format: [wMm, hMm], compress: true });
           pdf.setProperties({
             title: `${posterTitle} — ${APP_NAME}`,
-            subject: `2027 Printable Calendar Poster (${langLabel}) · Published by ${PUBLISHER_NAME}`,
+            subject: `2027 Printable Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) · Published by ${PUBLISHER_NAME}`,
             author: PUBLISHER_NAME,
-            keywords: `${APP_NAME}, ${PUBLISHER_NAME}, 2027 Calendar, Printable Poster, ${langLabel}`,
+            keywords: `${APP_NAME}, ${PUBLISHER_NAME}, 2027 Calendar, Printable Poster, ${sz.name}, ${langLabel}`,
             creator: `${APP_NAME} (${PUBLISHER_NAME})`
           });
-          pdf.addImage(dataUrl, 'PNG', 0, 0, 18, 24);
-          pdf.save(`calendar-poster-2027.pdf`);
+          pdf.addImage(dataUrl, 'PNG', 0, 0, wMm, hMm, undefined, 'FAST');
+          pdf.save(`calendar-poster-2027-${state.sizeId}-${state.orientation}.pdf`);
         }
         confetti({ particleCount: 60, spread: 70, origin: { y: 0.8 } });
       } catch (e) {
@@ -1103,7 +1188,7 @@
 
     lucide.createIcons();
     window.renderArrangementButtons();
-    renderMonths();
+    updateArtboardDimensions();
   </script>
 </body>
 </html>
