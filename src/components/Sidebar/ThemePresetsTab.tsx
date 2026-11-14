@@ -55,6 +55,7 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         return {
           ...prev,
           calendarPosition: pos,
+          calendarFreePos: false,
           calendarWidthPercent: 42,
           calendarHeightMode: 'custom',
           calendarHeightPercent: 94,
@@ -65,6 +66,7 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         return {
           ...prev,
           calendarPosition: pos,
+          calendarFreePos: false,
           calendarWidthPercent: 86,
           calendarHeightMode: 'auto',
           calendarAlignX: 'center',
@@ -73,6 +75,7 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
       return {
         ...prev,
         calendarPosition: pos,
+        calendarFreePos: false,
         calendarWidthPercent: 100,
         calendarHeightMode: 'auto',
         calendarAlignX: 'center',
@@ -168,6 +171,9 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
             onClick={() =>
               onChangeConfig((prev) => ({
                 ...prev,
+                calendarFreePos: false,
+                calendarX: 50,
+                calendarY: 100,
                 calendarWidthPercent: 100,
                 calendarHeightMode: 'auto',
                 calendarHeightPercent: 38,
@@ -184,7 +190,7 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         </div>
 
         <p className="text-[11px] text-neutral-400 leading-relaxed">
-          Drag the frame edges directly on the poster or use the sliders below. Months automatically adapt so they never overflow.
+          Drag the frame on the poster to move it, or drag any edge/corner handle to resize. Months auto-fit safely inside the 3% margin.
         </p>
 
         {/* Frame Width Slider */}

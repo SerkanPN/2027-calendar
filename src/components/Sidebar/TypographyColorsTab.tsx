@@ -80,38 +80,70 @@ export const TypographyColorsTab: React.FC<TypographyColorsTabProps> = ({
         <div className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-neutral-400 mb-1">
-              Heading & Month Names Font
+              Heading &amp; Month Names Font
             </label>
             <select
               value={config.fontHeading}
               onChange={(e) =>
                 onChangeConfig((prev) => ({ ...prev, fontHeading: e.target.value }))
               }
+              style={{ fontFamily: config.fontHeading }}
               className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
             >
-              {AVAILABLE_FONTS.map((f) => (
-                <option key={f.id} value={f.value}>
-                  {f.name}
-                </option>
+              {(['Retro', 'Handdrawn', 'Serif', 'Sans-Serif'] as const).map((cat) => (
+                <optgroup
+                  key={cat}
+                  label={
+                    cat === 'Retro'
+                      ? 'Retro & Vintage Display'
+                      : cat === 'Handdrawn'
+                      ? 'Handdrawn & Handwritten'
+                      : cat === 'Serif'
+                      ? 'Editorial Serif'
+                      : 'Clean Sans-Serif'
+                  }
+                >
+                  {AVAILABLE_FONTS.filter((f) => f.category === cat).map((f) => (
+                    <option key={f.id} value={f.value}>
+                      {f.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-medium text-neutral-400 mb-1">
-              Calendar Dates & Body Font
+              Calendar Dates &amp; Body Font
             </label>
             <select
               value={config.fontBody}
               onChange={(e) =>
                 onChangeConfig((prev) => ({ ...prev, fontBody: e.target.value }))
               }
+              style={{ fontFamily: config.fontBody }}
               className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
             >
-              {AVAILABLE_FONTS.map((f) => (
-                <option key={f.id} value={f.value}>
-                  {f.name}
-                </option>
+              {(['Retro', 'Handdrawn', 'Serif', 'Sans-Serif'] as const).map((cat) => (
+                <optgroup
+                  key={cat}
+                  label={
+                    cat === 'Retro'
+                      ? 'Retro & Vintage Display'
+                      : cat === 'Handdrawn'
+                      ? 'Handdrawn & Handwritten'
+                      : cat === 'Serif'
+                      ? 'Editorial Serif'
+                      : 'Clean Sans-Serif'
+                  }
+                >
+                  {AVAILABLE_FONTS.filter((f) => f.category === cat).map((f) => (
+                    <option key={f.id} value={f.value}>
+                      {f.name}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

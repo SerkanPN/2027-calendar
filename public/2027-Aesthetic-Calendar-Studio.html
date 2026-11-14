@@ -17,7 +17,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Amatic+SC:wght@400;700&family=Bebas+Neue&family=Bungee&family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@400;600;700&family=Fredoka:wght@400;500;600;700&family=Gloria+Hallelujah&family=Indie+Flower&family=Inter:wght@300;400;500;600;700&family=Kalam:wght@400;700&family=Lobster&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Pacifico&family=Patrick+Hand&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Righteous&family=Rock+Salt&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Shrikhand&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Yeseva+One&display=swap" rel="stylesheet" crossorigin="anonymous">
   <!-- Tailwind CSS & Libraries via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -68,10 +68,11 @@
     <aside class="w-full lg:w-[440px] bg-neutral-900 border-r border-neutral-800 flex flex-col h-[50vh] lg:h-[calc(100vh-4rem)] overflow-y-auto">
       <!-- Tabs -->
       <div class="flex border-b border-neutral-800 bg-neutral-950/60 p-1.5 gap-1 sticky top-0 z-20 backdrop-blur">
-        <button onclick="window.switchTab('style')" id="tab-btn-style" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-neutral-800 text-amber-300">Frame & Style</button>
-        <button onclick="window.switchTab('calendar')" id="tab-btn-calendar" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Calendar</button>
-        <button onclick="window.switchTab('photo')" id="tab-btn-photo" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Artwork</button>
-        <button onclick="window.switchTab('colors')" id="tab-btn-colors" class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Colors</button>
+        <button onclick="window.switchTab('style')" id="tab-btn-style" class="flex-1 py-2 text-[11px] font-medium rounded-md transition-colors bg-neutral-800 text-amber-300">Style</button>
+        <button onclick="window.switchTab('layers')" id="tab-btn-layers" class="flex-1 py-2 text-[11px] font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Layers</button>
+        <button onclick="window.switchTab('calendar')" id="tab-btn-calendar" class="flex-1 py-2 text-[11px] font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Calendar</button>
+        <button onclick="window.switchTab('photo')" id="tab-btn-photo" class="flex-1 py-2 text-[11px] font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Artwork</button>
+        <button onclick="window.switchTab('colors')" id="tab-btn-colors" class="flex-1 py-2 text-[11px] font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200">Fonts/Colors</button>
       </div>
 
       <!-- Tab Content: Frame Size, Position & Glass Style -->
@@ -112,7 +113,7 @@
             <label class="text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Frame Size</label>
             <button onclick="window.resetFrameSize()" class="text-[11px] text-amber-400 hover:text-amber-300">Reset</button>
           </div>
-          <p class="text-[11px] text-neutral-400">Drag the frame handles on the poster or adjust sliders below. Months auto-fit with zero overlap.</p>
+          <p class="text-[11px] text-neutral-400">Drag inside the frame to move it anywhere on the poster, drag edges/corners to resize, or adjust sliders below.</p>
 
           <div>
             <div class="flex justify-between text-xs text-neutral-300 mb-1">
@@ -190,6 +191,169 @@
               3. Direct on Artwork (Transparent)
               <div class="text-[10px] text-neutral-400 font-normal">Dates sit directly on photo with high-contrast shadows.</div>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Unified Canvas Layers (Background, Calendar/Months, Color, Image, Text) -->
+      <div id="tab-layers" class="hidden p-4 space-y-4">
+        <div class="p-3 bg-neutral-950/75 border border-amber-500/30 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>Add Canvas Layer</span>
+            </label>
+            <span id="lbl-layer-count" class="text-[10px] font-mono text-neutral-400">2 layers</span>
+          </div>
+          <input type="file" id="layer-upload" accept="image/*" multiple onchange="window.handleAddLayersUpload(event)" class="hidden" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="document.getElementById('layer-upload').click()" class="py-2 px-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 text-[11px] font-semibold">+ Image</button>
+            <button onclick="window.addColorLayer(true)" class="py-2 px-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 text-[11px] font-semibold">+ Color</button>
+            <button onclick="window.addTextLayer()" class="py-2 px-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 text-[11px] font-semibold">+ Text</button>
+          </div>
+          <div id="wrap-restore-core" class="hidden flex gap-1.5 pt-1">
+            <button id="btn-restore-calendar" onclick="window.restoreCalendarLayer()" class="hidden flex-1 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-[11px] font-semibold">+ Restore Calendar</button>
+            <button id="btn-restore-bg" onclick="window.restoreBgLayer()" class="hidden flex-1 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-[11px] font-semibold">+ Restore Photo BG</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-neutral-400 px-0.5 uppercase tracking-wider font-bold">
+            <span>Layer Stack (Front → Back)</span>
+            <span>Order · Lock · Show</span>
+          </div>
+          <div id="layer-stack-list" class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div id="selected-layer-panel" class="hidden p-3 bg-neutral-950/85 border border-neutral-800 rounded-xl space-y-3">
+          <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
+            <span id="lbl-selected-layer-name" class="text-xs font-bold text-amber-300 truncate max-w-[180px]">Layer</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-sel-lock" onclick="window.toggleActiveLayerLock()" class="px-2 py-0.5 rounded text-[10px] font-semibold border bg-neutral-900 border-neutral-700 text-neutral-300">Unlock</button>
+              <button id="btn-sel-vis" onclick="window.toggleActiveLayerVis()" class="px-2 py-0.5 rounded text-[10px] font-semibold border bg-neutral-900 border-neutral-700 text-neutral-300">Visible</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs text-neutral-300 mb-0.5"><span>Layer Opacity</span><span id="lbl-sel-opacity" class="font-mono text-amber-300">100%</span></div>
+            <input type="range" id="rng-sel-opacity" min="0" max="1" step="0.02" value="1" oninput="window.setSelectedLayerProp('opacity', parseFloat(this.value))" class="w-full" />
+          </div>
+
+          <div id="insp-calendar" class="hidden text-[11px] text-neutral-400 bg-neutral-900/70 border border-neutral-800 rounded-lg p-2">
+            Toggle Lock to freeze/unfreeze calendar drag &amp; resize. Toggle Eye to hide/show months.
+          </div>
+
+          <div id="insp-background" class="hidden space-y-2 pt-1 border-t border-neutral-800/80">
+            <div class="flex items-center justify-between text-xs text-neutral-300">
+              <span>Background Zoom</span>
+              <div class="flex items-center gap-1">
+                <button onclick="window.nudgeBgZoom(-0.15)" class="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-xs font-bold">−</button>
+                <span id="lbl-insp-bg-zoom" class="text-[11px] font-mono text-amber-300 w-10 text-center">100%</span>
+                <button onclick="window.nudgeBgZoom(0.15)" class="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-xs font-bold">+</button>
+              </div>
+            </div>
+            <input type="range" id="rng-insp-bg-zoom" min="0.3" max="4.0" step="0.05" value="1" oninput="window.setBgTransform('scale', parseFloat(this.value))" class="w-full" />
+          </div>
+
+          <div id="insp-color" class="hidden space-y-2.5 pt-1 border-t border-neutral-800/80">
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-col-full" onclick="window.setSelectedLayerProp('fullCanvas', true)" class="py-1 text-[11px] font-semibold rounded-lg border bg-amber-500/20 border-amber-500/60 text-amber-300">Full Canvas</button>
+              <button id="btn-col-card" onclick="window.setSelectedLayerProp('fullCanvas', false)" class="py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400">Movable Card</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-col-solid" onclick="window.setSelectedLayerProp('fillType', 'solid')" class="py-1 text-[11px] font-semibold rounded-lg border bg-neutral-800 border-amber-500/50 text-neutral-100">Solid</button>
+              <button id="btn-col-grad" onclick="window.setSelectedLayerProp('fillType', 'gradient')" class="py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400">Gradient</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
+                <span class="text-[11px] text-neutral-300">Color</span>
+                <input type="color" id="inp-col-start" value="#FAF7F2" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+              </div>
+              <div id="wrap-col-end" class="hidden flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
+                <span class="text-[11px] text-neutral-300">End</span>
+                <input type="color" id="inp-col-end" value="#E5DDD0" oninput="window.setSelectedLayerProp('gradientEnd', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+              </div>
+            </div>
+            <div id="wrap-col-angle" class="hidden">
+              <div class="flex justify-between text-[10px] text-neutral-400"><span>Angle</span><span id="lbl-col-angle" class="font-mono">135°</span></div>
+              <input type="range" id="rng-col-angle" min="0" max="360" step="5" value="135" oninput="window.setSelectedLayerProp('gradientAngle', parseInt(this.value))" class="w-full" />
+            </div>
+            <div id="wrap-col-box" class="hidden grid grid-cols-3 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>W</span><span id="lbl-col-w" class="font-mono">60%</span></div>
+                <input type="range" id="rng-col-w" min="10" max="100" value="60" oninput="window.setSelectedLayerProp('widthPct', parseInt(this.value))" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>H</span><span id="lbl-col-h" class="font-mono">45%</span></div>
+                <input type="range" id="rng-col-h" min="10" max="100" value="45" oninput="window.setSelectedLayerProp('heightPct', parseInt(this.value))" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Rad</span><span id="lbl-col-r" class="font-mono">16</span></div>
+                <input type="range" id="rng-col-r" min="0" max="60" value="16" oninput="window.setSelectedLayerProp('borderRadius', parseInt(this.value))" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div id="insp-image" class="hidden space-y-2 pt-1 border-t border-neutral-800/80">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-neutral-400">Zoom</span>
+              <div class="flex items-center gap-1">
+                <button onclick="window.nudgeSelectedLayerZoom(-0.15)" class="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-xs font-bold">−</button>
+                <span id="lbl-layer-zoom" class="text-[11px] font-mono text-amber-300 w-10 text-center">100%</span>
+                <button onclick="window.nudgeSelectedLayerZoom(0.15)" class="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-xs font-bold">+</button>
+              </div>
+            </div>
+            <input type="range" id="rng-layer-zoom" min="0.25" max="4.0" step="0.05" value="1" oninput="window.setSelectedLayerProp('scale', parseFloat(this.value))" class="w-full" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Width</span><span id="lbl-layer-width" class="font-mono">45%</span></div>
+                <input type="range" id="rng-layer-width" min="10" max="100" step="1" value="45" oninput="window.setSelectedLayerProp('widthPct', parseInt(this.value))" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Radius</span><span id="lbl-layer-radius" class="font-mono">8px</span></div>
+                <input type="range" id="rng-layer-radius" min="0" max="40" step="2" value="8" oninput="window.setSelectedLayerProp('borderRadius', parseInt(this.value))" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <div id="insp-text" class="hidden space-y-2.5 pt-1 border-t border-neutral-800/80">
+            <div>
+              <label class="block text-[10px] text-neutral-400 mb-1">Text Content</label>
+              <textarea id="inp-text-body" rows="2" oninput="window.setSelectedLayerProp('text', this.value)" class="w-full bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs rounded-lg p-2 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] text-neutral-400 mb-1">Font Family (Retro, Handdrawn &amp; Studio)</label>
+              <select id="sel-text-font" onchange="window.setSelectedLayerProp('fontFamily', this.value)" class="w-full bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
+                <span class="text-[11px] text-neutral-300">Color</span>
+                <input type="color" id="inp-text-color" value="#FFFFFF" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+              </div>
+              <div class="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
+                <span class="text-[11px] text-neutral-300">Box</span>
+                <div class="flex items-center gap-1">
+                  <input type="color" id="inp-text-bg" value="#000000" oninput="window.setSelectedLayerProp('bgColor', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                  <button onclick="window.setSelectedLayerProp('bgColor', 'transparent')" class="text-[10px] text-neutral-400 hover:text-amber-300">✕</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button onclick="window.toggleTextProp('bold')" id="btn-txt-bold" class="px-2 py-1 rounded text-xs font-bold border bg-neutral-900 border-neutral-800 text-neutral-400">B</button>
+              <button onclick="window.toggleTextProp('italic')" id="btn-txt-italic" class="px-2 py-1 rounded text-xs italic border bg-neutral-900 border-neutral-800 text-neutral-400">I</button>
+              <button onclick="window.toggleTextProp('uppercase')" id="btn-txt-caps" class="px-2 py-1 rounded text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-400">AA</button>
+              <button onclick="window.toggleTextProp('shadow')" id="btn-txt-shadow" class="px-2 py-1 rounded text-[11px] font-semibold border bg-amber-500/20 border-amber-500 text-amber-300">Shadow</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Size</span><span id="lbl-text-size" class="font-mono">34px</span></div>
+                <input type="range" id="rng-text-size" min="12" max="96" value="34" oninput="window.setSelectedLayerProp('fontSizePx', parseInt(this.value))" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Rotate</span><span id="lbl-text-rot" class="font-mono">0°</span></div>
+                <input type="range" id="rng-text-rot" min="-45" max="45" value="0" oninput="window.setSelectedLayerProp('rotation', parseInt(this.value))" class="w-full" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -287,21 +451,51 @@
         </div>
       </div>
 
-      <!-- Tab Content: Photo & Fit -->
+      <!-- Tab Content: Artwork Upload & Zoom/Fit -->
       <div id="tab-photo" class="hidden p-4 space-y-4">
+        <!-- Base Background Photo -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-            Upload Your Artwork / Photo
+            Base Background Artwork
           </label>
           <input type="file" id="photo-upload" accept="image/*" onchange="window.handlePhotoUpload(event)" class="hidden" />
-          <button onclick="document.getElementById('photo-upload').click()" class="w-full py-3 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 text-amber-300 text-xs font-semibold transition-all">
-            Upload Photo from Device
-          </button>
+          <div class="flex gap-2">
+            <button onclick="document.getElementById('photo-upload').click()" class="flex-1 py-2.5 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 text-amber-300 text-xs font-semibold transition-all">
+              Upload Background Photo
+            </button>
+            <button onclick="window.addColorLayer(true); window.switchTab('layers');" class="px-3 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-750 text-neutral-200 text-xs font-semibold" title="Use Solid or Gradient Color instead of photo">
+              + Color BG
+            </button>
+          </div>
+        </div>
+
+        <!-- Background Zoom In / Out & Pan -->
+        <div class="p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Background Zoom &amp; Position</label>
+            <button onclick="window.resetBgTransform()" class="text-[10px] text-neutral-400 hover:text-amber-300">Reset</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="window.nudgeBgZoom(-0.15)" class="flex-1 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold">Zoom Out −</button>
+            <button onclick="window.resetBgTransform()" id="lbl-bg-zoom" class="px-2.5 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-amber-300 text-xs font-mono font-semibold">100%</button>
+            <button onclick="window.nudgeBgZoom(0.15)" class="flex-1 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold">Zoom In +</button>
+          </div>
+          <input type="range" id="rng-bg-zoom" min="0.3" max="4.0" step="0.05" value="1" oninput="window.setBgTransform('scale', parseFloat(this.value))" class="w-full" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <div class="flex justify-between text-[10px] text-neutral-400 mb-0.5"><span>Pan X</span><span id="lbl-bg-x" class="font-mono">0%</span></div>
+              <input type="range" id="rng-bg-x" min="-100" max="100" step="1" value="0" oninput="window.setBgTransform('x', parseFloat(this.value))" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[10px] text-neutral-400 mb-0.5"><span>Pan Y</span><span id="lbl-bg-y" class="font-mono">0%</span></div>
+              <input type="range" id="rng-bg-y" min="-100" max="100" step="1" value="0" oninput="window.setBgTransform('y', parseFloat(this.value))" class="w-full" />
+            </div>
+          </div>
         </div>
 
         <div class="pt-3 border-t border-neutral-800 space-y-2">
           <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300">
-            Aspect Ratio & Cropping
+            Aspect Ratio &amp; Cropping
           </label>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="window.setImageFit('contain')" id="fit-btn-contain" class="p-2.5 rounded-lg border border-amber-500/60 bg-amber-500/20 text-amber-300 text-xs font-bold text-left">
@@ -324,8 +518,20 @@
         </div>
       </div>
 
-      <!-- Tab Content: Granular Colors -->
-      <div id="tab-colors" class="hidden p-4 space-y-3">
+      <!-- Tab Content: Fonts & Granular Colors -->
+      <div id="tab-colors" class="hidden p-4 space-y-4">
+        <div class="p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Typography (32 Fonts)</label>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Heading &amp; Month Font</label>
+            <select id="sel-cal-font-heading" onchange="window.setCalendarFonts()" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-neutral-400 mb-1">Dates &amp; Body Font</label>
+            <select id="sel-cal-font-body" onchange="window.setCalendarFonts()" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+          </div>
+        </div>
+
         <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
           Custom Element Color Pickers
         </label>
@@ -348,7 +554,7 @@
             <input type="color" id="col-weekend" value="#FBBF24" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-neutral-300">Main Title & Year Badge</span>
+            <span class="text-neutral-300">Main Title &amp; Year Badge</span>
             <input type="color" id="col-title" value="#F5F5F5" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
           </div>
           <div class="flex items-center justify-between text-xs">
@@ -363,19 +569,30 @@
     <main class="flex-1 bg-neutral-950 flex flex-col items-center justify-center p-4 sm:p-8 overflow-auto">
       <div class="w-full max-w-xl xl:max-w-2xl my-auto">
         <!-- Canvas with Aspect Ratio 3:4 -->
-        <div id="artboard" class="poster-shadow relative w-full overflow-hidden select-none transition-all duration-300" style="aspect-ratio: 18/24; background-color: #18181B;">
+        <div id="artboard" class="poster-shadow group/artboard relative w-full overflow-hidden select-none transition-all duration-300" style="aspect-ratio: 18/24; background-color: #18181B;">
           <!-- Ambient Blur Fill -->
           <div id="ambient-backdrop" class="absolute inset-0 w-full h-full bg-cover bg-center filter blur-xl scale-110 opacity-60 z-0 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80');"></div>
 
-          <!-- Hero Artwork Layer -->
-          <div class="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-1">
-            <img id="poster-img" crossorigin="anonymous" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
+          <!-- Hero Artwork Layer (Draggable Pan + Zoom) -->
+          <div id="bg-drag-wrap" onpointerdown="window.startDragBackground(event)" style="touch-action:none" class="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-[1] cursor-grab active:cursor-grabbing">
+            <img id="poster-img" crossorigin="anonymous" draggable="false" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
           </div>
+
+          <!-- Floating BG Zoom Pill (Excluded from Export) -->
+          <div id="pill-bg-controls" class="no-export absolute top-2.5 left-2.5 z-50 flex items-center gap-1 bg-neutral-950/85 backdrop-blur-md border border-neutral-700/80 rounded-lg px-1.5 py-1 shadow-xl opacity-0 group-hover/artboard:opacity-100 transition-opacity" onpointerdown="event.stopPropagation()">
+            <span class="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold px-1">BG</span>
+            <button type="button" onclick="window.nudgeBgZoom(-0.15)" title="Zoom Out Background" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none">−</button>
+            <button type="button" id="pill-bg-zoom" onclick="window.resetBgTransform()" title="Reset Background Zoom & Pan" class="px-1.5 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-[10px] font-mono leading-none">100%</button>
+            <button type="button" onclick="window.nudgeBgZoom(0.15)" title="Zoom In Background" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none">+</button>
+          </div>
+
+          <!-- Unified Overlay Layers Host (Color, Image, Text rendered in zIndex stack order) -->
+          <div id="image-layers-host" class="contents"></div>
 
           <!-- INVISIBLE 3% SAFE BOUNDARY CONTAINER -->
           <div id="safe-boundary" class="absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-end items-center">
-            <!-- Resizable Calendar Frame -->
-            <div id="calendar-zone" class="group relative pointer-events-auto flex flex-col justify-between overflow-hidden rounded-xl transition-all duration-150" style="width: 100%; height: auto; max-width: 100%; max-height: 100%; padding: 14px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);">
+            <!-- Resizable & Draggable Calendar Frame -->
+            <div id="calendar-zone" onpointerdown="window.startDragCalendar(event)" class="group relative pointer-events-auto flex flex-col justify-between overflow-hidden rounded-xl transition-all duration-150 cursor-move" style="width: 100%; height: auto; max-width: 100%; max-height: 100%; touch-action: none; padding: 14px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);">
               <!-- Banner -->
               <div id="poster-banner" class="text-center mb-1 select-none w-full shrink-0">
                 <div id="year-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-current/25 text-[9px] font-semibold tracking-widest uppercase mb-0.5" style="color: #D4AF37;">
@@ -399,16 +616,17 @@
                 Design your days with intention and joy
               </div>
 
-              <!-- Interactive Resize Handles (Excluded from Export) -->
+              <!-- Interactive Resize Handles & Move Hint (Excluded from Export) -->
               <div id="resize-overlay" class="no-export pointer-events-none absolute inset-0 rounded-[inherit] border border-amber-400/40 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button type="button" onpointerdown="window.startDragResize('n', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
-                <button type="button" onpointerdown="window.startDragResize('s', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
-                <button type="button" onpointerdown="window.startDragResize('w', event)" style="touch-action:none" class="pointer-events-auto absolute top-1/2 -left-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
-                <button type="button" onpointerdown="window.startDragResize('e', event)" style="touch-action:none" class="pointer-events-auto absolute top-1/2 -right-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
-                <button type="button" onpointerdown="window.startDragResize('nw', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
-                <button type="button" onpointerdown="window.startDragResize('ne', event)" style="touch-action:none" class="pointer-events-auto absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
-                <button type="button" onpointerdown="window.startDragResize('sw', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
-                <button type="button" onpointerdown="window.startDragResize('se', event)" style="touch-action:none" class="pointer-events-auto absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-neutral-950/85 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider text-amber-300 shadow">Drag to Move</span>
+                <button type="button" onpointerdown="window.startDragResize('n', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('s', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-8 h-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('w', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute top-1/2 -left-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('e', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute top-1/2 -right-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-8 w-1 rounded-full bg-amber-400"></span></button>
+                <button type="button" onpointerdown="window.startDragResize('nw', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('ne', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('sw', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                <button type="button" onpointerdown="window.startDragResize('se', event)" style="touch-action:none" class="resize-handle pointer-events-auto absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
               </div>
             </div>
           </div>
@@ -438,6 +656,53 @@
       'ratio-9-16': { name: '9:16 Ratio (40 × 71.1 in)', widthMm: 1016, heightMm: 1806 }
     };
 
+    const AVAILABLE_FONTS = [
+      // Retro & Vintage Display (11)
+      { id: 'abril', name: 'Abril Fatface (Bold Retro Editorial)', value: "'Abril Fatface', serif", category: 'Retro' },
+      { id: 'shrikhand', name: 'Shrikhand (70s Groovy Retro)', value: "'Shrikhand', cursive", category: 'Retro' },
+      { id: 'righteous', name: 'Righteous (Mid-Century Modern Retro)', value: "'Righteous', sans-serif", category: 'Retro' },
+      { id: 'lobster', name: 'Lobster (Classic Retro Script)', value: "'Lobster', cursive", category: 'Retro' },
+      { id: 'pacifico', name: 'Pacifico (Surf Vintage Brush)', value: "'Pacifico', cursive", category: 'Retro' },
+      { id: 'bungee', name: 'Bungee (Bold Urban Poster)', value: "'Bungee', sans-serif", category: 'Retro' },
+      { id: 'alfa-slab', name: 'Alfa Slab One (Heavy Vintage Slab)', value: "'Alfa Slab One', serif", category: 'Retro' },
+      { id: 'yeseva', name: 'Yeseva One (Romantic Vintage Display)', value: "'Yeseva One', serif", category: 'Retro' },
+      { id: 'bebas', name: 'Bebas Neue (Tall Condensed Poster)', value: "'Bebas Neue', sans-serif", category: 'Retro' },
+      { id: 'syne', name: 'Syne (Avant-Garde Art Display)', value: "'Syne', sans-serif", category: 'Retro' },
+      { id: 'space-mono', name: 'Space Mono (Typewriter Retro Mono)', value: "'Space Mono', monospace", category: 'Retro' },
+      // Handdrawn & Handwritten (13)
+      { id: 'amatic', name: 'Amatic SC (Handdrawn Sketch Caps)', value: "'Amatic SC', cursive", category: 'Handdrawn' },
+      { id: 'caveat', name: 'Caveat (Natural Brush Handwriting)', value: "'Caveat', cursive", category: 'Handdrawn' },
+      { id: 'dancing', name: 'Dancing Script (Flowing Calligraphy)', value: "'Dancing Script', cursive", category: 'Handdrawn' },
+      { id: 'fredoka', name: 'Fredoka (Playful Rounded Hand)', value: "'Fredoka', sans-serif", category: 'Handdrawn' },
+      { id: 'gloria', name: 'Gloria Hallelujah (Marker Handdrawn)', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn' },
+      { id: 'indie', name: 'Indie Flower (Airy Casual Hand)', value: "'Indie Flower', cursive", category: 'Handdrawn' },
+      { id: 'kalam', name: 'Kalam (Felt-Tip Ink Handdrawn)', value: "'Kalam', cursive", category: 'Handdrawn' },
+      { id: 'patrick', name: 'Patrick Hand (Clean Sketchbook Pen)', value: "'Patrick Hand', cursive", category: 'Handdrawn' },
+      { id: 'marker', name: 'Permanent Marker (Bold Sharpie Hand)', value: "'Permanent Marker', cursive", category: 'Handdrawn' },
+      { id: 'rock-salt', name: 'Rock Salt (Dry Brush Handdrawn)', value: "'Rock Salt', cursive", category: 'Handdrawn' },
+      { id: 'sacramento', name: 'Sacramento (Delicate Monoline Script)', value: "'Sacramento', cursive", category: 'Handdrawn' },
+      { id: 'satisfy', name: 'Satisfy (Timeless Brush Script)', value: "'Satisfy', cursive", category: 'Handdrawn' },
+      { id: 'shadows', name: 'Shadows Into Light (Neat Journal Hand)', value: "'Shadows Into Light', cursive", category: 'Handdrawn' },
+      // Editorial Serif (4)
+      { id: 'cormorant', name: 'Cormorant Garamond (Graceful Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
+      { id: 'playfair', name: 'Playfair Display (Editorial Luxury)', value: "'Playfair Display', serif", category: 'Serif' },
+      { id: 'dm-serif', name: 'DM Serif Display (Warm Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
+      { id: 'cinzel', name: 'Cinzel (Classical Roman Elegance)', value: "'Cinzel', serif", category: 'Serif' },
+      // Clean Sans-Serif (4)
+      { id: 'jakarta', name: 'Plus Jakarta Sans (Modern Geometric)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
+      { id: 'montserrat', name: 'Montserrat (Architectural Clean)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
+      { id: 'outfit', name: 'Outfit (Contemporary Soft)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
+      { id: 'inter', name: 'Inter (Crisp Legibility)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     const state = {
       year: 2027,
       locale: 'en-US',
@@ -450,12 +715,25 @@
       backdropFill: 'blur-image',
       zoneStyle: 'blur',
       calendarPosition: 'bottom-band',
+      calendarFreePos: false,
+      calendarX: 50,
+      calendarY: 100,
       widthPct: 100,
       heightMode: 'auto',
       heightPct: 38,
       alignX: 'center',
       monthColumns: 'auto',
       innerScale: 1.0,
+      imageScale: 1.0,
+      imageX: 0,
+      imageY: 0,
+      fontHeading: "'Cormorant Garamond', serif",
+      fontBody: "'Plus Jakarta Sans', sans-serif",
+      layers: [
+        { id: 'layer-bg', type: 'background', name: 'Base Background Photo', visible: true, locked: false, opacity: 1.0 },
+        { id: 'layer-calendar', type: 'calendar', name: '2027 Calendar & Months', visible: true, locked: false, opacity: 1.0 }
+      ],
+      activeLayerId: 'layer-calendar',
       colors: {
         month: '#FFFFFF',
         weekday: '#E4E4E7',
@@ -464,6 +742,36 @@
         title: '#F5F5F5',
         bg: '#18181B'
       }
+    };
+
+    function populateFontPickers() {
+      const groups = [
+        { cat: 'Retro', label: 'Retro & Vintage Display (11)' },
+        { cat: 'Handdrawn', label: 'Handdrawn & Handwritten (13)' },
+        { cat: 'Serif', label: 'Editorial Serif (4)' },
+        { cat: 'Sans-Serif', label: 'Clean Sans-Serif (4)' }
+      ];
+      const optionsHtml = groups.map(g => {
+        const items = AVAILABLE_FONTS.filter(f => f.category === g.cat);
+        return `<optgroup label="${g.label}">${items.map(f => `<option value="${escapeHtml(f.value)}">${escapeHtml(f.name)}</option>`).join('')}</optgroup>`;
+      }).join('');
+      document.querySelectorAll('.font-picker-select').forEach(sel => {
+        const prev = sel.value;
+        sel.innerHTML = optionsHtml;
+        if (prev) sel.value = prev;
+      });
+      const hSel = document.getElementById('sel-cal-font-heading');
+      const bSel = document.getElementById('sel-cal-font-body');
+      if (hSel) hSel.value = state.fontHeading;
+      if (bSel) bSel.value = state.fontBody;
+    }
+
+    window.setCalendarFonts = function() {
+      const hSel = document.getElementById('sel-cal-font-heading');
+      const bSel = document.getElementById('sel-cal-font-body');
+      if (hSel && hSel.value) state.fontHeading = hSel.value;
+      if (bSel && bSel.value) state.fontBody = bSel.value;
+      renderMonths();
     };
 
     const LOCALE_DICT = {
@@ -512,22 +820,72 @@
       const boundary = document.getElementById('safe-boundary');
       const zone = document.getElementById('calendar-zone');
 
-      let vert = 'justify-end';
-      if (state.calendarPosition === 'top-band') vert = 'justify-start';
-      else if (state.calendarPosition === 'center-overlay' || state.calendarPosition === 'side-right') vert = 'justify-center';
-
-      const effAlign = state.calendarPosition === 'side-right' ? 'right' : state.alignX;
-      let horiz = 'items-center';
-      if (effAlign === 'left') horiz = 'items-start';
-      else if (effAlign === 'right') horiz = 'items-end';
-
-      boundary.className = `absolute inset-[3%] z-20 pointer-events-none flex flex-col ${vert} ${horiz}`;
       zone.style.width = `${state.widthPct}%`;
       zone.style.height = state.heightMode === 'custom' ? `${state.heightPct}%` : 'auto';
+
+      if (state.calendarFreePos) {
+        boundary.className = 'absolute inset-[3%] pointer-events-none';
+        const bRect = boundary.getBoundingClientRect();
+        const zRect = zone.getBoundingClientRect();
+        const safeW = bRect.width || 560;
+        const safeH = bRect.height || 740;
+        const effW = Math.min(safeW, zRect.width || safeW * (state.widthPct / 100));
+        const effH = Math.min(safeH, zRect.height || safeH * (state.heightPct / 100));
+        const slackW = Math.max(0, safeW - effW);
+        const slackH = Math.max(0, safeH - effH);
+        const xNorm = Math.min(100, Math.max(0, state.calendarX)) / 100;
+        const yNorm = Math.min(100, Math.max(0, state.calendarY)) / 100;
+
+        zone.style.position = 'absolute';
+        if (xNorm <= 0.5) {
+          zone.style.left = `${((slackW * xNorm) / Math.max(1, safeW) * 100).toFixed(3)}%`;
+          zone.style.right = '';
+        } else {
+          zone.style.right = `${((slackW * (1 - xNorm)) / Math.max(1, safeW) * 100).toFixed(3)}%`;
+          zone.style.left = '';
+        }
+        if (yNorm <= 0.5) {
+          zone.style.top = `${((slackH * yNorm) / Math.max(1, safeH) * 100).toFixed(3)}%`;
+          zone.style.bottom = '';
+        } else {
+          zone.style.bottom = `${((slackH * (1 - yNorm)) / Math.max(1, safeH) * 100).toFixed(3)}%`;
+          zone.style.top = '';
+        }
+      } else {
+        zone.style.position = 'relative';
+        zone.style.left = '';
+        zone.style.right = '';
+        zone.style.top = '';
+        zone.style.bottom = '';
+
+        let vert = 'justify-end';
+        if (state.calendarPosition === 'top-band') vert = 'justify-start';
+        else if (state.calendarPosition === 'center-overlay' || state.calendarPosition === 'side-right') vert = 'justify-center';
+
+        const effAlign = state.calendarPosition === 'side-right' ? 'right' : state.alignX;
+        let horiz = 'items-center';
+        if (effAlign === 'left') horiz = 'items-start';
+        else if (effAlign === 'right') horiz = 'items-end';
+
+        boundary.className = `absolute inset-[3%] pointer-events-none flex flex-col ${vert} ${horiz}`;
+      }
+    }
+
+    function updateTextLayerScales() {
+      const artW = document.getElementById('artboard')?.clientWidth || 560;
+      const scaleFactor = artW / 560;
+      state.layers.forEach(l => {
+        if (l.type !== 'text') return;
+        const txtEl = document.getElementById(`canvas-text-inner-${l.id}`);
+        if (txtEl) {
+          txtEl.style.fontSize = `${Math.max(8, Math.round(l.fontSizePx * scaleFactor * 10) / 10)}px`;
+        }
+      });
     }
 
     function renderMonths() {
       applyFrameLayout();
+      updateTextLayerScales();
       const zone = document.getElementById('calendar-zone');
       const boundary = document.getElementById('safe-boundary');
       const container = document.getElementById('months-container');
@@ -573,10 +931,17 @@
         chromeScale = Math.max(0.55, (h * 0.32) / Math.max(1, rawChromeH));
       }
 
-      document.getElementById('poster-title').style.fontSize = `${Math.round(baseTitlePx * chromeScale * 10) / 10}px`;
-      document.getElementById('poster-subtitle').style.fontSize = `${Math.round(baseSubPx * chromeScale * 10) / 10}px`;
+      const posterTitleEl = document.getElementById('poster-title');
+      const posterSubEl = document.getElementById('poster-subtitle');
+      const posterQuoteEl = document.getElementById('poster-quote');
+      posterTitleEl.style.fontSize = `${Math.round(baseTitlePx * chromeScale * 10) / 10}px`;
+      posterTitleEl.style.fontFamily = state.fontHeading;
+      posterSubEl.style.fontSize = `${Math.round(baseSubPx * chromeScale * 10) / 10}px`;
+      posterSubEl.style.fontFamily = state.fontBody;
       document.getElementById('year-badge').style.fontSize = `${Math.round(baseBadgePx * chromeScale * 10) / 10}px`;
-      document.getElementById('poster-quote').style.fontSize = `${Math.round(baseFootPx * chromeScale * 10) / 10}px`;
+      posterQuoteEl.style.fontSize = `${Math.round(baseFootPx * chromeScale * 10) / 10}px`;
+      posterQuoteEl.style.fontFamily = state.fontBody;
+      container.style.fontFamily = state.fontBody;
 
       const availMonthH = Math.max(48, h - framePad * 2 - rawChromeH * chromeScale);
       const maxWeeks = Math.max(5, ...monthsToRender.map(idx => getMonthCalendar(idx).length));
@@ -655,6 +1020,7 @@
         mTitle.className = 'font-bold text-center mb-1 pb-0.5 border-b border-current/20 tracking-wider whitespace-nowrap';
         mTitle.style.color = state.colors.month;
         mTitle.style.fontSize = `${monthTitleFontPx}px`;
+        mTitle.style.fontFamily = state.fontHeading;
         mTitle.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
         mTitle.textContent = (dict.months[mIdx] || '').toLocaleUpperCase(state.locale);
         card.appendChild(mTitle);
@@ -673,8 +1039,9 @@
         card.appendChild(wRow);
 
         const dGrid = document.createElement('div');
-        dGrid.className = 'grid grid-cols-7 text-center font-medium font-mono tabular-nums leading-none';
+        dGrid.className = 'grid grid-cols-7 text-center font-medium tabular-nums leading-none';
         dGrid.style.fontSize = `${dayFontPx}px`;
+        dGrid.style.fontFamily = state.fontBody;
         dGrid.style.rowGap = `${dayRowGapPx}px`;
         dGrid.style.textShadow = '0 1px 3px rgba(0,0,0,0.9)';
 
@@ -702,8 +1069,10 @@
     const ro = new ResizeObserver(() => renderMonths());
     ro.observe(document.getElementById('artboard'));
 
-    // Interactive Drag Resize
+    // Interactive Drag Resize (Respects Calendar Layer Lock)
     window.startDragResize = function(dir, e) {
+      const calLayer = state.layers.find(l => l.type === 'calendar');
+      if (!calLayer || calLayer.locked || !calLayer.visible) return;
       e.preventDefault();
       e.stopPropagation();
       const boundary = document.getElementById('safe-boundary');
@@ -728,21 +1097,28 @@
         let newW = startW;
         let newH = startH;
 
-        if (dir.includes('e')) {
-          const factor = effAlign === 'center' ? 2 : effAlign === 'right' ? 0 : 1;
-          newW = startW + (dx / Math.max(1, bRect.width)) * 100 * factor;
-        }
-        if (dir.includes('w')) {
-          const factor = effAlign === 'center' ? 2 : effAlign === 'left' ? 0 : 1;
-          newW = startW - (dx / Math.max(1, bRect.width)) * 100 * factor;
-        }
-        if (dir.includes('n')) {
-          const factor = isCenterY ? 2 : isTop ? 0 : 1;
-          newH = startH - (dy / Math.max(1, bRect.height)) * 100 * factor;
-        }
-        if (dir.includes('s')) {
-          const factor = isCenterY ? 2 : isTop ? 1 : 0;
-          newH = startH + (dy / Math.max(1, bRect.height)) * 100 * factor;
+        if (state.calendarFreePos) {
+          if (dir.includes('e')) newW = startW + (dx / Math.max(1, bRect.width)) * 100;
+          if (dir.includes('w')) newW = startW - (dx / Math.max(1, bRect.width)) * 100;
+          if (dir.includes('n')) newH = startH - (dy / Math.max(1, bRect.height)) * 100;
+          if (dir.includes('s')) newH = startH + (dy / Math.max(1, bRect.height)) * 100;
+        } else {
+          if (dir.includes('e')) {
+            const factor = effAlign === 'center' ? 2 : effAlign === 'right' ? 0 : 1;
+            newW = startW + (dx / Math.max(1, bRect.width)) * 100 * factor;
+          }
+          if (dir.includes('w')) {
+            const factor = effAlign === 'center' ? 2 : effAlign === 'left' ? 0 : 1;
+            newW = startW - (dx / Math.max(1, bRect.width)) * 100 * factor;
+          }
+          if (dir.includes('n')) {
+            const factor = isCenterY ? 2 : isTop ? 0 : 1;
+            newH = startH - (dy / Math.max(1, bRect.height)) * 100 * factor;
+          }
+          if (dir.includes('s')) {
+            const factor = isCenterY ? 2 : isTop ? 1 : 0;
+            newH = startH + (dy / Math.max(1, bRect.height)) * 100 * factor;
+          }
         }
 
         if (dir.includes('e') || dir.includes('w')) {
@@ -768,6 +1144,625 @@
       window.addEventListener('pointerup', onUp);
     };
 
+    // Interactive Drag Move for Calendar Frame (Strictly Clamped inside 3% Safe Boundary & Respects Lock)
+    window.startDragCalendar = function(e) {
+      if (e.button !== 0) return;
+      const calLayer = state.layers.find(l => l.type === 'calendar');
+      if (!calLayer || calLayer.locked || !calLayer.visible) return;
+      if (e.target && e.target.closest && e.target.closest('.resize-handle')) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      state.activeLayerId = calLayer.id;
+      window.renderLayersUI();
+
+      const boundary = document.getElementById('safe-boundary');
+      const zone = document.getElementById('calendar-zone');
+      const bRect = boundary.getBoundingClientRect();
+      const zRect = zone.getBoundingClientRect();
+      const maxLeft = Math.max(0, bRect.width - zRect.width);
+      const maxTop = Math.max(0, bRect.height - zRect.height);
+      const startLeft = zRect.left - bRect.left;
+      const startTop = zRect.top - bRect.top;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      zone.style.transition = 'none';
+
+      function onMove(ev) {
+        const nextLeft = Math.max(0, Math.min(maxLeft, startLeft + (ev.clientX - startX)));
+        const nextTop = Math.max(0, Math.min(maxTop, startTop + (ev.clientY - startY)));
+        state.calendarFreePos = true;
+        state.calendarX = maxLeft > 0 ? Math.round((nextLeft / maxLeft) * 1000) / 10 : 50;
+        state.calendarY = maxTop > 0 ? Math.round((nextTop / maxTop) * 1000) / 10 : 100;
+        applyFrameLayout();
+      }
+
+      function onUp() {
+        zone.style.transition = '';
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    // Background Pan Drag & Zoom In/Out
+    function applyBgTransformUI() {
+      const img = document.getElementById('poster-img');
+      img.style.transform = `translate(${state.imageX}%, ${state.imageY}%) scale(${state.imageScale})`;
+      img.style.transformOrigin = 'center center';
+      const pctTxt = `${Math.round(state.imageScale * 100)}%`;
+      document.getElementById('lbl-bg-zoom').textContent = pctTxt;
+      document.getElementById('pill-bg-zoom').textContent = pctTxt;
+      document.getElementById('rng-bg-zoom').value = state.imageScale;
+      document.getElementById('rng-bg-x').value = state.imageX;
+      document.getElementById('lbl-bg-x').textContent = `${Math.round(state.imageX)}%`;
+      document.getElementById('rng-bg-y').value = state.imageY;
+      document.getElementById('lbl-bg-y').textContent = `${Math.round(state.imageY)}%`;
+      const inspLbl = document.getElementById('lbl-insp-bg-zoom');
+      const inspRng = document.getElementById('rng-insp-bg-zoom');
+      if (inspLbl) inspLbl.textContent = pctTxt;
+      if (inspRng) inspRng.value = state.imageScale;
+    }
+
+    window.setBgTransform = function(prop, val) {
+      const bgLayer = state.layers.find(l => l.type === 'background');
+      if (bgLayer && bgLayer.locked) return;
+      if (prop === 'scale') state.imageScale = Math.max(0.3, Math.min(4.0, val));
+      if (prop === 'x') state.imageX = Math.max(-100, Math.min(100, val));
+      if (prop === 'y') state.imageY = Math.max(-100, Math.min(100, val));
+      if (bgLayer) state.activeLayerId = bgLayer.id;
+      applyBgTransformUI();
+      window.renderLayersUI();
+    };
+
+    window.nudgeBgZoom = function(delta) {
+      window.setBgTransform('scale', Math.round((state.imageScale + delta) * 100) / 100);
+    };
+
+    window.resetBgTransform = function() {
+      const bgLayer = state.layers.find(l => l.type === 'background');
+      if (bgLayer && bgLayer.locked) return;
+      state.imageScale = 1.0;
+      state.imageX = 0;
+      state.imageY = 0;
+      if (bgLayer) state.activeLayerId = bgLayer.id;
+      applyBgTransformUI();
+      window.renderLayersUI();
+    };
+
+    window.startDragBackground = function(e) {
+      if (e.button !== 0) return;
+      const bgLayer = state.layers.find(l => l.type === 'background');
+      if (!bgLayer || bgLayer.locked || !bgLayer.visible) return;
+      e.preventDefault();
+      const artRect = document.getElementById('artboard').getBoundingClientRect();
+      const artW = Math.max(1, artRect.width);
+      const artH = Math.max(1, artRect.height);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const initX = state.imageX;
+      const initY = state.imageY;
+      state.activeLayerId = bgLayer.id;
+      window.renderLayersUI();
+
+      function onMove(ev) {
+        state.imageX = Math.round(Math.max(-100, Math.min(100, initX + ((ev.clientX - startX) / artW) * 100)) * 10) / 10;
+        state.imageY = Math.round(Math.max(-100, Math.min(100, initY + ((ev.clientY - startY) / artH) * 100)) * 10) / 10;
+        applyBgTransformUI();
+      }
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    // Unified Layer Creation (Image, Color, Text, Restore Core)
+    window.handleAddLayersUpload = function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const layer = {
+            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            type: 'image',
+            name: (file.name || '').replace(/\.[^.]+$/, '') || ('Image ' + (state.layers.length + idx + 1)),
+            url: evt.target.result,
+            x: 50 + (idx % 3) * 4,
+            y: 40 + (idx % 3) * 4,
+            widthPct: 45,
+            scale: 1.0,
+            opacity: 1.0,
+            borderRadius: 8,
+            visible: true,
+            locked: false
+          };
+          const calIdx = state.layers.findIndex(l => l.type === 'calendar');
+          if (calIdx !== -1) state.layers.splice(calIdx, 0, layer);
+          else state.layers.push(layer);
+          state.activeLayerId = layer.id;
+          window.renderLayers();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    };
+
+    window.addColorLayer = function(fullCanvas) {
+      const layer = {
+        id: 'col-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type: 'color',
+        name: fullCanvas ? 'Color Backdrop' : 'Color Shape',
+        fullCanvas: !!fullCanvas,
+        fillType: 'solid',
+        color: '#FAF7F2',
+        gradientEnd: '#E5DDD0',
+        gradientAngle: 135,
+        x: 50,
+        y: 45,
+        widthPct: 60,
+        heightPct: 45,
+        borderRadius: 16,
+        opacity: 1.0,
+        visible: true,
+        locked: false
+      };
+      const calIdx = state.layers.findIndex(l => l.type === 'calendar');
+      if (fullCanvas) {
+        const bgIdx = state.layers.findIndex(l => l.type === 'background');
+        state.layers.splice(bgIdx >= 0 ? bgIdx + 1 : 0, 0, layer);
+      } else if (calIdx !== -1) {
+        state.layers.splice(calIdx, 0, layer);
+      } else {
+        state.layers.push(layer);
+      }
+      state.activeLayerId = layer.id;
+      window.renderLayers();
+    };
+
+    window.addTextLayer = function() {
+      const layer = {
+        id: 'txt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        type: 'text',
+        name: 'Custom Text',
+        text: 'Hello 2027',
+        fontFamily: "'Shrikhand', cursive",
+        fontSizePx: 34,
+        color: '#FFFFFF',
+        bgColor: 'transparent',
+        bold: false,
+        italic: false,
+        uppercase: false,
+        align: 'center',
+        letterSpacing: 2,
+        rotation: 0,
+        shadow: true,
+        x: 50,
+        y: 30,
+        scale: 1.0,
+        opacity: 1.0,
+        visible: true,
+        locked: false
+      };
+      state.layers.push(layer);
+      state.activeLayerId = layer.id;
+      window.renderLayers();
+    };
+
+    window.restoreCalendarLayer = function() {
+      if (state.layers.some(l => l.type === 'calendar')) return;
+      const cal = { id: 'layer-calendar', type: 'calendar', name: '2027 Calendar & Months', visible: true, locked: false, opacity: 1.0 };
+      state.layers.push(cal);
+      state.activeLayerId = cal.id;
+      window.renderLayers();
+      renderMonths();
+    };
+
+    window.restoreBgLayer = function() {
+      if (state.layers.some(l => l.type === 'background')) return;
+      const bg = { id: 'layer-bg', type: 'background', name: 'Base Background Photo', visible: true, locked: false, opacity: 1.0 };
+      state.layers.unshift(bg);
+      state.activeLayerId = bg.id;
+      window.renderLayers();
+    };
+
+    window.selectLayer = function(id) {
+      state.activeLayerId = id;
+      window.renderLayers();
+    };
+
+    window.moveLayer = function(id, dir) {
+      const idx = state.layers.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const target = dir === 'up' ? idx + 1 : idx - 1;
+      if (target < 0 || target >= state.layers.length) return;
+      const [item] = state.layers.splice(idx, 1);
+      state.layers.splice(target, 0, item);
+      window.renderLayers();
+    };
+
+    window.toggleLayerVisibility = function(id) {
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer) return;
+      layer.visible = !layer.visible;
+      window.renderLayers();
+      if (layer.type === 'calendar' && layer.visible) setTimeout(() => renderMonths(), 20);
+    };
+
+    window.toggleLayerLock = function(id) {
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer) return;
+      layer.locked = !layer.locked;
+      window.renderLayers();
+    };
+
+    window.deleteLayer = function(id) {
+      const target = state.layers.find(l => l.id === id);
+      if (!target || target.locked) return;
+      state.layers = state.layers.filter(l => l.id !== id);
+      if (state.activeLayerId === id) {
+        state.activeLayerId = state.layers.length ? state.layers[state.layers.length - 1].id : '';
+      }
+      window.renderLayers();
+    };
+
+    window.toggleActiveLayerLock = function() {
+      if (state.activeLayerId) window.toggleLayerLock(state.activeLayerId);
+    };
+
+    window.toggleActiveLayerVis = function() {
+      if (state.activeLayerId) window.toggleLayerVisibility(state.activeLayerId);
+    };
+
+    window.zoomLayer = function(id, delta) {
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer || layer.locked || (layer.type !== 'image' && layer.type !== 'text')) return;
+      layer.scale = delta === 0 ? 1.0 : Math.round(Math.max(0.25, Math.min(4.0, layer.scale + delta)) * 100) / 100;
+      window.renderLayers();
+    };
+
+    window.nudgeSelectedLayerZoom = function(delta) {
+      if (state.activeLayerId) window.zoomLayer(state.activeLayerId, delta);
+    };
+
+    window.setSelectedLayerProp = function(prop, val) {
+      const layer = state.layers.find(l => l.id === state.activeLayerId);
+      if (!layer) return;
+      if (layer.locked && prop !== 'visible' && prop !== 'opacity') return;
+      layer[prop] = val;
+      if (prop === 'text') layer.name = (String(val).trim().slice(0, 22) || 'Text Layer');
+      window.renderLayersCanvas();
+      window.syncSelectedLayerInspector();
+      if (prop === 'text' || prop === 'fullCanvas' || prop === 'color' || prop === 'fillType') window.renderLayersUI();
+    };
+
+    window.toggleTextProp = function(prop) {
+      const layer = state.layers.find(l => l.id === state.activeLayerId);
+      if (!layer || layer.type !== 'text' || layer.locked) return;
+      layer[prop] = !layer[prop];
+      window.renderLayersCanvas();
+      window.syncSelectedLayerInspector();
+    };
+
+    window.startDragLayer = function(id, e) {
+      if (e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('.no-export-btn')) return;
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer || layer.locked || !layer.visible) return;
+      if (layer.type === 'color' && layer.fullCanvas) {
+        window.selectLayer(id);
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+
+      state.activeLayerId = id;
+      window.renderLayersUI();
+
+      const artRect = document.getElementById('artboard').getBoundingClientRect();
+      const artW = Math.max(1, artRect.width);
+      const artH = Math.max(1, artRect.height);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const initX = layer.x;
+      const initY = layer.y;
+
+      function onMove(ev) {
+        layer.x = Math.round(Math.max(0, Math.min(100, initX + ((ev.clientX - startX) / artW) * 100)) * 10) / 10;
+        layer.y = Math.round(Math.max(0, Math.min(100, initY + ((ev.clientY - startY) / artH) * 100)) * 10) / 10;
+        const el = document.getElementById(`canvas-layer-${layer.id}`);
+        if (el) {
+          el.style.left = `${layer.x}%`;
+          el.style.top = `${layer.y}%`;
+        }
+      }
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.renderLayersCanvas();
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    window.syncSelectedLayerInspector = function() {
+      const panel = document.getElementById('selected-layer-panel');
+      if (!panel) return;
+      const layer = state.layers.find(l => l.id === state.activeLayerId);
+      if (!layer) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      document.getElementById('lbl-selected-layer-name').textContent = layer.name;
+      document.getElementById('lbl-sel-opacity').textContent = `${Math.round(layer.opacity * 100)}%`;
+      document.getElementById('rng-sel-opacity').value = layer.opacity;
+
+      const btnLock = document.getElementById('btn-sel-lock');
+      const btnVis = document.getElementById('btn-sel-vis');
+      btnLock.textContent = layer.locked ? 'Locked' : 'Unlock';
+      btnLock.className = layer.locked
+        ? 'px-2 py-0.5 rounded text-[10px] font-semibold border bg-amber-500/20 border-amber-500/60 text-amber-300'
+        : 'px-2 py-0.5 rounded text-[10px] font-semibold border bg-neutral-900 border-neutral-700 text-neutral-300';
+      btnVis.textContent = layer.visible ? 'Visible' : 'Hidden';
+      btnVis.className = layer.visible
+        ? 'px-2 py-0.5 rounded text-[10px] font-semibold border bg-neutral-900 border-neutral-700 text-neutral-300'
+        : 'px-2 py-0.5 rounded text-[10px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-500';
+
+      ['calendar', 'background', 'color', 'image', 'text'].forEach(t => {
+        const box = document.getElementById(`insp-${t}`);
+        if (box) box.classList.toggle('hidden', layer.type !== t);
+      });
+
+      if (layer.type === 'background') {
+        const pct = `${Math.round(state.imageScale * 100)}%`;
+        document.getElementById('lbl-insp-bg-zoom').textContent = pct;
+        document.getElementById('rng-insp-bg-zoom').value = state.imageScale;
+      } else if (layer.type === 'color') {
+        document.getElementById('btn-col-full').className = layer.fullCanvas ? 'py-1 text-[11px] font-semibold rounded-lg border bg-amber-500/20 border-amber-500/60 text-amber-300' : 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-col-card').className = !layer.fullCanvas ? 'py-1 text-[11px] font-semibold rounded-lg border bg-amber-500/20 border-amber-500/60 text-amber-300' : 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-col-solid').className = layer.fillType === 'solid' ? 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-800 border-amber-500/50 text-neutral-100' : 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-col-grad').className = layer.fillType === 'gradient' ? 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-800 border-amber-500/50 text-neutral-100' : 'py-1 text-[11px] font-semibold rounded-lg border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('inp-col-start').value = layer.color;
+        document.getElementById('inp-col-end').value = layer.gradientEnd;
+        document.getElementById('wrap-col-end').classList.toggle('hidden', layer.fillType !== 'gradient');
+        document.getElementById('wrap-col-angle').classList.toggle('hidden', layer.fillType !== 'gradient');
+        document.getElementById('lbl-col-angle').textContent = `${layer.gradientAngle}°`;
+        document.getElementById('rng-col-angle').value = layer.gradientAngle;
+        document.getElementById('wrap-col-box').classList.toggle('hidden', !!layer.fullCanvas);
+        document.getElementById('lbl-col-w').textContent = `${layer.widthPct}%`;
+        document.getElementById('rng-col-w').value = layer.widthPct;
+        document.getElementById('lbl-col-h').textContent = `${layer.heightPct}%`;
+        document.getElementById('rng-col-h').value = layer.heightPct;
+        document.getElementById('lbl-col-r').textContent = `${layer.borderRadius}`;
+        document.getElementById('rng-col-r').value = layer.borderRadius;
+      } else if (layer.type === 'image') {
+        document.getElementById('lbl-layer-zoom').textContent = `${Math.round(layer.scale * 100)}%`;
+        document.getElementById('rng-layer-zoom').value = layer.scale;
+        document.getElementById('lbl-layer-width').textContent = `${layer.widthPct}%`;
+        document.getElementById('rng-layer-width').value = layer.widthPct;
+        document.getElementById('lbl-layer-radius').textContent = `${layer.borderRadius}px`;
+        document.getElementById('rng-layer-radius').value = layer.borderRadius;
+      } else if (layer.type === 'text') {
+        document.getElementById('inp-text-body').value = layer.text;
+        document.getElementById('sel-text-font').value = layer.fontFamily;
+        document.getElementById('inp-text-color').value = layer.color;
+        if (layer.bgColor && layer.bgColor !== 'transparent') {
+          document.getElementById('inp-text-bg').value = layer.bgColor;
+        }
+        document.getElementById('btn-txt-bold').className = layer.bold ? 'px-2 py-1 rounded text-xs font-bold border bg-amber-500/20 border-amber-500 text-amber-300' : 'px-2 py-1 rounded text-xs font-bold border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-txt-italic').className = layer.italic ? 'px-2 py-1 rounded text-xs italic border bg-amber-500/20 border-amber-500 text-amber-300' : 'px-2 py-1 rounded text-xs italic border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-txt-caps').className = layer.uppercase ? 'px-2 py-1 rounded text-[11px] font-semibold border bg-amber-500/20 border-amber-500 text-amber-300' : 'px-2 py-1 rounded text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('btn-txt-shadow').className = layer.shadow ? 'px-2 py-1 rounded text-[11px] font-semibold border bg-amber-500/20 border-amber-500 text-amber-300' : 'px-2 py-1 rounded text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-400';
+        document.getElementById('lbl-text-size').textContent = `${layer.fontSizePx}px`;
+        document.getElementById('rng-text-size').value = layer.fontSizePx;
+        document.getElementById('lbl-text-rot').textContent = `${layer.rotation}°`;
+        document.getElementById('rng-text-rot').value = layer.rotation;
+      }
+    };
+
+    window.renderLayersUI = function() {
+      const list = document.getElementById('layer-stack-list');
+      if (!list) return;
+
+      const countLbl = document.getElementById('lbl-layer-count');
+      if (countLbl) countLbl.textContent = `${state.layers.length} layers`;
+
+      const hasCal = state.layers.some(l => l.type === 'calendar');
+      const hasBg = state.layers.some(l => l.type === 'background');
+      const wrapRestore = document.getElementById('wrap-restore-core');
+      const btnRestoreCal = document.getElementById('btn-restore-calendar');
+      const btnRestoreBg = document.getElementById('btn-restore-bg');
+      if (wrapRestore) wrapRestore.classList.toggle('hidden', hasCal && hasBg);
+      if (btnRestoreCal) btnRestoreCal.classList.toggle('hidden', hasCal);
+      if (btnRestoreBg) btnRestoreBg.classList.toggle('hidden', hasBg);
+
+      const reversed = state.layers.map((l, idx) => ({ l, idx })).reverse();
+      list.innerHTML = reversed.map(({ l, idx }) => {
+        const isActive = state.activeLayerId === l.id;
+        let thumb = '';
+        let meta = `Op:${Math.round(l.opacity * 100)}%`;
+        if (l.type === 'calendar') {
+          thumb = `<div class="w-7 h-7 rounded bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-[10px] font-bold text-amber-300 shrink-0">CAL</div>`;
+          meta = `Calendar · ${Math.round(l.opacity * 100)}%`;
+        } else if (l.type === 'background') {
+          thumb = `<div class="w-7 h-7 rounded bg-neutral-800 border border-neutral-700 flex items-center justify-center text-[10px] font-bold text-neutral-300 shrink-0">BG</div>`;
+          meta = `Zoom ${Math.round(state.imageScale * 100)}% · ${Math.round(l.opacity * 100)}%`;
+        } else if (l.type === 'color') {
+          const bgCss = l.fillType === 'gradient' ? `linear-gradient(${l.gradientAngle}deg, ${l.color}, ${l.gradientEnd})` : l.color;
+          thumb = `<div class="w-7 h-7 rounded border border-neutral-700 shrink-0" style="background:${bgCss};"></div>`;
+          meta = `${l.fullCanvas ? 'Full Canvas' : 'Card'} · ${Math.round(l.opacity * 100)}%`;
+        } else if (l.type === 'image') {
+          thumb = `<img src="${l.url}" class="w-7 h-7 rounded object-cover border border-neutral-700 shrink-0" />`;
+          meta = `${Math.round(l.scale * 100)}% · Op:${Math.round(l.opacity * 100)}%`;
+        } else if (l.type === 'text') {
+          thumb = `<div class="w-7 h-7 rounded bg-neutral-800 border border-neutral-700 flex items-center justify-center text-xs font-serif text-amber-300 shrink-0">T</div>`;
+          meta = `${l.fontSizePx}px · Op:${Math.round(l.opacity * 100)}%`;
+        }
+
+        return `
+          <div onclick="window.selectLayer('${l.id}')" class="flex items-center gap-1.5 p-1.5 rounded-lg border cursor-pointer transition-colors ${isActive ? 'bg-amber-500/15 border-amber-500/60' : 'bg-neutral-900 border-neutral-800 hover:border-neutral-700'} ${!l.visible ? 'opacity-50' : ''}">
+            ${thumb}
+            <div class="flex-1 min-w-0">
+              <div class="text-[11px] font-medium text-neutral-200 truncate">${escapeHtml(l.name)}</div>
+              <div class="text-[9px] text-neutral-400 font-mono">${meta}</div>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="window.moveLayer('${l.id}', 'up')" ${idx === state.layers.length - 1 ? 'disabled' : ''} title="Bring Forward" class="p-1 text-[10px] rounded text-neutral-400 hover:text-amber-300 disabled:opacity-25">↑</button>
+              <button onclick="window.moveLayer('${l.id}', 'down')" ${idx === 0 ? 'disabled' : ''} title="Send Backward" class="p-1 text-[10px] rounded text-neutral-400 hover:text-amber-300 disabled:opacity-25">↓</button>
+              <button onclick="window.toggleLayerLock('${l.id}')" title="${l.locked ? 'Unlock' : 'Lock'}" class="p-1 text-[10px] rounded ${l.locked ? 'text-amber-300 bg-amber-500/15' : 'text-neutral-400 hover:text-neutral-200'}">${l.locked ? '🔒' : '🔓'}</button>
+              <button onclick="window.toggleLayerVisibility('${l.id}')" title="${l.visible ? 'Hide' : 'Show'}" class="p-1 text-[10px] rounded text-neutral-400 hover:text-neutral-200">${l.visible ? '👁' : '🚫'}</button>
+              <button onclick="window.deleteLayer('${l.id}')" ${l.locked ? 'disabled' : ''} title="${l.locked ? 'Unlock to delete' : 'Delete Layer'}" class="p-1 text-[10px] rounded text-neutral-500 hover:text-red-400 disabled:opacity-25">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      window.syncSelectedLayerInspector();
+    };
+
+    window.renderLayersCanvas = function() {
+      const bgIdx = state.layers.findIndex(l => l.type === 'background');
+      const bgLayer = bgIdx >= 0 ? state.layers[bgIdx] : null;
+      const bgWrap = document.getElementById('bg-drag-wrap');
+      const ambient = document.getElementById('ambient-backdrop');
+      const bgPill = document.getElementById('pill-bg-controls');
+
+      if (bgWrap) {
+        if (!bgLayer || !bgLayer.visible) {
+          bgWrap.style.display = 'none';
+        } else {
+          bgWrap.style.display = 'flex';
+          bgWrap.style.zIndex = String(1 + bgIdx);
+          bgWrap.style.opacity = String(bgLayer.opacity);
+          bgWrap.style.pointerEvents = bgLayer.locked ? 'none' : 'auto';
+          bgWrap.style.cursor = bgLayer.locked ? 'default' : 'grab';
+        }
+      }
+      if (ambient) {
+        if (!bgLayer || !bgLayer.visible || state.backdropFill !== 'blur-image') {
+          ambient.style.display = 'none';
+        } else {
+          ambient.style.display = 'block';
+          ambient.style.zIndex = String(bgIdx);
+          ambient.style.opacity = String(0.6 * bgLayer.opacity);
+        }
+      }
+      if (bgPill) {
+        bgPill.style.display = (bgLayer && bgLayer.visible && !bgLayer.locked) ? 'flex' : 'none';
+      }
+
+      const calIdx = state.layers.findIndex(l => l.type === 'calendar');
+      const calLayer = calIdx >= 0 ? state.layers[calIdx] : null;
+      const boundary = document.getElementById('safe-boundary');
+      const zone = document.getElementById('calendar-zone');
+      const resizeOverlay = document.getElementById('resize-overlay');
+
+      if (boundary) {
+        if (!calLayer || !calLayer.visible) {
+          boundary.style.display = 'none';
+        } else {
+          boundary.style.display = '';
+          boundary.style.zIndex = String(1 + calIdx);
+        }
+      }
+      if (zone && calLayer) {
+        zone.style.opacity = String(calLayer.opacity);
+        zone.style.pointerEvents = calLayer.locked ? 'none' : 'auto';
+        zone.style.cursor = calLayer.locked ? 'default' : 'move';
+      }
+      if (resizeOverlay) {
+        resizeOverlay.style.display = (calLayer && calLayer.locked) ? 'none' : '';
+      }
+
+      const host = document.getElementById('image-layers-host');
+      if (!host) return;
+      const artW = document.getElementById('artboard')?.clientWidth || 560;
+      const scaleFactor = artW / 560;
+
+      host.innerHTML = state.layers.map((layer, index) => {
+        if (!layer.visible) return '';
+        if (layer.type === 'background' || layer.type === 'calendar') return '';
+        const isActive = state.activeLayerId === layer.id;
+        const z = 1 + index;
+
+        if (layer.type === 'color') {
+          const bgCss = layer.fillType === 'gradient'
+            ? `linear-gradient(${layer.gradientAngle}deg, ${layer.color}, ${layer.gradientEnd})`
+            : layer.color;
+          if (layer.fullCanvas) {
+            return `<div id="canvas-layer-${layer.id}" onclick="window.selectLayer('${layer.id}')" style="z-index:${z}; opacity:${layer.opacity}; background:${bgCss}; pointer-events:${layer.locked ? 'none' : 'auto'};" class="absolute inset-0 w-full h-full"></div>`;
+          }
+          return `
+            <div id="canvas-layer-${layer.id}" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; width:${layer.widthPct}%; height:${layer.heightPct}%; z-index:${z}; opacity:${layer.opacity}; background:${bgCss}; border-radius:${layer.borderRadius}px; transform:translate(-50%,-50%); touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'};" class="group/layer absolute select-none ${layer.locked ? '' : 'cursor-move'} shadow-lg">
+              ${!layer.locked ? `<div class="no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${isActive ? 'border-amber-400 opacity-100' : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'}" style="border-radius:${layer.borderRadius}px;"></div>` : ''}
+              ${isActive && !layer.locked ? `
+                <div onpointerdown="event.stopPropagation()" class="no-export no-export-btn absolute -top-9 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/90 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap">
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'up')" ${index === state.layers.length - 1 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↑</button>
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'down')" ${index === 0 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↓</button>
+                  <button type="button" onclick="window.deleteLayer('${layer.id}')" class="no-export-btn px-1 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] leading-none">✕</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        if (layer.type === 'image') {
+          return `
+            <div id="canvas-layer-${layer.id}" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; width:${layer.widthPct}%; z-index:${z}; transform:translate(-50%,-50%); touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'};" class="group/layer absolute select-none ${layer.locked ? '' : 'cursor-move'}">
+              <div style="transform:scale(${layer.scale}); transform-origin:center center;" class="relative w-full">
+                <img src="${layer.url}" crossorigin="anonymous" draggable="false" class="w-full h-auto block pointer-events-none select-none shadow-lg" style="opacity:${layer.opacity}; border-radius:${layer.borderRadius}px;" />
+                ${!layer.locked ? `<div class="no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${isActive ? 'border-amber-400 opacity-100' : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'}" style="border-radius:${layer.borderRadius}px;"></div>` : ''}
+              </div>
+              ${isActive && !layer.locked ? `
+                <div onpointerdown="event.stopPropagation()" class="no-export no-export-btn absolute -top-9 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/90 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap">
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', -0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">−</button>
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', 0)" class="no-export-btn px-1 py-0.5 rounded bg-neutral-900 text-amber-300 text-[10px] font-mono leading-none">${Math.round(layer.scale * 100)}%</button>
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', 0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">+</button>
+                  <span class="w-px h-3 bg-neutral-700 mx-0.5"></span>
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'up')" ${index === state.layers.length - 1 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↑</button>
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'down')" ${index === 0 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↓</button>
+                  <button type="button" onclick="window.deleteLayer('${layer.id}')" class="no-export-btn px-1 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] leading-none">✕</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
+        if (layer.type === 'text') {
+          const effPx = Math.max(8, Math.round(layer.fontSizePx * scaleFactor * 10) / 10);
+          const hasBox = layer.bgColor && layer.bgColor !== 'transparent';
+          return `
+            <div id="canvas-layer-${layer.id}" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; z-index:${z}; opacity:${layer.opacity}; transform:translate(-50%,-50%) rotate(${layer.rotation}deg) scale(${layer.scale}); transform-origin:center center; touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'}; max-width:90%;" class="group/layer absolute select-none ${layer.locked ? '' : 'cursor-move'}">
+              <div id="canvas-text-inner-${layer.id}" style="font-family:${escapeHtml(layer.fontFamily)}; font-size:${effPx}px; color:${layer.color}; background-color:${layer.bgColor || 'transparent'}; font-weight:${layer.bold ? '700' : '400'}; font-style:${layer.italic ? 'italic' : 'normal'}; text-transform:${layer.uppercase ? 'uppercase' : 'none'}; text-align:${layer.align || 'center'}; line-height:1.15; letter-spacing:${(layer.letterSpacing || 0) * 0.01}em; border-radius:${hasBox ? '8px' : '0'}; padding:${hasBox ? '4px 10px' : '2px 4px'}; white-space:pre-wrap; text-shadow:${layer.shadow ? '0 2px 10px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.8)' : 'none'};">${escapeHtml(layer.text || 'Text')}</div>
+              ${!layer.locked ? `<div class="no-export pointer-events-none absolute -inset-1 rounded border-2 transition-opacity ${isActive ? 'border-amber-400 opacity-100' : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'}"></div>` : ''}
+              ${isActive && !layer.locked ? `
+                <div onpointerdown="event.stopPropagation()" style="transform:translateX(-50%) rotate(${-layer.rotation}deg);" class="no-export no-export-btn absolute -top-9 left-1/2 z-50 flex items-center gap-1 bg-neutral-950/90 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap">
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', -0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">−</button>
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', 0)" class="no-export-btn px-1 py-0.5 rounded bg-neutral-900 text-amber-300 text-[10px] font-mono leading-none">${Math.round(layer.scale * 100)}%</button>
+                  <button type="button" onclick="window.zoomLayer('${layer.id}', 0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">+</button>
+                  <span class="w-px h-3 bg-neutral-700 mx-0.5"></span>
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'up')" ${index === state.layers.length - 1 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↑</button>
+                  <button type="button" onclick="window.moveLayer('${layer.id}', 'down')" ${index === 0 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↓</button>
+                  <button type="button" onclick="window.deleteLayer('${layer.id}')" class="no-export-btn px-1 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] leading-none">✕</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+        return '';
+      }).join('');
+    };
+
+    window.renderLayers = function() {
+      window.renderLayersUI();
+      window.renderLayersCanvas();
+    };
+
     window.setFrameWidth = function(val) {
       state.widthPct = parseInt(val);
       document.getElementById('lbl-frame-width').textContent = `${state.widthPct}%`;
@@ -790,6 +1785,7 @@
 
     window.setAlignX = function(align) {
       state.alignX = align;
+      state.calendarFreePos = false;
       ['left', 'center', 'right'].forEach(a => {
         document.getElementById(`btn-ax-${a}`).className = a === align ? 'px-2 py-0.5 text-[11px] rounded bg-amber-500/20 text-amber-300' : 'px-2 py-0.5 text-[11px] rounded text-neutral-400';
       });
@@ -807,6 +1803,9 @@
       state.heightMode = 'auto';
       state.heightPct = 38;
       state.alignX = 'center';
+      state.calendarFreePos = false;
+      state.calendarX = 50;
+      state.calendarY = 100;
       state.monthColumns = 'auto';
       state.innerScale = 1.0;
       document.getElementById('rng-frame-width').value = 100;
@@ -820,14 +1819,18 @@
       window.setAlignX('center');
     };
 
-    // Tab Switching
+    // Tab Switching (Includes Layers Tab)
     window.switchTab = function(tabId) {
-      ['style', 'calendar', 'photo', 'colors'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        document.getElementById(`tab-btn-${t}`).className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200';
+      ['style', 'layers', 'calendar', 'photo', 'colors'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (el) el.classList.add('hidden');
+        if (btn) btn.className = 'flex-1 py-2 text-[11px] font-medium rounded-md transition-colors text-neutral-400 hover:text-neutral-200';
       });
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-      document.getElementById(`tab-btn-${tabId}`).className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-neutral-800 text-amber-300';
+      const activeEl = document.getElementById(`tab-${tabId}`);
+      const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+      if (activeEl) activeEl.classList.remove('hidden');
+      if (activeBtn) activeBtn.className = 'flex-1 py-2 text-[11px] font-medium rounded-md transition-colors bg-neutral-800 text-amber-300';
     };
 
     window.getArrangementOpts = function(count) {
@@ -901,7 +1904,7 @@
 
     window.setBackdropFill = function(mode) {
       state.backdropFill = mode;
-      document.getElementById('ambient-backdrop').style.display = mode === 'blur-image' ? 'block' : 'none';
+      window.renderLayersCanvas();
       document.getElementById('fill-btn-blur').className = mode === 'blur-image' ? 'py-1.5 text-xs rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300' : 'py-1.5 text-xs rounded-lg border border-neutral-700 bg-neutral-800 text-neutral-400';
       document.getElementById('fill-btn-solid').className = mode === 'solid-color' ? 'py-1.5 text-xs rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-300' : 'py-1.5 text-xs rounded-lg border border-neutral-700 bg-neutral-800 text-neutral-400';
     };
@@ -914,6 +1917,13 @@
         state.imageUrl = evt.target.result;
         document.getElementById('poster-img').src = evt.target.result;
         document.getElementById('ambient-backdrop').style.backgroundImage = `url('${evt.target.result}')`;
+        const bg = state.layers.find(l => l.type === 'background');
+        if (!bg) {
+          state.layers.unshift({ id: 'layer-bg', type: 'background', name: 'Base Background Photo', visible: true, locked: false, opacity: 1.0 });
+        } else {
+          bg.visible = true;
+        }
+        window.renderLayers();
       };
       reader.readAsDataURL(file);
     };
@@ -965,6 +1975,7 @@
 
     window.setCalendarPosition = function(pos) {
       state.calendarPosition = pos;
+      state.calendarFreePos = false;
       if (pos === 'side-right') {
         state.widthPct = 42;
         state.heightMode = 'custom';
@@ -1187,7 +2198,9 @@
     };
 
     lucide.createIcons();
+    populateFontPickers();
     window.renderArrangementButtons();
+    window.renderLayers();
     updateArtboardDimensions();
   </script>
 </body>

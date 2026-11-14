@@ -1,5 +1,12 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
-import { PosterConfig, PosterSize } from '../types/calendar';
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CanvasLayer,
+  ColorLayer,
+  ImageLayer,
+  PosterConfig,
+  PosterSize,
+  TextLayer,
+} from '../types/calendar';
 import { getMonthCalendarData, MonthData } from '../utils/calendarEngine';
 
 interface PosterArtboardProps {
@@ -20,12 +27,30 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     if (isLandscape && aspectRatio < 1) aspectRatio = 1 / aspectRatio;
     if (isSquare) aspectRatio = 1;
 
+    const artboardLocalRef = useRef<HTMLDivElement | null>(null);
     const safeBoundaryRef = useRef<HTMLDivElement>(null);
     const frameRef = useRef<HTMLDivElement>(null);
+
+    const setMergedArtboardRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        artboardLocalRef.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+        }
+      },
+      [ref]
+    );
 
     const [safeDims, setSafeDims] = useState({ width: 560, height: 740 });
     const [frameDims, setFrameDims] = useState({ width: 560, height: 260 });
     const [isResizing, setIsResizing] = useState(false);
+    const [dragTarget, setDragTarget] = useState<string | null>(null);
+
+    const layersList = config.layers || [];
+    const calendarLayer = layersList.find((l) => l.type === 'calendar');
+    const calendarVisible = calendarLayer ? calendarLayer.visible : false;
 
     // Measure safe boundary & calendar frame in real time
     useEffect(() => {
@@ -54,7 +79,13 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       }
 
       return () => observers.forEach((o) => o.disconnect());
-    }, [config.calendarPosition, config.calendarWidthPercent, config.calendarHeightMode]);
+    }, [
+      calendarVisible,
+      config.calendarPosition,
+      config.calendarFreePos,
+      config.calendarWidthPercent,
+      config.calendarHeightMode,
+    ]);
 
     // Filter style
     const getFilterStyle = () => {
@@ -85,7 +116,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             currentYear,
             m,
             config.locale || 'en-US',
-            config.weekStart !== undefined ? config.weekStart : 0, // 0 = Sunday US
+            config.weekStart !== undefined ? config.weekStart : 0,
             config.specialDates,
             'narrow'
           )
@@ -99,7 +130,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       [monthsData]
     );
 
-    // Letter spacing class
     const trackingClass =
       config.letterSpacing === 'widest'
         ? 'tracking-[0.22em]'
@@ -109,20 +139,20 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         ? 'tracking-tight'
         : 'tracking-normal';
 
-    // High contrast text shadow for readability directly over artwork
     const textShadowStyle = config.textShadowEnabled
       ? { textShadow: '0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.7)' }
       : {};
 
-    // Specific granular color overrides or fallbacks
     const titleColor = config.titleColor || config.textColor;
     const monthTitleColor = config.monthTitleColor || config.textColor;
     const weekdayHeaderColor = config.weekdayHeaderColor || config.textColor;
     const dayNumberColor = config.dayNumberColor || config.textColor;
     const weekendColor = config.weekendColor || config.accentColor;
 
+    // Proportional baseline factor for text layers relative to poster width
+    const artboardWidthApprox = Math.max(200, safeDims.width / 0.94);
+
     // Mathematical Auto-Fit Typography & Grid Engine
-    // Guarantees zero clipping, zero collisions, and automatic scaling for ANY frame size!
     const layoutMetrics = useMemo(() => {
       const w = frameDims.width || safeDims.width * ((config.calendarWidthPercent || 100) / 100);
       const isCustomH = config.calendarHeightMode === 'custom';
@@ -132,7 +162,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       const framePad = Math.round(Math.max(8, Math.min(24, Math.min(w, h) * 0.035)));
       const availW = Math.max(48, w - framePad * 2);
 
-      // Estimate header & footer chrome
       const baseTitlePx = Math.max(11, Math.min(24, w * 0.036)) * config.headingSizeMultiplier;
       const baseSubPx = Math.max(7, Math.min(11, w * 0.016));
       const baseBadgePx = Math.max(7.5, Math.min(10.5, w * 0.017));
@@ -145,7 +174,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       if (config.showYearBadge || config.mainTitle || config.subtitle) rawChromeH += 6;
       if (config.footerQuote) rawChromeH += baseFootPx * 1.6 + 10;
 
-      // Compress chrome if height is tight so dates always have room
       let chromeScale = 1;
       if (isCustomH && rawChromeH > h * 0.34) {
         chromeScale = Math.max(0.55, (h * 0.32) / Math.max(1, rawChromeH));
@@ -158,12 +186,10 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
       const availMonthH = Math.max(48, h - framePad * 2 - rawChromeH * chromeScale);
 
-      // Determine candidate column counts based on user preference or smart auto-layout
       let candidateCols: number[] = [1];
       if (config.monthColumns && config.monthColumns !== 'auto') {
         candidateCols = [Math.min(monthCount, config.monthColumns)];
       } else if (!isCustomH) {
-        // In Auto height mode, favor clean horizontal rows so artwork stays prominent
         if (monthCount === 1) candidateCols = [1];
         else if (monthCount === 2) candidateCols = [availW < 210 ? 1 : 2];
         else if (monthCount === 3) candidateCols = [availW < 230 ? 1 : 3];
@@ -171,7 +197,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         else if (monthCount <= 6) candidateCols = [availW < 280 ? 2 : availW < 460 ? 3 : 6];
         else candidateCols = [availW < 260 ? 2 : availW < 380 ? 3 : 4];
       } else {
-        // In Custom height mode, evaluate all candidates to best fill the custom box shape
         if (monthCount === 1) candidateCols = [1];
         else if (monthCount === 2) candidateCols = [1, 2];
         else if (monthCount === 3) candidateCols = [1, 3];
@@ -190,11 +215,8 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
         const cellPadX = Math.max(2, Math.round(cellW * 0.03));
         const colW = (cellW - cellPadX * 2) / 7;
-
-        // 7 columns of 2-digit numbers must fit horizontally without touching
         const maxDayW = colW / 1.72;
 
-        // Vertical factor: month title + weekday row + maxWeeks rows
         const headingRatio = 1.25 * config.headingSizeMultiplier;
         const weekdayRatio = config.showWeekdays ? 0.88 * config.daySizeMultiplier : 0;
         const verticalUnits =
@@ -208,7 +230,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         return { cols, rows, gapX, gapY, cellW, cellH, cellPadX, maxDayW, maxDayH, maxSafeDay };
       };
 
-      // Pick the candidate layout that yields the largest safe readable day font size
       let best = evaluateLayout(candidateCols[0]);
       for (let i = 1; i < candidateCols.length; i++) {
         const cand = evaluateLayout(candidateCols[i]);
@@ -217,7 +238,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         }
       }
 
-      // Compute final scaled font sizes clamped strictly to maxSafeDay
       const scaleSlider = Math.min(Math.max(config.monthGroupScale || 1.0, 0.6), 1.8);
       let desiredDay: number;
       if (isCustomH) {
@@ -233,7 +253,10 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       );
       const weekdayCap = maxWeekdayLen > 1 ? 0.72 : 0.95;
       const dayFontPx = Math.max(4.5, Math.min(best.maxSafeDay, desiredDay));
-      const weekdayFontPx = Math.max(4, Math.min(best.maxDayW * weekdayCap, dayFontPx * 0.88 * config.daySizeMultiplier));
+      const weekdayFontPx = Math.max(
+        4,
+        Math.min(best.maxDayW * weekdayCap, dayFontPx * 0.88 * config.daySizeMultiplier)
+      );
 
       const maxMonthNameUnits = Math.max(
         5.5,
@@ -281,67 +304,99 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       monthsData,
     ]);
 
-    // Interactive Pointer Drag-to-Resize on the Artboard
-    const startResize = (direction: ResizeDirection) => (e: React.PointerEvent) => {
+    // Unified Layer Quick Actions
+    const reorderUnifiedLayer = (layerId: string, direction: 'up' | 'down') => {
       if (!onChangeConfig) return;
-      e.preventDefault();
-      e.stopPropagation();
+      onChangeConfig((prev) => {
+        const idx = prev.layers.findIndex((l) => l.id === layerId);
+        if (idx === -1) return prev;
+        const targetIdx = direction === 'up' ? idx + 1 : idx - 1;
+        if (targetIdx < 0 || targetIdx >= prev.layers.length) return prev;
+        const next = [...prev.layers];
+        const [moved] = next.splice(idx, 1);
+        next.splice(targetIdx, 0, moved);
+        return { ...prev, layers: next };
+      });
+    };
 
+    const toggleLayerLock = (layerId: string) => {
+      if (!onChangeConfig) return;
+      onChangeConfig((prev) => ({
+        ...prev,
+        layers: prev.layers.map((l) => (l.id === layerId ? { ...l, locked: !l.locked } : l)),
+      }));
+    };
+
+    const deleteUnifiedLayer = (layerId: string) => {
+      if (!onChangeConfig) return;
+      onChangeConfig((prev) => {
+        const target = prev.layers.find((l) => l.id === layerId);
+        if (!target || target.locked) return prev;
+        const remaining = prev.layers.filter((l) => l.id !== layerId);
+        return {
+          ...prev,
+          layers: remaining,
+          activeLayerId:
+            prev.activeLayerId === layerId
+              ? remaining.length > 0
+                ? remaining[remaining.length - 1].id
+                : null
+              : prev.activeLayerId,
+        };
+      });
+    };
+
+    const zoomScalableLayer = (layerId: string, delta: number) => {
+      if (!onChangeConfig) return;
+      onChangeConfig((prev) => ({
+        ...prev,
+        layers: prev.layers.map((l) => {
+          if (l.id !== layerId || l.locked) return l;
+          if (l.type === 'image' || l.type === 'text') {
+            return {
+              ...l,
+              scale:
+                delta === 0
+                  ? 1
+                  : Math.round(Math.max(0.25, Math.min(4.0, l.scale + delta)) * 100) / 100,
+            };
+          }
+          return l;
+        }),
+      }));
+    };
+
+    // 1. Direct Background Pan Drag (Respects Lock)
+    const startDragBackground = (bgLayer: CanvasLayer) => (e: React.PointerEvent) => {
+      if (!onChangeConfig || !config.imageUrl || e.button !== 0 || bgLayer.locked) return;
+      if ((e.target as HTMLElement).closest('.no-export')) return;
+      e.preventDefault();
+
+      const artRect = artboardLocalRef.current?.getBoundingClientRect();
+      const artW = Math.max(1, artRect?.width || 560);
+      const artH = Math.max(1, artRect?.height || 740);
       const startX = e.clientX;
       const startY = e.clientY;
-      const startWidthPct = config.calendarWidthPercent ?? 100;
-      const currentFrameH = frameRef.current?.getBoundingClientRect().height || safeDims.height * 0.35;
-      const startHeightPct =
-        config.calendarHeightMode === 'custom'
-          ? config.calendarHeightPercent
-          : Math.min(100, Math.max(18, (currentFrameH / Math.max(1, safeDims.height)) * 100));
+      const initImgX = config.imageX;
+      const initImgY = config.imageY;
 
-      const alignX = config.calendarPosition === 'side-right' ? 'right' : config.calendarAlignX || 'center';
-      const isTop = config.calendarPosition === 'top-band';
-      const isCenterY = config.calendarPosition === 'center-overlay' || config.calendarPosition === 'side-right';
-
-      setIsResizing(true);
+      setDragTarget(bgLayer.id);
+      onChangeConfig((prev) => ({ ...prev, activeLayerId: bgLayer.id }));
 
       const handleMove = (moveEvt: PointerEvent) => {
-        const dx = moveEvt.clientX - startX;
-        const dy = moveEvt.clientY - startY;
-
-        let newW = startWidthPct;
-        let newH = startHeightPct;
-
-        // Horizontal resize calculation based on alignment
-        if (direction.includes('e')) {
-          const factor = alignX === 'center' ? 2 : alignX === 'right' ? 0 : 1;
-          newW = startWidthPct + (dx / Math.max(1, safeDims.width)) * 100 * factor;
-        }
-        if (direction.includes('w')) {
-          const factor = alignX === 'center' ? 2 : alignX === 'left' ? 0 : 1;
-          newW = startWidthPct - (dx / Math.max(1, safeDims.width)) * 100 * factor;
-        }
-
-        // Vertical resize calculation based on vertical anchor
-        if (direction.includes('n')) {
-          const factor = isCenterY ? 2 : isTop ? 0 : 1;
-          newH = startHeightPct - (dy / Math.max(1, safeDims.height)) * 100 * factor;
-        }
-        if (direction.includes('s')) {
-          const factor = isCenterY ? 2 : isTop ? 1 : 0;
-          newH = startHeightPct + (dy / Math.max(1, safeDims.height)) * 100 * factor;
-        }
-
-        const clampedW = Math.round(Math.min(100, Math.max(28, newW)));
-        const clampedH = Math.round(Math.min(100, Math.max(18, newH)));
-
+        const dxPct = ((moveEvt.clientX - startX) / artW) * 100;
+        const dyPct = ((moveEvt.clientY - startY) / artH) * 100;
+        const nextX = Math.round(Math.max(-100, Math.min(100, initImgX + dxPct)) * 10) / 10;
+        const nextY = Math.round(Math.max(-100, Math.min(100, initImgY + dyPct)) * 10) / 10;
         onChangeConfig((prev) => ({
           ...prev,
-          calendarWidthPercent: direction.includes('e') || direction.includes('w') ? clampedW : prev.calendarWidthPercent,
-          calendarHeightMode: direction.includes('n') || direction.includes('s') ? 'custom' : prev.calendarHeightMode,
-          calendarHeightPercent: direction.includes('n') || direction.includes('s') ? clampedH : prev.calendarHeightPercent,
+          imageX: nextX,
+          imageY: nextY,
         }));
       };
 
       const handleUp = () => {
-        setIsResizing(false);
+        setDragTarget(null);
         window.removeEventListener('pointermove', handleMove);
         window.removeEventListener('pointerup', handleUp);
       };
@@ -349,6 +404,191 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       window.addEventListener('pointermove', handleMove);
       window.addEventListener('pointerup', handleUp);
     };
+
+    // 2. Direct Drag for Movable Overlay Layers (Image, Text, Movable Color Block)
+    const startDragPositionedLayer =
+      (layer: ImageLayer | TextLayer | ColorLayer) => (e: React.PointerEvent) => {
+        if (!onChangeConfig || e.button !== 0 || layer.locked) return;
+        if ((e.target as HTMLElement).closest('.no-export-btn')) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const artRect = artboardLocalRef.current?.getBoundingClientRect();
+        const artW = Math.max(1, artRect?.width || 560);
+        const artH = Math.max(1, artRect?.height || 740);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const initX = layer.x;
+        const initY = layer.y;
+
+        setDragTarget(layer.id);
+        onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
+
+        const handleMove = (moveEvt: PointerEvent) => {
+          const dxPct = ((moveEvt.clientX - startX) / artW) * 100;
+          const dyPct = ((moveEvt.clientY - startY) / artH) * 100;
+          const nextX = Math.round(Math.max(0, Math.min(100, initX + dxPct)) * 10) / 10;
+          const nextY = Math.round(Math.max(0, Math.min(100, initY + dyPct)) * 10) / 10;
+          onChangeConfig((prev) => ({
+            ...prev,
+            layers: prev.layers.map((l) =>
+              l.id === layer.id ? ({ ...l, x: nextX, y: nextY } as CanvasLayer) : l
+            ),
+          }));
+        };
+
+        const handleUp = () => {
+          setDragTarget(null);
+          window.removeEventListener('pointermove', handleMove);
+          window.removeEventListener('pointerup', handleUp);
+        };
+
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('pointerup', handleUp);
+      };
+
+    // 3. Direct Free Drag for Calendar Frame (Respects Lock & 3% Safe Boundary)
+    const startDragCalendar = (calLayer: CanvasLayer) => (e: React.PointerEvent) => {
+      if (!onChangeConfig || e.button !== 0 || calLayer.locked) return;
+      if ((e.target as HTMLElement).closest('.resize-handle')) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      onChangeConfig((prev) => ({ ...prev, activeLayerId: calLayer.id }));
+
+      const safeRect = safeBoundaryRef.current?.getBoundingClientRect();
+      const frameRect = frameRef.current?.getBoundingClientRect();
+      if (!safeRect || !frameRect) return;
+
+      const maxLeft = Math.max(0, safeRect.width - frameRect.width);
+      const maxTop = Math.max(0, safeRect.height - frameRect.height);
+
+      const startLeftPx = frameRect.left - safeRect.left;
+      const startTopPx = frameRect.top - safeRect.top;
+      const startX = e.clientX;
+      const startY = e.clientY;
+
+      setDragTarget(calLayer.id);
+
+      const handleMove = (moveEvt: PointerEvent) => {
+        const dx = moveEvt.clientX - startX;
+        const dy = moveEvt.clientY - startY;
+
+        const nextLeftPx = Math.max(0, Math.min(maxLeft, startLeftPx + dx));
+        const nextTopPx = Math.max(0, Math.min(maxTop, startTopPx + dy));
+
+        const nextCalX = maxLeft > 0 ? Math.round((nextLeftPx / maxLeft) * 1000) / 10 : 50;
+        const nextCalY = maxTop > 0 ? Math.round((nextTopPx / maxTop) * 1000) / 10 : 100;
+
+        onChangeConfig((prev) => ({
+          ...prev,
+          calendarFreePos: true,
+          calendarX: nextCalX,
+          calendarY: nextCalY,
+        }));
+      };
+
+      const handleUp = () => {
+        setDragTarget(null);
+        window.removeEventListener('pointermove', handleMove);
+        window.removeEventListener('pointerup', handleUp);
+      };
+
+      window.addEventListener('pointermove', handleMove);
+      window.addEventListener('pointerup', handleUp);
+    };
+
+    // 4. Interactive Pointer Drag-to-Resize on the Calendar Frame (Respects Lock)
+    const startResize =
+      (direction: ResizeDirection, isLocked: boolean) => (e: React.PointerEvent) => {
+        if (!onChangeConfig || isLocked) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startWidthPct = config.calendarWidthPercent ?? 100;
+        const currentFrameH =
+          frameRef.current?.getBoundingClientRect().height || safeDims.height * 0.35;
+        const startHeightPct =
+          config.calendarHeightMode === 'custom'
+            ? config.calendarHeightPercent
+            : Math.min(100, Math.max(18, (currentFrameH / Math.max(1, safeDims.height)) * 100));
+
+        const alignX =
+          config.calendarPosition === 'side-right' ? 'right' : config.calendarAlignX || 'center';
+        const isTop = config.calendarPosition === 'top-band';
+        const isCenterY =
+          config.calendarPosition === 'center-overlay' || config.calendarPosition === 'side-right';
+
+        setIsResizing(true);
+
+        const handleMove = (moveEvt: PointerEvent) => {
+          const dx = moveEvt.clientX - startX;
+          const dy = moveEvt.clientY - startY;
+
+          let newW = startWidthPct;
+          let newH = startHeightPct;
+
+          if (config.calendarFreePos) {
+            if (direction.includes('e')) {
+              newW = startWidthPct + (dx / Math.max(1, safeDims.width)) * 100;
+            }
+            if (direction.includes('w')) {
+              newW = startWidthPct - (dx / Math.max(1, safeDims.width)) * 100;
+            }
+            if (direction.includes('n')) {
+              newH = startHeightPct - (dy / Math.max(1, safeDims.height)) * 100;
+            }
+            if (direction.includes('s')) {
+              newH = startHeightPct + (dy / Math.max(1, safeDims.height)) * 100;
+            }
+          } else {
+            if (direction.includes('e')) {
+              const factor = alignX === 'center' ? 2 : alignX === 'right' ? 0 : 1;
+              newW = startWidthPct + (dx / Math.max(1, safeDims.width)) * 100 * factor;
+            }
+            if (direction.includes('w')) {
+              const factor = alignX === 'center' ? 2 : alignX === 'left' ? 0 : 1;
+              newW = startWidthPct - (dx / Math.max(1, safeDims.width)) * 100 * factor;
+            }
+            if (direction.includes('n')) {
+              const factor = isCenterY ? 2 : isTop ? 0 : 1;
+              newH = startHeightPct - (dy / Math.max(1, safeDims.height)) * 100 * factor;
+            }
+            if (direction.includes('s')) {
+              const factor = isCenterY ? 2 : isTop ? 1 : 0;
+              newH = startHeightPct + (dy / Math.max(1, safeDims.height)) * 100 * factor;
+            }
+          }
+
+          const clampedW = Math.round(Math.min(100, Math.max(28, newW)));
+          const clampedH = Math.round(Math.min(100, Math.max(18, newH)));
+
+          onChangeConfig((prev) => ({
+            ...prev,
+            calendarWidthPercent:
+              direction.includes('e') || direction.includes('w')
+                ? clampedW
+                : prev.calendarWidthPercent,
+            calendarHeightMode:
+              direction.includes('n') || direction.includes('s') ? 'custom' : prev.calendarHeightMode,
+            calendarHeightPercent:
+              direction.includes('n') || direction.includes('s')
+                ? clampedH
+                : prev.calendarHeightPercent,
+          }));
+        };
+
+        const handleUp = () => {
+          setIsResizing(false);
+          window.removeEventListener('pointermove', handleMove);
+          window.removeEventListener('pointerup', handleUp);
+        };
+
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('pointerup', handleUp);
+      };
 
     // ATOMIC MONTH GROUP
     const renderAtomicMonthGroup = (data: MonthData) => {
@@ -363,7 +603,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             paddingRight: `${layoutMetrics.cellPadX}px`,
           }}
         >
-          {/* Month Title */}
           <div
             className={`font-bold text-center mb-1 pb-0.5 border-b border-current/20 ${trackingClass} whitespace-nowrap`}
             style={{
@@ -377,7 +616,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             {data.monthName.toLocaleUpperCase(config.locale || 'en-US')}
           </div>
 
-          {/* Weekday Row (7 columns) */}
           {config.showWeekdays && (
             <div
               className="grid grid-cols-7 text-center font-semibold mb-0.5 uppercase opacity-90"
@@ -396,7 +634,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             </div>
           )}
 
-          {/* Day Grid Matrix (7 columns x rows) */}
           <div
             className="grid grid-cols-7 text-center font-medium font-mono tabular-nums leading-none"
             style={{
@@ -444,7 +681,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       );
     };
 
-    // Shared Header Banner on Poster
     const renderHeaderBanner = () => {
       if (!config.mainTitle && !config.showYearBadge && !config.subtitle) return null;
       return (
@@ -493,7 +729,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       );
     };
 
-    // Shared Footer Quote
     const renderFooterQuote = () => {
       if (!config.footerQuote) return null;
       return (
@@ -511,7 +746,6 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       );
     };
 
-    // CALENDAR CONTAINER STYLING (3 Core Options)
     const getZoneStyleProps = () => {
       if (config.zoneStyle === 'blur') {
         return {
@@ -535,11 +769,16 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       };
     };
 
-    // Alignment classes inside the 3% safe boundary
     const getBoundaryFlexClass = () => {
+      if (config.calendarFreePos) {
+        return 'absolute inset-[3%] pointer-events-none';
+      }
       let vertical = 'justify-end';
       if (config.calendarPosition === 'top-band') vertical = 'justify-start';
-      else if (config.calendarPosition === 'center-overlay' || config.calendarPosition === 'side-right')
+      else if (
+        config.calendarPosition === 'center-overlay' ||
+        config.calendarPosition === 'side-right'
+      )
         vertical = 'justify-center';
 
       const effectiveAlignX =
@@ -548,7 +787,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       if (effectiveAlignX === 'left') horizontal = 'items-start';
       else if (effectiveAlignX === 'right') horizontal = 'items-end';
 
-      return `absolute inset-[3%] z-20 pointer-events-none flex flex-col ${vertical} ${horizontal}`;
+      return `absolute inset-[3%] pointer-events-none flex flex-col ${vertical} ${horizontal}`;
     };
 
     const effectiveWidthPct = Math.min(100, Math.max(28, config.calendarWidthPercent ?? 100));
@@ -557,11 +796,136 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         ? `${Math.min(100, Math.max(18, config.calendarHeightPercent ?? 38))}%`
         : 'auto';
 
+    const freePositionStyle: React.CSSProperties = useMemo(() => {
+      if (!config.calendarFreePos) return {};
+      const effW = Math.min(
+        safeDims.width,
+        frameDims.width || safeDims.width * (effectiveWidthPct / 100)
+      );
+      const effH = Math.min(
+        safeDims.height,
+        frameDims.height ||
+          safeDims.height *
+            ((config.calendarHeightMode === 'custom' ? config.calendarHeightPercent : 38) / 100)
+      );
+      const slackW = Math.max(0, safeDims.width - effW);
+      const slackH = Math.max(0, safeDims.height - effH);
+      const xNorm = Math.min(100, Math.max(0, config.calendarX ?? 50)) / 100;
+      const yNorm = Math.min(100, Math.max(0, config.calendarY ?? 100)) / 100;
+
+      const leftPx = slackW * xNorm;
+      const rightPx = slackW * (1 - xNorm);
+      const topPx = slackH * yNorm;
+      const bottomPx = slackH * (1 - yNorm);
+
+      return {
+        position: 'absolute',
+        ...(xNorm <= 0.5
+          ? { left: `${((leftPx / Math.max(1, safeDims.width)) * 100).toFixed(3)}%` }
+          : { right: `${((rightPx / Math.max(1, safeDims.width)) * 100).toFixed(3)}%` }),
+        ...(yNorm <= 0.5
+          ? { top: `${((topPx / Math.max(1, safeDims.height)) * 100).toFixed(3)}%` }
+          : { bottom: `${((bottomPx / Math.max(1, safeDims.height)) * 100).toFixed(3)}%` }),
+      };
+    }, [
+      config.calendarFreePos,
+      config.calendarX,
+      config.calendarY,
+      config.calendarHeightMode,
+      config.calendarHeightPercent,
+      effectiveWidthPct,
+      safeDims,
+      frameDims,
+    ]);
+
+    const renderFloatingToolbar = (
+      layer: CanvasLayer,
+      index: number,
+      supportsZoom: boolean
+    ) => {
+      if (!onChangeConfig || config.activeLayerId !== layer.id || layer.locked) return null;
+      const scaleVal =
+        layer.type === 'image' || layer.type === 'text' ? Math.round(layer.scale * 100) : 100;
+
+      return (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="no-export no-export-btn absolute -top-9 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/92 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap"
+        >
+          {supportsZoom && (
+            <>
+              <button
+                type="button"
+                onClick={() => zoomScalableLayer(layer.id, -0.15)}
+                title="Zoom Out Layer"
+                className="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                onClick={() => zoomScalableLayer(layer.id, 0)}
+                title="Reset Layer Scale"
+                className="no-export-btn px-1 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-[10px] font-mono leading-none"
+              >
+                {scaleVal}%
+              </button>
+              <button
+                type="button"
+                onClick={() => zoomScalableLayer(layer.id, 0.15)}
+                title="Zoom In Layer"
+                className="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none"
+              >
+                +
+              </button>
+              <span className="w-px h-3 bg-neutral-700 mx-0.5" />
+            </>
+          )}
+          <button
+            type="button"
+            disabled={index === layersList.length - 1}
+            onClick={() => reorderUnifiedLayer(layer.id, 'up')}
+            title="Bring Layer Forward"
+            className="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            disabled={index === 0}
+            onClick={() => reorderUnifiedLayer(layer.id, 'down')}
+            title="Send Layer Backward"
+            className="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleLayerLock(layer.id)}
+            title="Lock Layer"
+            className="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-amber-300 text-[10px] leading-none"
+          >
+            🔓
+          </button>
+          <button
+            type="button"
+            onClick={() => deleteUnifiedLayer(layer.id)}
+            title="Delete Layer"
+            className="no-export-btn px-1 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] leading-none"
+          >
+            ✕
+          </button>
+        </div>
+      );
+    };
+
+    const bgLayer = layersList.find((l) => l.type === 'background');
+
     return (
       <div
-        ref={ref}
+        ref={setMergedArtboardRef}
         id="calendar-poster-artboard"
-        className="poster-artboard relative w-full overflow-hidden select-none transition-all duration-300 shadow-2xl"
+        className="poster-artboard group/artboard relative w-full overflow-hidden select-none transition-all duration-300 shadow-2xl"
         style={{
           aspectRatio: `${aspectRatio}`,
           backgroundColor: config.bgColor,
@@ -569,164 +933,457 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
           padding: config.layout === 'framed-poster' ? `${config.framePadding}px` : 0,
         }}
       >
-        {/* AMBIENT BACKDROP FILL */}
-        {config.imageUrl && config.backdropFill === 'blur-image' && (
-          <div
-            className="absolute inset-0 w-full h-full bg-cover bg-center filter blur-xl scale-110 opacity-60 z-0 pointer-events-none"
-            style={{
-              backgroundImage: `url(${config.imageUrl})`,
-            }}
-          />
-        )}
+        {/* RENDER ALL LAYERS IN EXACT STACK ORDER (index 0 bottom -> index N top) */}
+        {layersList.map((layer, index) => {
+          if (!layer.visible) return null;
+          const zIndex = 1 + index;
 
-        {/* HERO ARTWORK LAYER */}
-        <div className="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-1">
-          {config.imageUrl ? (
-            <img
-              src={config.imageUrl}
-              alt="Calendar Artwork"
-              crossOrigin="anonymous"
-              draggable={false}
-              className={`w-full h-full transition-transform ${
-                config.imageFit === 'contain' ? 'object-contain' : 'object-cover'
-              }`}
-              style={{
-                filter: getFilterStyle(),
-                transform: `scale(${config.imageScale}) translate(${config.imageX}%, ${config.imageY}%)`,
-                transformOrigin: 'center center',
-              }}
-            />
-          ) : (
-            <div className="w-full h-full bg-neutral-900 flex flex-col items-center justify-center text-neutral-400 p-6 text-center">
-              <span className="text-3xl text-amber-400 mb-2">✧</span>
-              <span className="text-sm font-semibold tracking-wider uppercase">YOUR ARTWORK GOES HERE</span>
-              <span className="text-xs opacity-70 mt-1">
-                Upload your photo or choose an aesthetic preset from the left panel
-              </span>
-            </div>
-          )}
-        </div>
+          // 1. BASE BACKGROUND PHOTO LAYER
+          if (layer.type === 'background') {
+            return (
+              <React.Fragment key={layer.id}>
+                {config.imageUrl && config.backdropFill === 'blur-image' && (
+                  <div
+                    className="absolute inset-0 w-full h-full bg-cover bg-center filter blur-xl scale-110 pointer-events-none"
+                    style={{
+                      zIndex,
+                      opacity: Math.min(0.6, layer.opacity * 0.6),
+                      backgroundImage: `url(${config.imageUrl})`,
+                    }}
+                  />
+                )}
+                <div
+                  onPointerDown={startDragBackground(layer)}
+                  style={{
+                    zIndex,
+                    opacity: layer.opacity,
+                    touchAction: 'none',
+                    pointerEvents: layer.locked ? 'none' : 'auto',
+                  }}
+                  className={`absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden ${
+                    onChangeConfig && config.imageUrl && !layer.locked
+                      ? 'cursor-grab active:cursor-grabbing'
+                      : ''
+                  }`}
+                >
+                  {config.imageUrl ? (
+                    <img
+                      src={config.imageUrl}
+                      alt="Calendar Artwork"
+                      crossOrigin="anonymous"
+                      draggable={false}
+                      className={`w-full h-full ${
+                        dragTarget === layer.id
+                          ? 'transition-none'
+                          : 'transition-transform duration-100'
+                      } ${config.imageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+                      style={{
+                        filter: getFilterStyle(),
+                        transform: `translate(${config.imageX}%, ${config.imageY}%) scale(${config.imageScale})`,
+                        transformOrigin: 'center center',
+                      }}
+                    />
+                  ) : null}
+                </div>
+              </React.Fragment>
+            );
+          }
 
-        {/* 3% SAFE BOUNDARY: Calendar frame is strictly bounded inside inset-[3%] */}
-        <div ref={safeBoundaryRef} className={getBoundaryFlexClass()}>
-          {/* RESIZABLE CALENDAR FRAME */}
-          <div
-            ref={frameRef}
-            className={`group relative pointer-events-auto flex flex-col justify-between overflow-hidden ${
-              isResizing ? 'transition-none' : 'transition-all duration-150'
-            }`}
-            style={{
-              width: `${effectiveWidthPct}%`,
-              height: effectiveHeightStyle,
-              maxWidth: '100%',
-              maxHeight: '100%',
-              padding: `${layoutMetrics.framePad}px`,
-              ...getZoneStyleProps(),
-              borderRadius: `${config.borderRadius}px`,
-            }}
-          >
-            {renderHeaderBanner()}
+          // 2. COLOR LAYER (SOLID OR GRADIENT, FULL CANVAS OR MOVABLE BLOCK)
+          if (layer.type === 'color') {
+            const bgFill =
+              layer.fillType === 'gradient'
+                ? `linear-gradient(${layer.gradientAngle}deg, ${layer.color}, ${layer.gradientEnd})`
+                : layer.color;
 
-            {/* Dynamic Grid of Atomic Months */}
-            <div
-              className="grid items-start justify-items-stretch w-full my-auto"
-              style={{
-                gridTemplateColumns: `repeat(${layoutMetrics.cols}, minmax(0, 1fr))`,
-                columnGap: `${layoutMetrics.gapX}px`,
-                rowGap: `${layoutMetrics.gapY}px`,
-              }}
-            >
-              {monthsData.map((m) => renderAtomicMonthGroup(m))}
-            </div>
+            if (layer.fullCanvas) {
+              return (
+                <div
+                  key={layer.id}
+                  style={{
+                    zIndex,
+                    opacity: layer.opacity,
+                    background: bgFill,
+                  }}
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                />
+              );
+            }
 
-            {renderFooterQuote()}
-
-            {/* DIRECT INTERACTIVE RESIZE HANDLES (Excluded from Export via .no-export) */}
-            {onChangeConfig && (
+            const isActive = config.activeLayerId === layer.id;
+            return (
               <div
-                className={`no-export pointer-events-none absolute inset-0 rounded-[inherit] border transition-opacity ${
-                  isResizing
-                    ? 'border-amber-400 opacity-100'
-                    : 'border-amber-400/40 opacity-0 group-hover:opacity-100'
+                key={layer.id}
+                onPointerDown={startDragPositionedLayer(layer)}
+                style={{
+                  left: `${layer.x}%`,
+                  top: `${layer.y}%`,
+                  width: `${layer.widthPct}%`,
+                  height: `${layer.heightPct}%`,
+                  zIndex,
+                  transform: 'translate(-50%, -50%)',
+                  touchAction: 'none',
+                  pointerEvents: layer.locked ? 'none' : 'auto',
+                }}
+                className={`group/layer absolute select-none ${
+                  onChangeConfig && !layer.locked ? 'cursor-move' : ''
                 }`}
               >
-                {/* Top Edge Handle */}
-                <button
-                  type="button"
-                  aria-label="Resize top edge"
-                  onPointerDown={startResize('n')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"
-                >
-                  <span className="w-8 h-1 rounded-full bg-amber-400 shadow-sm" />
-                </button>
-
-                {/* Bottom Edge Handle */}
-                <button
-                  type="button"
-                  aria-label="Resize bottom edge"
-                  onPointerDown={startResize('s')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"
-                >
-                  <span className="w-8 h-1 rounded-full bg-amber-400 shadow-sm" />
-                </button>
-
-                {/* Left Edge Handle */}
-                <button
-                  type="button"
-                  aria-label="Resize left edge"
-                  onPointerDown={startResize('w')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute top-1/2 -left-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"
-                >
-                  <span className="h-8 w-1 rounded-full bg-amber-400 shadow-sm" />
-                </button>
-
-                {/* Right Edge Handle */}
-                <button
-                  type="button"
-                  aria-label="Resize right edge"
-                  onPointerDown={startResize('e')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute top-1/2 -right-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"
-                >
-                  <span className="h-8 w-1 rounded-full bg-amber-400 shadow-sm" />
-                </button>
-
-                {/* Corner Handles */}
-                <button
-                  type="button"
-                  aria-label="Resize top-left corner"
-                  onPointerDown={startResize('nw')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                <div
+                  className="w-full h-full shadow-lg"
+                  style={{
+                    background: bgFill,
+                    opacity: layer.opacity,
+                    borderRadius: `${layer.borderRadius}px`,
+                  }}
                 />
-                <button
-                  type="button"
-                  aria-label="Resize top-right corner"
-                  onPointerDown={startResize('ne')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
-                />
-                <button
-                  type="button"
-                  aria-label="Resize bottom-left corner"
-                  onPointerDown={startResize('sw')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
-                />
-                <button
-                  type="button"
-                  aria-label="Resize bottom-right corner"
-                  onPointerDown={startResize('se')}
-                  style={{ touchAction: 'none' }}
-                  className="pointer-events-auto absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
-                />
+                {onChangeConfig && !layer.locked && (
+                  <div
+                    className={`no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${
+                      isActive
+                        ? 'border-amber-400 opacity-100'
+                        : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
+                    }`}
+                    style={{ borderRadius: `${layer.borderRadius}px` }}
+                  />
+                )}
+                {renderFloatingToolbar(layer, index, false)}
               </div>
-            )}
+            );
+          }
+
+          // 3. IMAGE LAYER (MOVABLE, ZOOMABLE, LOCKABLE, OPACITY)
+          if (layer.type === 'image') {
+            const isActive = config.activeLayerId === layer.id;
+            return (
+              <div
+                key={layer.id}
+                onPointerDown={startDragPositionedLayer(layer)}
+                style={{
+                  left: `${layer.x}%`,
+                  top: `${layer.y}%`,
+                  width: `${layer.widthPct}%`,
+                  zIndex,
+                  transform: 'translate(-50%, -50%)',
+                  touchAction: 'none',
+                  pointerEvents: layer.locked ? 'none' : 'auto',
+                }}
+                className={`group/layer absolute select-none ${
+                  onChangeConfig && !layer.locked ? 'cursor-move' : ''
+                }`}
+              >
+                <div
+                  style={{
+                    transform: `scale(${layer.scale})`,
+                    transformOrigin: 'center center',
+                  }}
+                  className={`relative w-full ${
+                    dragTarget === layer.id ? 'transition-none' : 'transition-transform duration-100'
+                  }`}
+                >
+                  <img
+                    src={layer.url}
+                    alt={layer.name}
+                    crossOrigin="anonymous"
+                    draggable={false}
+                    className="w-full h-auto block pointer-events-none select-none shadow-lg"
+                    style={{
+                      opacity: layer.opacity,
+                      borderRadius: `${layer.borderRadius}px`,
+                    }}
+                  />
+                  {onChangeConfig && !layer.locked && (
+                    <div
+                      className={`no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${
+                        isActive
+                          ? 'border-amber-400 opacity-100'
+                          : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
+                      }`}
+                      style={{ borderRadius: `${layer.borderRadius}px` }}
+                    />
+                  )}
+                </div>
+                {renderFloatingToolbar(layer, index, true)}
+              </div>
+            );
+          }
+
+          // 4. TEXT LAYER (EDITABLE, RETRO/HANDDRAWN FONTS, DRAGGABLE, ROTATABLE, LOCKABLE)
+          if (layer.type === 'text') {
+            const isActive = config.activeLayerId === layer.id;
+            const scaledFontPx =
+              Math.round(layer.fontSizePx * (artboardWidthApprox / 560) * 10) / 10;
+            const letterSpacingCss =
+              layer.letterSpacing === 'widest'
+                ? '0.2em'
+                : layer.letterSpacing === 'wide'
+                ? '0.1em'
+                : layer.letterSpacing === 'tight'
+                ? '-0.03em'
+                : '0em';
+
+            return (
+              <div
+                key={layer.id}
+                onPointerDown={startDragPositionedLayer(layer)}
+                style={{
+                  left: `${layer.x}%`,
+                  top: `${layer.y}%`,
+                  width: `${layer.widthPct}%`,
+                  zIndex,
+                  transform: 'translate(-50%, -50%)',
+                  touchAction: 'none',
+                  pointerEvents: layer.locked ? 'none' : 'auto',
+                }}
+                className={`group/layer absolute select-none ${
+                  onChangeConfig && !layer.locked ? 'cursor-move' : ''
+                }`}
+              >
+                <div
+                  style={{
+                    transform: `scale(${layer.scale}) rotate(${layer.rotation}deg)`,
+                    transformOrigin: 'center center',
+                    opacity: layer.opacity,
+                    backgroundColor: layer.bgColor === 'transparent' ? 'transparent' : layer.bgColor,
+                    borderRadius: `${layer.borderRadius}px`,
+                  }}
+                  className={`relative w-full px-3 py-1.5 ${
+                    dragTarget === layer.id ? 'transition-none' : 'transition-transform duration-100'
+                  }`}
+                >
+                  <div
+                    className="whitespace-pre-wrap break-words leading-tight"
+                    style={{
+                      fontFamily: layer.fontFamily,
+                      fontSize: `${scaledFontPx}px`,
+                      color: layer.color,
+                      fontWeight: layer.fontWeight === 'bold' ? 700 : 400,
+                      fontStyle: layer.italic ? 'italic' : 'normal',
+                      textTransform: layer.uppercase ? 'uppercase' : 'none',
+                      textAlign: layer.textAlign,
+                      letterSpacing: letterSpacingCss,
+                      textShadow: layer.shadowEnabled
+                        ? '0 2px 6px rgba(0,0,0,0.75), 0 0 12px rgba(0,0,0,0.4)'
+                        : 'none',
+                    }}
+                  >
+                    {layer.text || ' '}
+                  </div>
+                  {onChangeConfig && !layer.locked && (
+                    <div
+                      className={`no-export pointer-events-none absolute inset-0 border-2 border-dashed transition-opacity ${
+                        isActive
+                          ? 'border-amber-400 opacity-100'
+                          : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
+                      }`}
+                      style={{ borderRadius: `${layer.borderRadius}px` }}
+                    />
+                  )}
+                </div>
+                {renderFloatingToolbar(layer, index, true)}
+              </div>
+            );
+          }
+
+          // 5. CALENDAR / MONTHS LAYER (RESIZABLE, DRAGGABLE, LOCKABLE, VISIBILITY & OPACITY)
+          if (layer.type === 'calendar') {
+            return (
+              <div
+                key={layer.id}
+                ref={safeBoundaryRef}
+                className={getBoundaryFlexClass()}
+                style={{ zIndex }}
+              >
+                <div
+                  ref={frameRef}
+                  onPointerDown={startDragCalendar(layer)}
+                  className={`group relative flex flex-col justify-between overflow-hidden ${
+                    layer.locked
+                      ? 'pointer-events-none cursor-default'
+                      : onChangeConfig
+                      ? 'pointer-events-auto cursor-move'
+                      : 'pointer-events-auto'
+                  } ${
+                    isResizing || dragTarget === layer.id
+                      ? 'transition-none'
+                      : 'transition-all duration-150'
+                  }`}
+                  style={{
+                    width: `${effectiveWidthPct}%`,
+                    height: effectiveHeightStyle,
+                    maxWidth: '100%',
+                    maxHeight: '100%',
+                    opacity: layer.opacity,
+                    touchAction: 'none',
+                    padding: `${layoutMetrics.framePad}px`,
+                    ...getZoneStyleProps(),
+                    borderRadius: `${config.borderRadius}px`,
+                    ...freePositionStyle,
+                  }}
+                >
+                  {renderHeaderBanner()}
+
+                  <div
+                    className="grid items-start justify-items-stretch w-full my-auto"
+                    style={{
+                      gridTemplateColumns: `repeat(${layoutMetrics.cols}, minmax(0, 1fr))`,
+                      columnGap: `${layoutMetrics.gapX}px`,
+                      rowGap: `${layoutMetrics.gapY}px`,
+                    }}
+                  >
+                    {monthsData.map((m) => renderAtomicMonthGroup(m))}
+                  </div>
+
+                  {renderFooterQuote()}
+
+                  {onChangeConfig && !layer.locked && (
+                    <div
+                      className={`no-export pointer-events-none absolute inset-0 rounded-[inherit] border transition-opacity ${
+                        isResizing || dragTarget === layer.id
+                          ? 'border-amber-400 opacity-100'
+                          : 'border-amber-400/40 opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-neutral-950/85 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider text-amber-300 shadow">
+                        Drag to Move
+                      </span>
+
+                      <button
+                        type="button"
+                        aria-label="Resize top edge"
+                        onPointerDown={startResize('n', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -top-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"
+                      >
+                        <span className="w-8 h-1 rounded-full bg-amber-400 shadow-sm" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Resize bottom edge"
+                        onPointerDown={startResize('s', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-2.5 flex items-center justify-center cursor-ns-resize"
+                      >
+                        <span className="w-8 h-1 rounded-full bg-amber-400 shadow-sm" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Resize left edge"
+                        onPointerDown={startResize('w', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute top-1/2 -left-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"
+                      >
+                        <span className="h-8 w-1 rounded-full bg-amber-400 shadow-sm" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Resize right edge"
+                        onPointerDown={startResize('e', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute top-1/2 -right-1 -translate-y-1/2 h-12 w-2.5 flex items-center justify-center cursor-ew-resize"
+                      >
+                        <span className="h-8 w-1 rounded-full bg-amber-400 shadow-sm" />
+                      </button>
+
+                      <button
+                        type="button"
+                        aria-label="Resize top-left corner"
+                        onPointerDown={startResize('nw', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -top-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Resize top-right corner"
+                        onPointerDown={startResize('ne', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Resize bottom-left corner"
+                        onPointerDown={startResize('sw', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -bottom-1 -left-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Resize bottom-right corner"
+                        onPointerDown={startResize('se', layer.locked)}
+                        style={{ touchAction: 'none' }}
+                        className="resize-handle pointer-events-auto absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          }
+
+          return null;
+        })}
+
+        {/* FLOATING BACKGROUND ZOOM CONTROLS (.no-export) */}
+        {onChangeConfig && bgLayer && bgLayer.visible && config.imageUrl && !bgLayer.locked && (
+          <div
+            className={`no-export absolute top-2.5 left-2.5 z-50 flex items-center gap-1 bg-neutral-950/85 backdrop-blur-md border border-neutral-700/80 rounded-lg px-1.5 py-1 shadow-xl transition-opacity ${
+              config.activeLayerId === bgLayer.id || dragTarget === bgLayer.id
+                ? 'opacity-100'
+                : 'opacity-0 group-hover/artboard:opacity-100'
+            }`}
+          >
+            <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold px-1">
+              BG
+            </span>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  activeLayerId: bgLayer.id,
+                  imageScale: Math.max(0.3, Math.round((prev.imageScale - 0.15) * 100) / 100),
+                }))
+              }
+              title="Zoom Out Background"
+              className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  activeLayerId: bgLayer.id,
+                  imageScale: 1,
+                  imageX: 0,
+                  imageY: 0,
+                }))
+              }
+              title="Reset Background Zoom & Pan"
+              className="px-1.5 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-[10px] font-mono leading-none"
+            >
+              {Math.round(config.imageScale * 100)}%
+            </button>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  activeLayerId: bgLayer.id,
+                  imageScale: Math.min(4.0, Math.round((prev.imageScale + 0.15) * 100) / 100),
+                }))
+              }
+              title="Zoom In Background"
+              className="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none"
+            >
+              +
+            </button>
           </div>
-        </div>
+        )}
       </div>
     );
   }

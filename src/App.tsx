@@ -7,11 +7,13 @@ import { ThemePresetsTab } from './components/Sidebar/ThemePresetsTab';
 import { PhotoUploadTab } from './components/Sidebar/PhotoUploadTab';
 import { CalendarEngineTab } from './components/Sidebar/CalendarEngineTab';
 import { TypographyColorsTab } from './components/Sidebar/TypographyColorsTab';
+import { LayersTab } from './components/Sidebar/LayersTab';
 import { TextPersonalizeTab } from './components/Sidebar/TextPersonalizeTab';
 import { ExportModal } from './components/ExportModal';
 import {
   Sparkles,
   Image as ImageIcon,
+  Layers,
   Calendar,
   Palette,
   FileText,
@@ -22,7 +24,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 
-type ActiveTab = 'presets' | 'photo' | 'calendar' | 'style' | 'text';
+type ActiveTab = 'presets' | 'layers' | 'photo' | 'calendar' | 'style' | 'text';
 
 export default function App() {
   const [config, setConfig] = useState<PosterConfig>(DEFAULT_CONFIG);
@@ -38,6 +40,7 @@ export default function App() {
 
   const tabs: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
     { id: 'presets', label: 'Themes', icon: <Sparkles className="w-4 h-4" /> },
+    { id: 'layers', label: 'Layers', icon: <Layers className="w-4 h-4" /> },
     { id: 'photo', label: 'Artwork', icon: <ImageIcon className="w-4 h-4" /> },
     { id: 'calendar', label: 'Calendar', icon: <Calendar className="w-4 h-4" /> },
     { id: 'style', label: 'Colors', icon: <Palette className="w-4 h-4" /> },
@@ -111,6 +114,9 @@ export default function App() {
           <div className="flex-1 overflow-y-auto p-5 space-y-6">
             {activeTab === 'presets' && (
               <ThemePresetsTab config={config} onChangeConfig={setConfig} />
+            )}
+            {activeTab === 'layers' && (
+              <LayersTab config={config} onChangeConfig={setConfig} />
             )}
             {activeTab === 'photo' && (
               <PhotoUploadTab config={config} onChangeConfig={setConfig} />

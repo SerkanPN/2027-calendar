@@ -55,6 +55,77 @@ export interface ThemePreset {
   badgeStyle: 'minimal' | 'serif' | 'clean';
 }
 
+export type CanvasLayerType = 'background' | 'color' | 'image' | 'text' | 'calendar';
+
+export interface CanvasLayerBase {
+  id: string;
+  type: CanvasLayerType;
+  name: string;
+  visible: boolean;
+  locked: boolean;
+  opacity: number; // 0 to 1
+}
+
+export interface BackgroundLayerItem extends CanvasLayerBase {
+  type: 'background';
+}
+
+export interface CalendarLayerItem extends CanvasLayerBase {
+  type: 'calendar';
+}
+
+export interface ImageLayer extends CanvasLayerBase {
+  type: 'image';
+  url: string;
+  x: number; // 0 to 100 (% from left of canvas)
+  y: number; // 0 to 100 (% from top of canvas)
+  widthPct: number; // 10 to 100 (% width of canvas)
+  scale: number; // 0.25 to 4.0 (zoom in/out)
+  borderRadius: number; // 0 to 40 px
+}
+
+export interface ColorLayer extends CanvasLayerBase {
+  type: 'color';
+  fillType: 'solid' | 'gradient';
+  color: string;
+  gradientEnd: string;
+  gradientAngle: number; // 0 to 360
+  fullCanvas: boolean; // true = fills entire canvas background/overlay; false = movable card/shape
+  x: number;
+  y: number;
+  widthPct: number;
+  heightPct: number;
+  borderRadius: number;
+}
+
+export interface TextLayer extends CanvasLayerBase {
+  type: 'text';
+  text: string;
+  fontFamily: string;
+  fontSizePx: number; // responsive scaled px baseline (10 to 120)
+  color: string;
+  bgColor: string; // 'transparent' or hex
+  fontWeight: 'normal' | 'bold';
+  italic: boolean;
+  uppercase: boolean;
+  textAlign: 'left' | 'center' | 'right';
+  letterSpacing: 'tight' | 'normal' | 'wide' | 'widest';
+  shadowEnabled: boolean;
+  x: number;
+  y: number;
+  widthPct: number;
+  scale: number; // zoom / scale 0.25 to 4.0
+  rotation: number; // -45 to 45 deg
+  borderRadius: number;
+}
+
+export type CanvasLayer =
+  | BackgroundLayerItem
+  | CalendarLayerItem
+  | ImageLayer
+  | ColorLayer
+  | TextLayer;
+
 export interface PosterConfig {
   // Calendar Core
   year: number;
@@ -74,7 +145,10 @@ export interface PosterConfig {
   layout: LayoutMode;
   zoneStyle: CalendarZoneStyle; // 'blur' | 'solid' | 'overlay'
   calendarPosition: CalendarPosition; // 'bottom-band' | 'bottom-card' | 'top-band' | 'side-right' | 'center-overlay'
-  calendarWidthPercent: number; // 30 to 100 (% of safe boundary width)
+  calendarFreePos: boolean; // True when user drags calendar frame freely inside 3% safe boundary
+  calendarX: number; // 0 to 100 (% of available horizontal slack inside 3% boundary)
+  calendarY: number; // 0 to 100 (% of available vertical slack inside 3% boundary)
+  calendarWidthPercent: number; // 28 to 100 (% of safe boundary width)
   calendarHeightMode: 'auto' | 'custom';
   calendarHeightPercent: number; // 18 to 100 (% of safe boundary height when custom)
   calendarAlignX: 'left' | 'center' | 'right';
@@ -84,27 +158,31 @@ export interface PosterConfig {
   zoneOpacity: number; // 0.1 to 1.0
   monthGroupScale: number; // 0.6 to 1.8 - scales content within frame safely
   
-  // Image & Styling (The Artwork is the Hero! Never cropped unless user wants!)
+  // Image & Styling (Base Artwork)
   imageUrl: string | null;
-  imageFit: 'contain' | 'cover'; // 'contain' = Orijinal Oran, Asla Kırpmaz! 'cover' = Alanı Doldur
-  backdropFill: 'blur-image' | 'solid-color'; // Görsel ile canvas farklı orandaysa kenarları estetik doldurma
-  imageScale: number; // 0.5 to 3.0
+  imageFit: 'contain' | 'cover';
+  backdropFill: 'blur-image' | 'solid-color';
+  imageScale: number; // 0.3 to 4.0
   imageX: number; // -100 to 100 percentage pan
   imageY: number; // -100 to 100 percentage pan
   imageFilter: ImageFilter;
   imageBorder: boolean;
   framePadding: number; // in mm or percentage (0 to 30)
   borderRadius: number; // 0 to 24px
+
+  // Unified Ordered Layer Stack (Background, Color, Image, Text, Calendar)
+  layers: CanvasLayer[];
+  activeLayerId: string | null;
   
-  // Granular Colors (Full Freedom for the User!)
-  bgColor: string; // Canvas arka plan rengi
-  textColor: string; // Genel metin rengi
-  monthTitleColor: string; // Ay isimleri rengi (Ocak, Şubat vb.)
-  weekdayHeaderColor: string; // Gün isimleri rengi (P, S, Ç vb.)
-  dayNumberColor: string; // Hafta içi gün rakamları
-  weekendColor: string; // Hafta sonu gün rakamları
-  titleColor: string; // Ana başlık & yıl rozeti rengi
-  accentColor: string; // Özel günler & yıldızlar
+  // Granular Colors
+  bgColor: string;
+  textColor: string;
+  monthTitleColor: string;
+  weekdayHeaderColor: string;
+  dayNumberColor: string;
+  weekendColor: string;
+  titleColor: string;
+  accentColor: string;
   textShadowEnabled: boolean;
   
   fontHeading: string;

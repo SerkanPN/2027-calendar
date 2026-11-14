@@ -284,10 +284,41 @@ export const SAMPLE_IMAGES = [
 ];
 
 export const AVAILABLE_FONTS = [
+  // Retro & Vintage Display (11)
+  { id: 'abril', name: 'Abril Fatface (Bold Retro Editorial)', value: "'Abril Fatface', serif", category: 'Retro' },
+  { id: 'shrikhand', name: 'Shrikhand (70s Groovy Retro)', value: "'Shrikhand', cursive", category: 'Retro' },
+  { id: 'righteous', name: 'Righteous (Mid-Century Modern Retro)', value: "'Righteous', sans-serif", category: 'Retro' },
+  { id: 'lobster', name: 'Lobster (Classic Retro Script)', value: "'Lobster', cursive", category: 'Retro' },
+  { id: 'pacifico', name: 'Pacifico (Surf Vintage Brush)', value: "'Pacifico', cursive", category: 'Retro' },
+  { id: 'bungee', name: 'Bungee (Bold Urban Poster)', value: "'Bungee', sans-serif", category: 'Retro' },
+  { id: 'alfa-slab', name: 'Alfa Slab One (Heavy Vintage Slab)', value: "'Alfa Slab One', serif", category: 'Retro' },
+  { id: 'yeseva', name: 'Yeseva One (Romantic Vintage Display)', value: "'Yeseva One', serif", category: 'Retro' },
+  { id: 'bebas', name: 'Bebas Neue (Tall Condensed Poster)', value: "'Bebas Neue', sans-serif", category: 'Retro' },
+  { id: 'syne', name: 'Syne (Avant-Garde Art Display)', value: "'Syne', sans-serif", category: 'Retro' },
+  { id: 'space-mono', name: 'Space Mono (Typewriter Retro Mono)', value: "'Space Mono', monospace", category: 'Retro' },
+
+  // Handdrawn & Handwritten (13)
+  { id: 'amatic', name: 'Amatic SC (Handdrawn Sketch Caps)', value: "'Amatic SC', cursive", category: 'Handdrawn' },
+  { id: 'caveat', name: 'Caveat (Natural Brush Handwriting)', value: "'Caveat', cursive", category: 'Handdrawn' },
+  { id: 'dancing', name: 'Dancing Script (Flowing Calligraphy)', value: "'Dancing Script', cursive", category: 'Handdrawn' },
+  { id: 'fredoka', name: 'Fredoka (Playful Rounded Hand)', value: "'Fredoka', sans-serif", category: 'Handdrawn' },
+  { id: 'gloria', name: 'Gloria Hallelujah (Marker Handdrawn)', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn' },
+  { id: 'indie', name: 'Indie Flower (Airy Casual Hand)', value: "'Indie Flower', cursive", category: 'Handdrawn' },
+  { id: 'kalam', name: 'Kalam (Felt-Tip Ink Handdrawn)', value: "'Kalam', cursive", category: 'Handdrawn' },
+  { id: 'patrick', name: 'Patrick Hand (Clean Sketchbook Pen)', value: "'Patrick Hand', cursive", category: 'Handdrawn' },
+  { id: 'marker', name: 'Permanent Marker (Bold Sharpie Hand)', value: "'Permanent Marker', cursive", category: 'Handdrawn' },
+  { id: 'rock-salt', name: 'Rock Salt (Dry Brush Handdrawn)', value: "'Rock Salt', cursive", category: 'Handdrawn' },
+  { id: 'sacramento', name: 'Sacramento (Delicate Monoline Script)', value: "'Sacramento', cursive", category: 'Handdrawn' },
+  { id: 'satisfy', name: 'Satisfy (Timeless Brush Script)', value: "'Satisfy', cursive", category: 'Handdrawn' },
+  { id: 'shadows', name: 'Shadows Into Light (Neat Journal Hand)', value: "'Shadows Into Light', cursive", category: 'Handdrawn' },
+
+  // Editorial Serif (4)
   { id: 'cormorant', name: 'Cormorant Garamond (Graceful Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
   { id: 'playfair', name: 'Playfair Display (Editorial Luxury)', value: "'Playfair Display', serif", category: 'Serif' },
-  { id: 'dm-serif', name: 'DM Serif Display (Warm & Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
+  { id: 'dm-serif', name: 'DM Serif Display (Warm Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
   { id: 'cinzel', name: 'Cinzel (Classical Roman Elegance)', value: "'Cinzel', serif", category: 'Serif' },
+
+  // Clean Sans-Serif (4)
   { id: 'jakarta', name: 'Plus Jakarta Sans (Modern Geometric)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
   { id: 'montserrat', name: 'Montserrat (Architectural Clean)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
   { id: 'outfit', name: 'Outfit (Contemporary Soft)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
@@ -336,6 +367,9 @@ export const DEFAULT_CONFIG: PosterConfig = {
   layout: 'full-poster',
   zoneStyle: 'blur', // 'blur' (Frosted Glass) | 'solid' (Solid Panel) | 'overlay' (Direct on Artwork)
   calendarPosition: 'bottom-band',
+  calendarFreePos: false,
+  calendarX: 50,
+  calendarY: 100,
   calendarWidthPercent: 100,
   calendarHeightMode: 'auto',
   calendarHeightPercent: 38,
@@ -357,6 +391,25 @@ export const DEFAULT_CONFIG: PosterConfig = {
   imageBorder: false,
   framePadding: 16,
   borderRadius: 12,
+  layers: [
+    {
+      id: 'layer-bg',
+      type: 'background',
+      name: 'Base Background Photo',
+      visible: true,
+      locked: false,
+      opacity: 1,
+    },
+    {
+      id: 'layer-calendar',
+      type: 'calendar',
+      name: '2027 Calendar & Months',
+      visible: true,
+      locked: false,
+      opacity: 1,
+    },
+  ],
+  activeLayerId: 'layer-calendar',
   
   // Granular Colors (Full Freedom for the User!)
   bgColor: '#18181B',
