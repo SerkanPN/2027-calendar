@@ -283,46 +283,84 @@ export const SAMPLE_IMAGES = [
   }
 ];
 
-export const AVAILABLE_FONTS = [
-  // Retro & Vintage Display (11)
-  { id: 'abril', name: 'Abril Fatface (Bold Retro Editorial)', value: "'Abril Fatface', serif", category: 'Retro' },
-  { id: 'shrikhand', name: 'Shrikhand (70s Groovy Retro)', value: "'Shrikhand', cursive", category: 'Retro' },
-  { id: 'righteous', name: 'Righteous (Mid-Century Modern Retro)', value: "'Righteous', sans-serif", category: 'Retro' },
-  { id: 'lobster', name: 'Lobster (Classic Retro Script)', value: "'Lobster', cursive", category: 'Retro' },
-  { id: 'pacifico', name: 'Pacifico (Surf Vintage Brush)', value: "'Pacifico', cursive", category: 'Retro' },
-  { id: 'bungee', name: 'Bungee (Bold Urban Poster)', value: "'Bungee', sans-serif", category: 'Retro' },
-  { id: 'alfa-slab', name: 'Alfa Slab One (Heavy Vintage Slab)', value: "'Alfa Slab One', serif", category: 'Retro' },
-  { id: 'yeseva', name: 'Yeseva One (Romantic Vintage Display)', value: "'Yeseva One', serif", category: 'Retro' },
-  { id: 'bebas', name: 'Bebas Neue (Tall Condensed Poster)', value: "'Bebas Neue', sans-serif", category: 'Retro' },
-  { id: 'syne', name: 'Syne (Avant-Garde Art Display)', value: "'Syne', sans-serif", category: 'Retro' },
-  { id: 'space-mono', name: 'Space Mono (Typewriter Retro Mono)', value: "'Space Mono', monospace", category: 'Retro' },
+export interface FontOption {
+  id: string;
+  name: string;
+  value: string;
+  category: 'Signature' | 'Vogue' | 'Retro' | 'Handdrawn' | 'Sans-Serif';
+  tag: string;
+}
 
-  // Handdrawn & Handwritten (13)
-  { id: 'amatic', name: 'Amatic SC (Handdrawn Sketch Caps)', value: "'Amatic SC', cursive", category: 'Handdrawn' },
-  { id: 'caveat', name: 'Caveat (Natural Brush Handwriting)', value: "'Caveat', cursive", category: 'Handdrawn' },
-  { id: 'dancing', name: 'Dancing Script (Flowing Calligraphy)', value: "'Dancing Script', cursive", category: 'Handdrawn' },
-  { id: 'fredoka', name: 'Fredoka (Playful Rounded Hand)', value: "'Fredoka', sans-serif", category: 'Handdrawn' },
-  { id: 'gloria', name: 'Gloria Hallelujah (Marker Handdrawn)', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn' },
-  { id: 'indie', name: 'Indie Flower (Airy Casual Hand)', value: "'Indie Flower', cursive", category: 'Handdrawn' },
-  { id: 'kalam', name: 'Kalam (Felt-Tip Ink Handdrawn)', value: "'Kalam', cursive", category: 'Handdrawn' },
-  { id: 'patrick', name: 'Patrick Hand (Clean Sketchbook Pen)', value: "'Patrick Hand', cursive", category: 'Handdrawn' },
-  { id: 'marker', name: 'Permanent Marker (Bold Sharpie Hand)', value: "'Permanent Marker', cursive", category: 'Handdrawn' },
-  { id: 'rock-salt', name: 'Rock Salt (Dry Brush Handdrawn)', value: "'Rock Salt', cursive", category: 'Handdrawn' },
-  { id: 'sacramento', name: 'Sacramento (Delicate Monoline Script)', value: "'Sacramento', cursive", category: 'Handdrawn' },
-  { id: 'satisfy', name: 'Satisfy (Timeless Brush Script)', value: "'Satisfy', cursive", category: 'Handdrawn' },
-  { id: 'shadows', name: 'Shadows Into Light (Neat Journal Hand)', value: "'Shadows Into Light', cursive", category: 'Handdrawn' },
+export const AVAILABLE_FONTS: FontOption[] = [
+  // Signature & Calligraphy (14)
+  { id: 'alex-brush', name: 'Alex Brush', value: "'Alex Brush', cursive", category: 'Signature', tag: 'Flowing Signature' },
+  { id: 'allura', name: 'Allura', value: "'Allura', cursive", category: 'Signature', tag: 'Delicate Script' },
+  { id: 'great-vibes', name: 'Great Vibes', value: "'Great Vibes', cursive", category: 'Signature', tag: 'Luxury Calligraphy' },
+  { id: 'herr-von', name: 'Herr Von Muellerhoff', value: "'Herr Von Muellerhoff', cursive", category: 'Signature', tag: 'Vintage Autograph' },
+  { id: 'homemade-apple', name: 'Homemade Apple', value: "'Homemade Apple', cursive", category: 'Signature', tag: 'Authentic Signature' },
+  { id: 'la-belle', name: 'La Belle Aurore', value: "'La Belle Aurore', cursive", category: 'Signature', tag: 'Poetic Ink' },
+  { id: 'mr-de-haviland', name: 'Mr De Haviland', value: "'Mr De Haviland', cursive", category: 'Signature', tag: 'Slanted Pen' },
+  { id: 'mrs-saint', name: 'Mrs Saint Delafield', value: "'Mrs Saint Delafield', cursive", category: 'Signature', tag: 'Editorial Signature' },
+  { id: 'parisienne', name: 'Parisienne', value: "'Parisienne', cursive", category: 'Signature', tag: 'Parisian Script' },
+  { id: 'pinyon-script', name: 'Pinyon Script', value: "'Pinyon Script', cursive", category: 'Signature', tag: 'Royal Flourish' },
+  { id: 'reenie-beanie', name: 'Reenie Beanie', value: "'Reenie Beanie', cursive", category: 'Signature', tag: 'Artist Sign-Off' },
+  { id: 'sacramento', name: 'Sacramento', value: "'Sacramento', cursive", category: 'Signature', tag: 'Monoline Script' },
+  { id: 'satisfy', name: 'Satisfy', value: "'Satisfy', cursive", category: 'Signature', tag: 'Timeless Brush' },
+  { id: 'tangerine', name: 'Tangerine', value: "'Tangerine', cursive", category: 'Signature', tag: 'Tall Calligraphy' },
 
-  // Editorial Serif (4)
-  { id: 'cormorant', name: 'Cormorant Garamond (Graceful Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
-  { id: 'playfair', name: 'Playfair Display (Editorial Luxury)', value: "'Playfair Display', serif", category: 'Serif' },
-  { id: 'dm-serif', name: 'DM Serif Display (Warm Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
-  { id: 'cinzel', name: 'Cinzel (Classical Roman Elegance)', value: "'Cinzel', serif", category: 'Serif' },
+  // Vogue & High-Fashion Editorial (13)
+  { id: 'bodoni-moda', name: 'Bodoni Moda', value: "'Bodoni Moda', serif", category: 'Vogue', tag: 'High Fashion Magazine' },
+  { id: 'playfair', name: 'Playfair Display', value: "'Playfair Display', serif", category: 'Vogue', tag: 'Luxury Editorial' },
+  { id: 'playfair-sc', name: 'Playfair Display SC', value: "'Playfair Display SC', serif", category: 'Vogue', tag: 'Small Caps Vogue' },
+  { id: 'cormorant', name: 'Cormorant Garamond', value: "'Cormorant Garamond', serif", category: 'Vogue', tag: 'Graceful Serif' },
+  { id: 'cinzel', name: 'Cinzel', value: "'Cinzel', serif", category: 'Vogue', tag: 'Roman Classic' },
+  { id: 'cinzel-dec', name: 'Cinzel Decorative', value: "'Cinzel Decorative', serif", category: 'Vogue', tag: 'Ornate Fashion' },
+  { id: 'italiana', name: 'Italiana', value: "'Italiana', serif", category: 'Vogue', tag: 'Milan Runway' },
+  { id: 'prata', name: 'Prata', value: "'Prata', serif", category: 'Vogue', tag: 'Sharp Contrast Serif' },
+  { id: 'gilda', name: 'Gilda Display', value: "'Gilda Display', serif", category: 'Vogue', tag: 'Minimal Editorial' },
+  { id: 'marcellus', name: 'Marcellus', value: "'Marcellus', serif", category: 'Vogue', tag: 'Chic Classic' },
+  { id: 'fraunces', name: 'Fraunces', value: "'Fraunces', serif", category: 'Vogue', tag: 'Soft Expressive Serif' },
+  { id: 'dm-serif', name: 'DM Serif Display', value: "'DM Serif Display', serif", category: 'Vogue', tag: 'Warm Punchy Serif' },
+  { id: 'poiret', name: 'Poiret One', value: "'Poiret One', sans-serif", category: 'Vogue', tag: '1920s Art Deco Chic' },
 
-  // Clean Sans-Serif (4)
-  { id: 'jakarta', name: 'Plus Jakarta Sans (Modern Geometric)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
-  { id: 'montserrat', name: 'Montserrat (Architectural Clean)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
-  { id: 'outfit', name: 'Outfit (Contemporary Soft)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
-  { id: 'inter', name: 'Inter (Crisp Legibility)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
+  // Retro & Vintage Poster (14)
+  { id: 'abril', name: 'Abril Fatface', value: "'Abril Fatface', serif", category: 'Retro', tag: 'Bold Retro Poster' },
+  { id: 'shrikhand', name: 'Shrikhand', value: "'Shrikhand', cursive", category: 'Retro', tag: '70s Groovy Retro' },
+  { id: 'righteous', name: 'Righteous', value: "'Righteous', sans-serif", category: 'Retro', tag: 'Mid-Century Modern' },
+  { id: 'lobster', name: 'Lobster', value: "'Lobster', cursive", category: 'Retro', tag: '50s Diner Script' },
+  { id: 'pacifico', name: 'Pacifico', value: "'Pacifico', cursive", category: 'Retro', tag: 'Surf Vintage Brush' },
+  { id: 'oleo', name: 'Oleo Script', value: "'Oleo Script', cursive", category: 'Retro', tag: 'Swash Retro Sign' },
+  { id: 'limelight', name: 'Limelight', value: "'Limelight', sans-serif", category: 'Retro', tag: 'Golden Era Cinema' },
+  { id: 'monoton', name: 'Monoton', value: "'Monoton', sans-serif", category: 'Retro', tag: '80s Neon Inline' },
+  { id: 'bungee', name: 'Bungee', value: "'Bungee', sans-serif", category: 'Retro', tag: 'Bold Urban Poster' },
+  { id: 'alfa-slab', name: 'Alfa Slab One', value: "'Alfa Slab One', serif", category: 'Retro', tag: 'Heavy Vintage Slab' },
+  { id: 'yeseva', name: 'Yeseva One', value: "'Yeseva One', serif", category: 'Retro', tag: 'Romantic Vintage' },
+  { id: 'bebas', name: 'Bebas Neue', value: "'Bebas Neue', sans-serif", category: 'Retro', tag: 'Tall Condensed Poster' },
+  { id: 'syne', name: 'Syne', value: "'Syne', sans-serif", category: 'Retro', tag: 'Avant-Garde Display' },
+  { id: 'space-mono', name: 'Space Mono', value: "'Space Mono', monospace", category: 'Retro', tag: 'Typewriter Retro' },
+
+  // Handdrawn & Sketchbook (13)
+  { id: 'amatic', name: 'Amatic SC', value: "'Amatic SC', cursive", category: 'Handdrawn', tag: 'Sketchbook Caps' },
+  { id: 'architects', name: 'Architects Daughter', value: "'Architects Daughter', cursive", category: 'Handdrawn', tag: 'Clean Hand Print' },
+  { id: 'caveat', name: 'Caveat', value: "'Caveat', cursive", category: 'Handdrawn', tag: 'Natural Brush' },
+  { id: 'covered', name: 'Covered By Your Grace', value: "'Covered By Your Grace', cursive", category: 'Handdrawn', tag: 'Felt Pen Note' },
+  { id: 'dancing', name: 'Dancing Script', value: "'Dancing Script', cursive", category: 'Handdrawn', tag: 'Flowing Script' },
+  { id: 'fredoka', name: 'Fredoka', value: "'Fredoka', sans-serif", category: 'Handdrawn', tag: 'Playful Rounded' },
+  { id: 'gloria', name: 'Gloria Hallelujah', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn', tag: 'Marker Handdrawn' },
+  { id: 'indie', name: 'Indie Flower', value: "'Indie Flower', cursive", category: 'Handdrawn', tag: 'Airy Casual Hand' },
+  { id: 'kalam', name: 'Kalam', value: "'Kalam', cursive", category: 'Handdrawn', tag: 'Felt-Tip Ink' },
+  { id: 'patrick', name: 'Patrick Hand', value: "'Patrick Hand', cursive", category: 'Handdrawn', tag: 'Comic Sketch Pen' },
+  { id: 'marker', name: 'Permanent Marker', value: "'Permanent Marker', cursive", category: 'Handdrawn', tag: 'Bold Sharpie' },
+  { id: 'rock-salt', name: 'Rock Salt', value: "'Rock Salt', cursive", category: 'Handdrawn', tag: 'Dry Brush Street' },
+  { id: 'shadows', name: 'Shadows Into Light', value: "'Shadows Into Light', cursive", category: 'Handdrawn', tag: 'Neat Journal Hand' },
+
+  // Clean Sans-Serif (6)
+  { id: 'jakarta', name: 'Plus Jakarta Sans', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif', tag: 'Modern Geometric' },
+  { id: 'montserrat', name: 'Montserrat', value: "'Montserrat', sans-serif", category: 'Sans-Serif', tag: 'Architectural Clean' },
+  { id: 'jost', name: 'Jost', value: "'Jost', sans-serif", category: 'Sans-Serif', tag: 'Futura Minimal' },
+  { id: 'tenor', name: 'Tenor Sans', value: "'Tenor Sans', sans-serif", category: 'Sans-Serif', tag: 'Editorial Clean' },
+  { id: 'outfit', name: 'Outfit', value: "'Outfit', sans-serif", category: 'Sans-Serif', tag: 'Contemporary Soft' },
+  { id: 'inter', name: 'Inter', value: "'Inter', sans-serif", category: 'Sans-Serif', tag: 'Crisp Legibility' }
 ];
 
 export const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';

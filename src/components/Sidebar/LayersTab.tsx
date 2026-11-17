@@ -1,5 +1,7 @@
 import React, { useRef } from 'react';
-import { AVAILABLE_FONTS, SAMPLE_IMAGES } from '../../constants/calendarPresets';
+import { SAMPLE_IMAGES } from '../../constants/calendarPresets';
+import { FontPicker } from '../common/FontPicker';
+import { ColorPickerWithEyedropper } from '../common/ColorPickerWithEyedropper';
 import {
   CanvasLayer,
   ColorLayer,
@@ -11,6 +13,7 @@ import {
   ArrowDown,
   ArrowUp,
   Calendar,
+  Crop,
   Eye,
   EyeOff,
   Image as ImageIcon,
@@ -26,9 +29,14 @@ import {
   ZoomOut,
 } from 'lucide-react';
 
+export type CropTarget =
+  | { kind: 'background' }
+  | { kind: 'image'; layerId: string; url: string; name: string };
+
 interface LayersTabProps {
   config: PosterConfig;
   onChangeConfig: (updater: (prev: PosterConfig) => PosterConfig) => void;
+  onRequestCrop?: (target: CropTarget) => void;
 }
 
 const QUICK_COLOR_SWATCHES = [
@@ -42,7 +50,11 @@ const QUICK_COLOR_SWATCHES = [
   { label: 'Gold', color: '#D4AF37' },
 ];
 
-export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) => {
+export const LayersTab: React.FC<LayersTabProps> = ({
+  config,
+  onChangeConfig,
+  onRequestCrop,
+}) => {
   const imageInputRef = useRef<HTMLInputElement>(null);
 
   const layers = config.layers || [];
@@ -226,30 +238,6 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
         activeLayerId: restored.id,
       };
     });
-  };
-
-  const renderFontOptions = () => {
-    const categories: Array<'Retro' | 'Handdrawn' | 'Serif' | 'Sans-Serif'> = [
-      'Retro',
-      'Handdrawn',
-      'Serif',
-      'Sans-Serif',
-    ];
-    const catLabels: Record<string, string> = {
-      Retro: 'Retro & Vintage Display',
-      Handdrawn: 'Handdrawn & Handwritten',
-      Serif: 'Editorial Serif',
-      'Sans-Serif': 'Clean Sans-Serif',
-    };
-    return categories.map((cat) => (
-      <optgroup key={cat} label={catLabels[cat]}>
-        {AVAILABLE_FONTS.filter((f) => f.category === cat).map((f) => (
-          <option key={f.id} value={f.value}>
-            {f.name}
-          </option>
-        ))}
-      </optgroup>
-    ));
   };
 
   const layersTopToBottom = [...layers].reverse();
@@ -583,6 +571,17 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
                 }
                 className="w-full accent-amber-500 disabled:opacity-40"
               />
+              {config.imageUrl && onRequestCrop && (
+                <button
+                  type="button"
+                  disabled={selectedLayer.locked}
+                  onClick={() => onRequestCrop({ kind: 'background' })}
+                  className="w-full py-2 px-3 rounded-xl bg-neutral-900 hover:bg-amber-500/15 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 hover:text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                >
+                  <Crop className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Crop Base Background Photo</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -636,28 +635,24 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
               </div>
 
               {/* Color Pickers */}
-              <div className="flex items-center gap-3">
-                <div className="flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
                   <span className="text-[11px] text-neutral-300">
-                    {selectedLayer.fillType === 'gradient' ? 'Start' : 'Color'}
+                    {selectedLayer.fillType === 'gradient' ? 'Start Color' : 'Fill Color'}
                   </span>
-                  <input
-                    type="color"
+                  <ColorPickerWithEyedropper
                     value={selectedLayer.color}
-                    onChange={(e) => updateLayer(selectedLayer.id, { color: e.target.value })}
-                    className="w-7 h-6 rounded bg-transparent border-0 cursor-pointer"
+                    onChange={(hex) => updateLayer(selectedLayer.id, { color: hex })}
+                    showHexText
                   />
                 </div>
                 {selectedLayer.fillType === 'gradient' && (
-                  <div className="flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
-                    <span className="text-[11px] text-neutral-300">End</span>
-                    <input
-                      type="color"
+                  <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
+                    <span className="text-[11px] text-neutral-300">Gradient End</span>
+                    <ColorPickerWithEyedropper
                       value={selectedLayer.gradientEnd}
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, { gradientEnd: e.target.value })
-                      }
-                      className="w-7 h-6 rounded bg-transparent border-0 cursor-pointer"
+                      onChange={(hex) => updateLayer(selectedLayer.id, { gradientEnd: hex })}
+                      showHexText
                     />
                   </div>
                 )}
@@ -843,6 +838,24 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
                   />
                 </div>
               </div>
+              {onRequestCrop && (
+                <button
+                  type="button"
+                  disabled={selectedLayer.locked}
+                  onClick={() =>
+                    onRequestCrop({
+                      kind: 'image',
+                      layerId: selectedLayer.id,
+                      url: selectedLayer.url,
+                      name: selectedLayer.name,
+                    })
+                  }
+                  className="w-full py-2 px-3 rounded-xl bg-neutral-900 hover:bg-amber-500/15 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 hover:text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-40"
+                >
+                  <Crop className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Crop Layer Image</span>
+                </button>
+              )}
             </div>
           )}
 
@@ -861,55 +874,47 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] text-neutral-400 mb-1">
-                  Font Family (Retro, Handdrawn &amp; Studio)
-                </label>
-                <select
-                  value={selectedLayer.fontFamily}
-                  onChange={(e) =>
-                    updateLayer(selectedLayer.id, { fontFamily: e.target.value })
-                  }
-                  style={{ fontFamily: selectedLayer.fontFamily }}
-                  className="w-full bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs rounded-lg p-2 outline-none focus:border-amber-500"
-                >
-                  {renderFontOptions()}
-                </select>
-              </div>
+              <FontPicker
+                label="Font Family (Signature, Vogue, Retro & Handdrawn)"
+                value={selectedLayer.fontFamily}
+                disabled={selectedLayer.locked}
+                onChange={(fontValue) =>
+                  updateLayer(selectedLayer.id, { fontFamily: fontValue })
+                }
+              />
 
               {/* Colors & Box Fill */}
-              <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1.5">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
                   <span className="text-[11px] text-neutral-300">Text Color</span>
-                  <input
-                    type="color"
+                  <ColorPickerWithEyedropper
                     value={selectedLayer.color}
-                    onChange={(e) => updateLayer(selectedLayer.id, { color: e.target.value })}
-                    className="w-6 h-6 rounded bg-transparent border-0 cursor-pointer"
+                    disabled={selectedLayer.locked}
+                    onChange={(hex) => updateLayer(selectedLayer.id, { color: hex })}
+                    showHexText
                   />
                 </div>
-                <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1.5">
+                <div className="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5">
                   <span className="text-[11px] text-neutral-300">Backdrop</span>
                   <div className="flex items-center gap-1">
-                    <input
-                      type="color"
+                    <ColorPickerWithEyedropper
                       value={
                         selectedLayer.bgColor === 'transparent'
                           ? '#000000'
                           : selectedLayer.bgColor
                       }
-                      onChange={(e) =>
-                        updateLayer(selectedLayer.id, { bgColor: e.target.value })
-                      }
-                      className="w-6 h-6 rounded bg-transparent border-0 cursor-pointer"
+                      fallbackHex="#000000"
+                      disabled={selectedLayer.locked}
+                      onChange={(hex) => updateLayer(selectedLayer.id, { bgColor: hex })}
                     />
                     {selectedLayer.bgColor !== 'transparent' && (
                       <button
+                        type="button"
                         onClick={() =>
                           updateLayer(selectedLayer.id, { bgColor: 'transparent' })
                         }
                         title="Clear Backdrop"
-                        className="text-[10px] text-neutral-400 hover:text-amber-300 px-1"
+                        className="text-[10px] text-neutral-400 hover:text-amber-300 px-1.5 py-0.5 rounded bg-neutral-800"
                       >
                         ✕
                       </button>
@@ -996,8 +1001,8 @@ export const LayersTab: React.FC<LayersTabProps> = ({ config, onChangeConfig }) 
                   </div>
                   <input
                     type="range"
-                    min="12"
-                    max="96"
+                    min="10"
+                    max="160"
                     value={selectedLayer.fontSizePx}
                     disabled={selectedLayer.locked}
                     onChange={(e) =>

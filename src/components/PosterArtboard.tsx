@@ -9,16 +9,21 @@ import {
 } from '../types/calendar';
 import { getMonthCalendarData, MonthData } from '../utils/calendarEngine';
 
+import type { CropTarget } from './Sidebar/LayersTab';
+
 interface PosterArtboardProps {
   config: PosterConfig;
   size: PosterSize;
   onChangeConfig?: (updater: (prev: PosterConfig) => PosterConfig) => void;
+  onRequestCrop?: (target: CropTarget) => void;
+  isPlacingText?: boolean;
+  onPlaceTextAt?: (xPct: number, yPct: number) => void;
 }
 
 type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
 export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
-  ({ config, size, onChangeConfig }, ref) => {
+  ({ config, size, onChangeConfig, onRequestCrop, isPlacingText, onPlaceTextAt }, ref) => {
     const isLandscape = config.orientation === 'landscape';
     const isSquare = config.orientation === 'square';
 
@@ -47,6 +52,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     const [frameDims, setFrameDims] = useState({ width: 560, height: 260 });
     const [isResizing, setIsResizing] = useState(false);
     const [dragTarget, setDragTarget] = useState<string | null>(null);
+    const [editingTextId, setEditingTextId] = useState<string | null>(null);
 
     const layersList = config.layers || [];
     const calendarLayer = layersList.find((l) => l.type === 'calendar');
@@ -409,7 +415,9 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     const startDragPositionedLayer =
       (layer: ImageLayer | TextLayer | ColorLayer) => (e: React.PointerEvent) => {
         if (!onChangeConfig || e.button !== 0 || layer.locked) return;
-        if ((e.target as HTMLElement).closest('.no-export-btn')) return;
+        if ((e.target as HTMLElement).closest('.no-export-btn, .text-resize-handle, textarea')) {
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
 
@@ -439,6 +447,63 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
         const handleUp = () => {
           setDragTarget(null);
+          window.removeEventListener('pointermove', handleMove);
+          window.removeEventListener('pointerup', handleUp);
+        };
+
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('pointerup', handleUp);
+      };
+
+    // 2b. Direct Corner/Edge Resize for Canvas Text Layers (Corners -> fontSizePx, Sides -> widthPct)
+    const startResizeTextLayer =
+      (layer: TextLayer, dir: 'nw' | 'ne' | 'sw' | 'se' | 'w' | 'e') =>
+      (e: React.PointerEvent) => {
+        if (!onChangeConfig || e.button !== 0 || layer.locked) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const artRect = artboardLocalRef.current?.getBoundingClientRect();
+        const artW = Math.max(200, artRect?.width || 560);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const initFontSize = layer.fontSizePx;
+        const initWidthPct = layer.widthPct;
+
+        setIsResizing(true);
+        onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
+
+        const handleMove = (mv: PointerEvent) => {
+          const dx = mv.clientX - startX;
+          const dy = mv.clientY - startY;
+
+          if (dir === 'w' || dir === 'e') {
+            const signedDx = dir === 'e' ? dx : -dx;
+            const deltaW = (signedDx / artW) * 200;
+            const nextWidth = Math.round(Math.max(12, Math.min(100, initWidthPct + deltaW)));
+            onChangeConfig((prev) => ({
+              ...prev,
+              layers: prev.layers.map((l) =>
+                l.id === layer.id ? ({ ...l, widthPct: nextWidth } as CanvasLayer) : l
+              ),
+            }));
+          } else {
+            const signedDx = dir.includes('e') ? dx : -dx;
+            const signedDy = dir.includes('s') ? dy : -dy;
+            const normScale = 560 / artW;
+            const fontDelta = (signedDx * 0.55 + signedDy * 0.55) * normScale * 0.45;
+            const nextFontSize = Math.round(Math.max(10, Math.min(160, initFontSize + fontDelta)));
+            onChangeConfig((prev) => ({
+              ...prev,
+              layers: prev.layers.map((l) =>
+                l.id === layer.id ? ({ ...l, fontSizePx: nextFontSize } as CanvasLayer) : l
+              ),
+            }));
+          }
+        };
+
+        const handleUp = () => {
+          setIsResizing(false);
           window.removeEventListener('pointermove', handleMove);
           window.removeEventListener('pointerup', handleUp);
         };
@@ -881,6 +946,26 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
               <span className="w-px h-3 bg-neutral-700 mx-0.5" />
             </>
           )}
+          {layer.type === 'image' && onRequestCrop && (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestCrop({
+                    kind: 'image',
+                    layerId: layer.id,
+                    url: layer.url,
+                    name: layer.name,
+                  })
+                }
+                title="Crop Layer Image"
+                className="no-export-btn px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-semibold leading-none"
+              >
+                ✂ Crop
+              </button>
+              <span className="w-px h-3 bg-neutral-700 mx-0.5" />
+            </>
+          )}
           <button
             type="button"
             disabled={index === layersList.length - 1}
@@ -1108,9 +1193,10 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             );
           }
 
-          // 4. TEXT LAYER (EDITABLE, RETRO/HANDDRAWN FONTS, DRAGGABLE, ROTATABLE, LOCKABLE)
+          // 4. TEXT LAYER (EDITABLE, RESIZABLE HANDLES, FONTS, DRAGGABLE, ROTATABLE, LOCKABLE)
           if (layer.type === 'text') {
             const isActive = config.activeLayerId === layer.id;
+            const isEditingInline = editingTextId === layer.id && !layer.locked;
             const scaledFontPx =
               Math.round(layer.fontSizePx * (artboardWidthApprox / 560) * 10) / 10;
             const letterSpacingCss =
@@ -1126,6 +1212,12 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
               <div
                 key={layer.id}
                 onPointerDown={startDragPositionedLayer(layer)}
+                onDoubleClick={(e) => {
+                  if (!onChangeConfig || layer.locked) return;
+                  e.stopPropagation();
+                  setEditingTextId(layer.id);
+                  onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
+                }}
                 style={{
                   left: `${layer.x}%`,
                   top: `${layer.y}%`,
@@ -1136,7 +1228,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                   pointerEvents: layer.locked ? 'none' : 'auto',
                 }}
                 className={`group/layer absolute select-none ${
-                  onChangeConfig && !layer.locked ? 'cursor-move' : ''
+                  onChangeConfig && !layer.locked && !isEditingInline ? 'cursor-move' : ''
                 }`}
               >
                 <div
@@ -1148,27 +1240,69 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                     borderRadius: `${layer.borderRadius}px`,
                   }}
                   className={`relative w-full px-3 py-1.5 ${
-                    dragTarget === layer.id ? 'transition-none' : 'transition-transform duration-100'
+                    dragTarget === layer.id || isResizing
+                      ? 'transition-none'
+                      : 'transition-transform duration-100'
                   }`}
                 >
-                  <div
-                    className="whitespace-pre-wrap break-words leading-tight"
-                    style={{
-                      fontFamily: layer.fontFamily,
-                      fontSize: `${scaledFontPx}px`,
-                      color: layer.color,
-                      fontWeight: layer.fontWeight === 'bold' ? 700 : 400,
-                      fontStyle: layer.italic ? 'italic' : 'normal',
-                      textTransform: layer.uppercase ? 'uppercase' : 'none',
-                      textAlign: layer.textAlign,
-                      letterSpacing: letterSpacingCss,
-                      textShadow: layer.shadowEnabled
-                        ? '0 2px 6px rgba(0,0,0,0.75), 0 0 12px rgba(0,0,0,0.4)'
-                        : 'none',
-                    }}
-                  >
-                    {layer.text || ' '}
-                  </div>
+                  {isEditingInline && onChangeConfig ? (
+                    <textarea
+                      autoFocus
+                      rows={Math.max(1, (layer.text || '').split('\n').length)}
+                      value={layer.text}
+                      onChange={(e) =>
+                        onChangeConfig((prev) => ({
+                          ...prev,
+                          layers: prev.layers.map((l) =>
+                            l.id === layer.id
+                              ? ({ ...l, text: e.target.value } as CanvasLayer)
+                              : l
+                          ),
+                        }))
+                      }
+                      onBlur={() => setEditingTextId(null)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.stopPropagation();
+                          setEditingTextId(null);
+                        }
+                      }}
+                      className="no-export-btn w-full bg-transparent outline-none resize-none overflow-hidden leading-tight border border-amber-400/70 rounded px-1"
+                      style={{
+                        fontFamily: layer.fontFamily,
+                        fontSize: `${scaledFontPx}px`,
+                        color: layer.color,
+                        fontWeight: layer.fontWeight === 'bold' ? 700 : 400,
+                        fontStyle: layer.italic ? 'italic' : 'normal',
+                        textTransform: layer.uppercase ? 'uppercase' : 'none',
+                        textAlign: layer.textAlign,
+                        letterSpacing: letterSpacingCss,
+                        textShadow: layer.shadowEnabled
+                          ? '0 2px 6px rgba(0,0,0,0.75), 0 0 12px rgba(0,0,0,0.4)'
+                          : 'none',
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="whitespace-pre-wrap break-words leading-tight"
+                      style={{
+                        fontFamily: layer.fontFamily,
+                        fontSize: `${scaledFontPx}px`,
+                        color: layer.color,
+                        fontWeight: layer.fontWeight === 'bold' ? 700 : 400,
+                        fontStyle: layer.italic ? 'italic' : 'normal',
+                        textTransform: layer.uppercase ? 'uppercase' : 'none',
+                        textAlign: layer.textAlign,
+                        letterSpacing: letterSpacingCss,
+                        textShadow: layer.shadowEnabled
+                          ? '0 2px 6px rgba(0,0,0,0.75), 0 0 12px rgba(0,0,0,0.4)'
+                          : 'none',
+                      }}
+                    >
+                      {layer.text || ' '}
+                    </div>
+                  )}
+
                   {onChangeConfig && !layer.locked && (
                     <div
                       className={`no-export pointer-events-none absolute inset-0 border-2 border-dashed transition-opacity ${
@@ -1177,10 +1311,66 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                           : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
                       }`}
                       style={{ borderRadius: `${layer.borderRadius}px` }}
-                    />
+                    >
+                      {isActive && !isEditingInline && (
+                        <>
+                          {/* 4 Corner Handles for Direct Font Size Scaling */}
+                          <button
+                            type="button"
+                            aria-label="Resize text size top-left"
+                            onPointerDown={startResizeTextLayer(layer, 'nw')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize text size top-right"
+                            onPointerDown={startResizeTextLayer(layer, 'ne')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize text size bottom-left"
+                            onPointerDown={startResizeTextLayer(layer, 'sw')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize text size bottom-right"
+                            onPointerDown={startResizeTextLayer(layer, 'se')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                          />
+                          {/* 2 Side Handles for Wrapping Width */}
+                          <button
+                            type="button"
+                            aria-label="Resize text box width left"
+                            onPointerDown={startResizeTextLayer(layer, 'w')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute top-1/2 -left-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"
+                          >
+                            <span className="w-1 h-5 rounded-full bg-amber-400 shadow" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Resize text box width right"
+                            onPointerDown={startResizeTextLayer(layer, 'e')}
+                            style={{ touchAction: 'none' }}
+                            className="text-resize-handle pointer-events-auto absolute top-1/2 -right-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"
+                          >
+                            <span className="w-1 h-5 rounded-full bg-amber-400 shadow" />
+                          </button>
+                          <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-neutral-950/90 border border-neutral-800 text-[9px] text-amber-300 font-mono whitespace-nowrap shadow">
+                            {layer.fontSizePx}px · Double-click to edit
+                          </span>
+                        </>
+                      )}
+                    </div>
                   )}
                 </div>
-                {renderFloatingToolbar(layer, index, true)}
+                {!isEditingInline && renderFloatingToolbar(layer, index, true)}
               </div>
             );
           }
@@ -1382,6 +1572,40 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             >
               +
             </button>
+            {onRequestCrop && (
+              <>
+                <span className="w-px h-3 bg-neutral-700 mx-0.5" />
+                <button
+                  type="button"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => onRequestCrop({ kind: 'background' })}
+                  title="Crop Base Background Photo"
+                  className="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-semibold leading-none"
+                >
+                  ✂ Crop
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* CLICK-TO-PLACE TEXT OVERLAY (.no-export) */}
+        {isPlacingText && onPlaceTextAt && (
+          <div
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const rect = artboardLocalRef.current?.getBoundingClientRect();
+              if (!rect || rect.width <= 0 || rect.height <= 0) return;
+              const xPct = Math.round(Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+              const yPct = Math.round(Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+              onPlaceTextAt(xPct, yPct);
+            }}
+            className="no-export absolute inset-0 z-[90] cursor-crosshair bg-amber-500/10 border-2 border-dashed border-amber-400 flex items-start justify-center pt-4"
+          >
+            <span className="px-3.5 py-1.5 rounded-full bg-neutral-950/90 border border-amber-500/70 text-amber-300 text-xs font-semibold shadow-2xl">
+              Click anywhere on poster to place text layer
+            </span>
           </div>
         )}
       </div>

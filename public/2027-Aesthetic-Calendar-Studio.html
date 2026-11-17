@@ -17,7 +17,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Amatic+SC:wght@400;700&family=Bebas+Neue&family=Bungee&family=Caveat:wght@400;600;700&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@400;600;700&family=Fredoka:wght@400;500;600;700&family=Gloria+Hallelujah&family=Indie+Flower&family=Inter:wght@300;400;500;600;700&family=Kalam:wght@400;700&family=Lobster&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=Pacifico&family=Patrick+Hand&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Righteous&family=Rock+Salt&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Shrikhand&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Yeseva+One&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alex+Brush&family=Alfa+Slab+One&family=Allura&family=Amatic+SC:wght@400;700&family=Architects+Daughter&family=Bebas+Neue&family=Bodoni+Moda:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Bungee&family=Caveat:wght@400;600;700&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Covered+By+Your+Grace&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@400;600;700&family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Fredoka:wght@400;500;600;700&family=Gilda+Display&family=Gloria+Hallelujah&family=Great+Vibes&family=Herr+Von+Muellerhoff&family=Homemade+Apple&family=Indie+Flower&family=Inter:wght@300;400;500;600;700&family=Italiana&family=Jost:wght@300;400;500;600;700&family=Kalam:wght@400;700&family=La+Belle+Aurore&family=Limelight&family=Lobster&family=Marcellus&family=Monoton&family=Montserrat:wght@300;400;500;600;700;800&family=Mr+De+Haviland&family=Mrs+Saint+Delafield&family=Oleo+Script:wght@400;700&family=Outfit:wght@300;400;500;600;700&family=Pacifico&family=Parisienne&family=Patrick+Hand&family=Permanent+Marker&family=Pinyon+Script&family=Playfair+Display+SC:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poiret+One&family=Prata&family=Reenie+Beanie&family=Righteous&family=Rock+Salt&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Shrikhand&family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&family=Tangerine:wght@400;700&family=Tenor+Sans&family=Yeseva+One&display=swap" rel="stylesheet" crossorigin="anonymous">
   <!-- Tailwind CSS & Libraries via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -253,6 +253,9 @@
               </div>
             </div>
             <input type="range" id="rng-insp-bg-zoom" min="0.3" max="4.0" step="0.05" value="1" oninput="window.setBgTransform('scale', parseFloat(this.value))" class="w-full" />
+            <button type="button" onclick="window.openCropModal('background')" class="w-full py-1.5 px-2.5 rounded-lg bg-neutral-900 hover:bg-amber-500/15 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 hover:text-amber-300 text-[11px] font-semibold flex items-center justify-center gap-1.5">
+              <span>✂</span><span>Crop Base Background Photo</span>
+            </button>
           </div>
 
           <div id="insp-color" class="hidden space-y-2.5 pt-1 border-t border-neutral-800/80">
@@ -267,11 +270,17 @@
             <div class="flex items-center gap-2">
               <div class="flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
                 <span class="text-[11px] text-neutral-300">Color</span>
-                <input type="color" id="inp-col-start" value="#FAF7F2" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                <div class="flex items-center gap-1">
+                  <input type="color" id="inp-col-start" value="#FAF7F2" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                  <button type="button" onclick="window.openEyedropper('inp-col-start')" title="Pick color from screen/canvas" class="p-1 rounded bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-[11px] leading-none">💧</button>
+                </div>
               </div>
               <div id="wrap-col-end" class="hidden flex-1 flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
                 <span class="text-[11px] text-neutral-300">End</span>
-                <input type="color" id="inp-col-end" value="#E5DDD0" oninput="window.setSelectedLayerProp('gradientEnd', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                <div class="flex items-center gap-1">
+                  <input type="color" id="inp-col-end" value="#E5DDD0" oninput="window.setSelectedLayerProp('gradientEnd', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                  <button type="button" onclick="window.openEyedropper('inp-col-end')" title="Pick color from screen/canvas" class="p-1 rounded bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-[11px] leading-none">💧</button>
+                </div>
               </div>
             </div>
             <div id="wrap-col-angle" class="hidden">
@@ -314,27 +323,34 @@
                 <input type="range" id="rng-layer-radius" min="0" max="40" step="2" value="8" oninput="window.setSelectedLayerProp('borderRadius', parseInt(this.value))" class="w-full" />
               </div>
             </div>
+            <button type="button" onclick="window.openCropModal('image', state.activeLayerId)" class="w-full py-1.5 px-2.5 rounded-lg bg-neutral-900 hover:bg-amber-500/15 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 hover:text-amber-300 text-[11px] font-semibold flex items-center justify-center gap-1.5">
+              <span>✂</span><span>Crop Layer Image</span>
+            </button>
           </div>
 
           <div id="insp-text" class="hidden space-y-2.5 pt-1 border-t border-neutral-800/80">
             <div>
-              <label class="block text-[10px] text-neutral-400 mb-1">Text Content</label>
+              <label class="block text-[10px] text-neutral-400 mb-1">Text Content (Double-click canvas text to edit inline)</label>
               <textarea id="inp-text-body" rows="2" oninput="window.setSelectedLayerProp('text', this.value)" class="w-full bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs rounded-lg p-2 outline-none"></textarea>
             </div>
             <div>
-              <label class="block text-[10px] text-neutral-400 mb-1">Font Family (Retro, Handdrawn &amp; Studio)</label>
-              <select id="sel-text-font" onchange="window.setSelectedLayerProp('fontFamily', this.value)" class="w-full bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+              <label class="block text-[10px] text-neutral-400 mb-1">Font Family (Signature, Vogue, Retro &amp; Handdrawn)</label>
+              <div id="fp-text-layer"></div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div class="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
                 <span class="text-[11px] text-neutral-300">Color</span>
-                <input type="color" id="inp-text-color" value="#FFFFFF" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                <div class="flex items-center gap-1">
+                  <input type="color" id="inp-text-color" value="#FFFFFF" oninput="window.setSelectedLayerProp('color', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
+                  <button type="button" onclick="window.openEyedropper('inp-text-color')" title="Eyedropper" class="p-1 rounded bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-[11px] leading-none">💧</button>
+                </div>
               </div>
               <div class="flex items-center justify-between bg-neutral-900 border border-neutral-800 rounded-lg px-2 py-1">
                 <span class="text-[11px] text-neutral-300">Box</span>
                 <div class="flex items-center gap-1">
                   <input type="color" id="inp-text-bg" value="#000000" oninput="window.setSelectedLayerProp('bgColor', this.value)" class="w-6 h-6 rounded bg-transparent border-0 cursor-pointer" />
-                  <button onclick="window.setSelectedLayerProp('bgColor', 'transparent')" class="text-[10px] text-neutral-400 hover:text-amber-300">✕</button>
+                  <button type="button" onclick="window.openEyedropper('inp-text-bg')" title="Eyedropper" class="p-1 rounded bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-[11px] leading-none">💧</button>
+                  <button type="button" onclick="window.setSelectedLayerProp('bgColor', 'transparent')" class="text-[10px] text-neutral-400 hover:text-amber-300">✕</button>
                 </div>
               </div>
             </div>
@@ -344,10 +360,14 @@
               <button onclick="window.toggleTextProp('uppercase')" id="btn-txt-caps" class="px-2 py-1 rounded text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-400">AA</button>
               <button onclick="window.toggleTextProp('shadow')" id="btn-txt-shadow" class="px-2 py-1 rounded text-[11px] font-semibold border bg-amber-500/20 border-amber-500 text-amber-300">Shadow</button>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-3 gap-2">
               <div>
-                <div class="flex justify-between text-[10px] text-neutral-400"><span>Size</span><span id="lbl-text-size" class="font-mono">34px</span></div>
-                <input type="range" id="rng-text-size" min="12" max="96" value="34" oninput="window.setSelectedLayerProp('fontSizePx', parseInt(this.value))" class="w-full" />
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Size</span><span id="lbl-text-size" class="font-mono">42px</span></div>
+                <input type="range" id="rng-text-size" min="10" max="160" value="42" oninput="window.setSelectedLayerProp('fontSizePx', parseInt(this.value))" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[10px] text-neutral-400"><span>Width</span><span id="lbl-text-width" class="font-mono">60%</span></div>
+                <input type="range" id="rng-text-width" min="12" max="100" value="60" oninput="window.setSelectedLayerProp('widthPct', parseInt(this.value))" class="w-full" />
               </div>
               <div>
                 <div class="flex justify-between text-[10px] text-neutral-400"><span>Rotate</span><span id="lbl-text-rot" class="font-mono">0°</span></div>
@@ -459,9 +479,12 @@
             Base Background Artwork
           </label>
           <input type="file" id="photo-upload" accept="image/*" onchange="window.handlePhotoUpload(event)" class="hidden" />
-          <div class="flex gap-2">
+          <div class="flex gap-1.5">
             <button onclick="document.getElementById('photo-upload').click()" class="flex-1 py-2.5 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10 text-amber-300 text-xs font-semibold transition-all">
               Upload Background Photo
+            </button>
+            <button type="button" onclick="window.openCropModal('background')" class="px-3 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 hover:border-amber-500/60 hover:text-amber-300 text-neutral-200 text-xs font-semibold" title="Crop Base Background Photo">
+              ✂ Crop
             </button>
             <button onclick="window.addColorLayer(true); window.switchTab('layers');" class="px-3 py-2.5 rounded-xl border border-neutral-700 bg-neutral-800 hover:bg-neutral-750 text-neutral-200 text-xs font-semibold" title="Use Solid or Gradient Color instead of photo">
               + Color BG
@@ -521,45 +544,63 @@
       <!-- Tab Content: Fonts & Granular Colors -->
       <div id="tab-colors" class="hidden p-4 space-y-4">
         <div class="p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2.5">
-          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Typography (32 Fonts)</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Typography (60 Fonts)</label>
           <div>
             <label class="block text-[11px] text-neutral-400 mb-1">Heading &amp; Month Font</label>
-            <select id="sel-cal-font-heading" onchange="window.setCalendarFonts()" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+            <div id="fp-cal-heading"></div>
           </div>
           <div>
             <label class="block text-[11px] text-neutral-400 mb-1">Dates &amp; Body Font</label>
-            <select id="sel-cal-font-body" onchange="window.setCalendarFonts()" class="w-full bg-neutral-800 border border-neutral-700 text-neutral-200 text-xs rounded-lg p-2 outline-none font-picker-select"></select>
+            <div id="fp-cal-body"></div>
           </div>
         </div>
 
         <label class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1">
-          Custom Element Color Pickers
+          Custom Element Color Pickers (with Eyedropper)
         </label>
         
         <div class="space-y-2 p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl">
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Month Names</span>
-            <input type="color" id="col-month" value="#FFFFFF" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-month" value="#FFFFFF" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-month')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Weekday Headers</span>
-            <input type="color" id="col-weekday" value="#E4E4E7" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-weekday" value="#E4E4E7" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-weekday')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Weekday Day Numbers</span>
-            <input type="color" id="col-day" value="#FFFFFF" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-day" value="#FFFFFF" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-day')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Weekend Numbers</span>
-            <input type="color" id="col-weekend" value="#FBBF24" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-weekend" value="#FBBF24" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-weekend')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Main Title &amp; Year Badge</span>
-            <input type="color" id="col-title" value="#F5F5F5" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-title" value="#F5F5F5" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-title')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-neutral-300">Canvas Background Color</span>
-            <input type="color" id="col-bg" value="#18181B" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="color" id="col-bg" value="#18181B" onchange="window.updateColors()" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+              <button type="button" onclick="window.openEyedropper('col-bg')" title="Eyedropper" class="p-1.5 rounded-lg bg-neutral-800 hover:bg-amber-500/20 border border-neutral-700 text-neutral-300 hover:text-amber-300 text-xs leading-none">💧</button>
+            </div>
           </div>
         </div>
       </div>
@@ -567,6 +608,13 @@
 
     <!-- Artboard Preview -->
     <main class="flex-1 bg-neutral-950 flex flex-col items-center justify-center p-4 sm:p-8 overflow-auto">
+      <div class="sticky top-2 z-10 flex flex-wrap items-center justify-center gap-2 bg-neutral-900/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-neutral-800 text-xs text-neutral-300 shadow-xl mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="text-amber-400 font-mono">300 DPI Print Ready</span>
+        <span class="w-px h-3.5 bg-neutral-700"></span>
+        <button type="button" onclick="window.addTextLayer()" class="px-2 py-0.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-[11px] font-semibold">T + Text</button>
+        <button type="button" id="btn-place-text" onclick="window.togglePlaceTextMode()" class="px-2 py-0.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-semibold">⊕ Place on Canvas</button>
+      </div>
       <div class="w-full max-w-xl xl:max-w-2xl my-auto">
         <!-- Canvas with Aspect Ratio 3:4 -->
         <div id="artboard" class="poster-shadow group/artboard relative w-full overflow-hidden select-none transition-all duration-300" style="aspect-ratio: 18/24; background-color: #18181B;">
@@ -578,12 +626,19 @@
             <img id="poster-img" crossorigin="anonymous" draggable="false" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
           </div>
 
-          <!-- Floating BG Zoom Pill (Excluded from Export) -->
+          <!-- Floating BG Zoom + Crop Pill (Excluded from Export) -->
           <div id="pill-bg-controls" class="no-export absolute top-2.5 left-2.5 z-50 flex items-center gap-1 bg-neutral-950/85 backdrop-blur-md border border-neutral-700/80 rounded-lg px-1.5 py-1 shadow-xl opacity-0 group-hover/artboard:opacity-100 transition-opacity" onpointerdown="event.stopPropagation()">
             <span class="text-[9px] uppercase tracking-wider text-neutral-400 font-semibold px-1">BG</span>
             <button type="button" onclick="window.nudgeBgZoom(-0.15)" title="Zoom Out Background" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none">−</button>
             <button type="button" id="pill-bg-zoom" onclick="window.resetBgTransform()" title="Reset Background Zoom & Pan" class="px-1.5 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-[10px] font-mono leading-none">100%</button>
             <button type="button" onclick="window.nudgeBgZoom(0.15)" title="Zoom In Background" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-bold leading-none">+</button>
+            <span class="w-px h-3 bg-neutral-700 mx-0.5"></span>
+            <button type="button" onclick="window.openCropModal('background')" title="Crop Background Photo" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-semibold leading-none">✂ Crop</button>
+          </div>
+
+          <!-- Click-to-Place Text Overlay -->
+          <div id="place-text-overlay" onpointerdown="window.placeTextFromOverlay(event)" class="no-export hidden absolute inset-0 z-[90] cursor-crosshair bg-amber-500/10 border-2 border-dashed border-amber-400 flex items-start justify-center pt-4">
+            <span class="px-3.5 py-1.5 rounded-full bg-neutral-950/90 border border-amber-500/70 text-amber-300 text-xs font-semibold shadow-2xl">Click anywhere on poster to place text layer</span>
           </div>
 
           <!-- Unified Overlay Layers Host (Color, Image, Text rendered in zIndex stack order) -->
@@ -635,6 +690,68 @@
     </main>
   </div>
 
+  <!-- Interactive Image Crop Modal -->
+  <div id="crop-modal" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-neutral-900 border border-neutral-700 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-neutral-800 bg-neutral-950/60">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400">✂</span>
+          <h3 id="crop-modal-title" class="text-sm font-bold text-neutral-100">Crop Image</h3>
+          <span id="crop-dim-badge" class="text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full"></span>
+        </div>
+        <button type="button" onclick="window.closeCropModal()" class="px-2 py-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-100">✕</button>
+      </div>
+      <div id="crop-ratio-bar" class="px-5 py-2 border-b border-neutral-800 flex flex-wrap items-center gap-1.5 bg-neutral-950/30">
+        <span class="text-[11px] text-neutral-400 mr-1">Crop Ratio:</span>
+        <button type="button" data-ratio="free" onclick="window.setCropRatio(null)" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-amber-500/20 border-amber-500/60 text-amber-300">Free Crop</button>
+        <button type="button" data-ratio="poster" onclick="window.setCropRatio('poster')" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-300">Match Poster</button>
+        <button type="button" data-ratio="1" onclick="window.setCropRatio(1)" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-300">1:1 Square</button>
+        <button type="button" data-ratio="0.75" onclick="window.setCropRatio(0.75)" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-300">3:4 Portrait</button>
+        <button type="button" data-ratio="0.8" onclick="window.setCropRatio(0.8)" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-300">4:5 Portrait</button>
+        <button type="button" data-ratio="1.7777" onclick="window.setCropRatio(16/9)" class="crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-300">16:9 Wide</button>
+        <button type="button" onclick="window.resetCropBox()" class="ml-auto px-2.5 py-1 rounded-lg text-[11px] text-neutral-300 hover:text-amber-300 bg-neutral-900 border border-neutral-800">Reset Full</button>
+      </div>
+      <div class="flex-1 overflow-auto p-6 flex items-center justify-center bg-neutral-950/90 min-h-[300px]">
+        <div id="crop-stage" class="relative inline-block max-w-full max-h-[55vh] select-none">
+          <img id="crop-preview-img" crossorigin="anonymous" draggable="false" class="block max-w-full max-h-[55vh] object-contain pointer-events-none" />
+          <div id="crop-mask-top" class="absolute inset-x-0 top-0 bg-black/60 pointer-events-none"></div>
+          <div id="crop-mask-bottom" class="absolute inset-x-0 bottom-0 bg-black/60 pointer-events-none"></div>
+          <div id="crop-mask-left" class="absolute left-0 bg-black/60 pointer-events-none"></div>
+          <div id="crop-mask-right" class="absolute right-0 bg-black/60 pointer-events-none"></div>
+          <div id="crop-box" onpointerdown="window.startCropDrag('move', event)" style="touch-action:none" class="absolute border-2 border-amber-400 cursor-move shadow-lg">
+            <button type="button" onpointerdown="window.startCropDrag('nw', event)" style="touch-action:none" class="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+            <button type="button" onpointerdown="window.startCropDrag('ne', event)" style="touch-action:none" class="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+            <button type="button" onpointerdown="window.startCropDrag('sw', event)" style="touch-action:none" class="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+            <button type="button" onpointerdown="window.startCropDrag('se', event)" style="touch-action:none" class="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+            <button type="button" onpointerdown="window.startCropDrag('n', event)" style="touch-action:none" class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-8 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-6 h-1 rounded-full bg-amber-400"></span></button>
+            <button type="button" onpointerdown="window.startCropDrag('s', event)" style="touch-action:none" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-8 h-2.5 flex items-center justify-center cursor-ns-resize"><span class="w-6 h-1 rounded-full bg-amber-400"></span></button>
+            <button type="button" onpointerdown="window.startCropDrag('w', event)" style="touch-action:none" class="absolute top-1/2 -left-1.5 -translate-y-1/2 h-8 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-6 w-1 rounded-full bg-amber-400"></span></button>
+            <button type="button" onpointerdown="window.startCropDrag('e', event)" style="touch-action:none" class="absolute top-1/2 -right-1.5 -translate-y-1/2 h-8 w-2.5 flex items-center justify-center cursor-ew-resize"><span class="h-6 w-1 rounded-full bg-amber-400"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-neutral-800 bg-neutral-950/70 flex justify-end gap-2">
+        <button type="button" onclick="window.closeCropModal()" class="px-4 py-2 rounded-xl border border-neutral-700 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="window.applyCrop()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold">Apply Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eyedropper Magnifier Overlay -->
+  <div id="eyedropper-overlay" class="hidden fixed inset-0 z-[200] cursor-crosshair select-none">
+    <div class="fixed top-4 left-1/2 -translate-x-1/2 bg-neutral-950/90 border border-amber-500/60 rounded-full px-4 py-1.5 text-xs text-neutral-100 shadow-2xl flex items-center gap-2 pointer-events-auto">
+      <span>💧 Click any pixel to sample color · ESC to cancel</span>
+      <button type="button" onclick="window.closeEyedropper()" class="text-neutral-400 hover:text-white ml-1">✕</button>
+    </div>
+    <div id="eyedropper-loupe" class="hidden fixed pointer-events-none z-[201] bg-neutral-950/95 border border-neutral-700 rounded-xl p-2 shadow-2xl items-center gap-2.5">
+      <div id="eyedropper-swatch" class="w-8 h-8 rounded-lg border border-white/40"></div>
+      <div>
+        <div id="eyedropper-hex" class="text-xs font-mono font-bold text-neutral-100">#FFFFFF</div>
+        <div class="text-[9px] text-amber-300">Click to pick</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APP_NAME = 'PODSY PRO - 2027 Calendar Wizard';
     const PUBLISHER_NAME = 'musicposter.shop';
@@ -657,42 +774,71 @@
     };
 
     const AVAILABLE_FONTS = [
-      // Retro & Vintage Display (11)
-      { id: 'abril', name: 'Abril Fatface (Bold Retro Editorial)', value: "'Abril Fatface', serif", category: 'Retro' },
-      { id: 'shrikhand', name: 'Shrikhand (70s Groovy Retro)', value: "'Shrikhand', cursive", category: 'Retro' },
-      { id: 'righteous', name: 'Righteous (Mid-Century Modern Retro)', value: "'Righteous', sans-serif", category: 'Retro' },
-      { id: 'lobster', name: 'Lobster (Classic Retro Script)', value: "'Lobster', cursive", category: 'Retro' },
-      { id: 'pacifico', name: 'Pacifico (Surf Vintage Brush)', value: "'Pacifico', cursive", category: 'Retro' },
-      { id: 'bungee', name: 'Bungee (Bold Urban Poster)', value: "'Bungee', sans-serif", category: 'Retro' },
-      { id: 'alfa-slab', name: 'Alfa Slab One (Heavy Vintage Slab)', value: "'Alfa Slab One', serif", category: 'Retro' },
-      { id: 'yeseva', name: 'Yeseva One (Romantic Vintage Display)', value: "'Yeseva One', serif", category: 'Retro' },
-      { id: 'bebas', name: 'Bebas Neue (Tall Condensed Poster)', value: "'Bebas Neue', sans-serif", category: 'Retro' },
-      { id: 'syne', name: 'Syne (Avant-Garde Art Display)', value: "'Syne', sans-serif", category: 'Retro' },
-      { id: 'space-mono', name: 'Space Mono (Typewriter Retro Mono)', value: "'Space Mono', monospace", category: 'Retro' },
-      // Handdrawn & Handwritten (13)
-      { id: 'amatic', name: 'Amatic SC (Handdrawn Sketch Caps)', value: "'Amatic SC', cursive", category: 'Handdrawn' },
-      { id: 'caveat', name: 'Caveat (Natural Brush Handwriting)', value: "'Caveat', cursive", category: 'Handdrawn' },
-      { id: 'dancing', name: 'Dancing Script (Flowing Calligraphy)', value: "'Dancing Script', cursive", category: 'Handdrawn' },
-      { id: 'fredoka', name: 'Fredoka (Playful Rounded Hand)', value: "'Fredoka', sans-serif", category: 'Handdrawn' },
-      { id: 'gloria', name: 'Gloria Hallelujah (Marker Handdrawn)', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn' },
-      { id: 'indie', name: 'Indie Flower (Airy Casual Hand)', value: "'Indie Flower', cursive", category: 'Handdrawn' },
-      { id: 'kalam', name: 'Kalam (Felt-Tip Ink Handdrawn)', value: "'Kalam', cursive", category: 'Handdrawn' },
-      { id: 'patrick', name: 'Patrick Hand (Clean Sketchbook Pen)', value: "'Patrick Hand', cursive", category: 'Handdrawn' },
-      { id: 'marker', name: 'Permanent Marker (Bold Sharpie Hand)', value: "'Permanent Marker', cursive", category: 'Handdrawn' },
-      { id: 'rock-salt', name: 'Rock Salt (Dry Brush Handdrawn)', value: "'Rock Salt', cursive", category: 'Handdrawn' },
-      { id: 'sacramento', name: 'Sacramento (Delicate Monoline Script)', value: "'Sacramento', cursive", category: 'Handdrawn' },
-      { id: 'satisfy', name: 'Satisfy (Timeless Brush Script)', value: "'Satisfy', cursive", category: 'Handdrawn' },
-      { id: 'shadows', name: 'Shadows Into Light (Neat Journal Hand)', value: "'Shadows Into Light', cursive", category: 'Handdrawn' },
-      // Editorial Serif (4)
-      { id: 'cormorant', name: 'Cormorant Garamond (Graceful Serif)', value: "'Cormorant Garamond', serif", category: 'Serif' },
-      { id: 'playfair', name: 'Playfair Display (Editorial Luxury)', value: "'Playfair Display', serif", category: 'Serif' },
-      { id: 'dm-serif', name: 'DM Serif Display (Warm Punchy Serif)', value: "'DM Serif Display', serif", category: 'Serif' },
-      { id: 'cinzel', name: 'Cinzel (Classical Roman Elegance)', value: "'Cinzel', serif", category: 'Serif' },
-      // Clean Sans-Serif (4)
-      { id: 'jakarta', name: 'Plus Jakarta Sans (Modern Geometric)', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif' },
-      { id: 'montserrat', name: 'Montserrat (Architectural Clean)', value: "'Montserrat', sans-serif", category: 'Sans-Serif' },
-      { id: 'outfit', name: 'Outfit (Contemporary Soft)', value: "'Outfit', sans-serif", category: 'Sans-Serif' },
-      { id: 'inter', name: 'Inter (Crisp Legibility)', value: "'Inter', sans-serif", category: 'Sans-Serif' }
+      // Signature & Calligraphy (14)
+      { id: 'alex-brush', name: 'Alex Brush', value: "'Alex Brush', cursive", category: 'Signature', tag: 'Flowing Signature' },
+      { id: 'allura', name: 'Allura', value: "'Allura', cursive", category: 'Signature', tag: 'Delicate Script' },
+      { id: 'great-vibes', name: 'Great Vibes', value: "'Great Vibes', cursive", category: 'Signature', tag: 'Luxury Calligraphy' },
+      { id: 'herr-von', name: 'Herr Von Muellerhoff', value: "'Herr Von Muellerhoff', cursive", category: 'Signature', tag: 'Vintage Autograph' },
+      { id: 'homemade-apple', name: 'Homemade Apple', value: "'Homemade Apple', cursive", category: 'Signature', tag: 'Authentic Signature' },
+      { id: 'la-belle', name: 'La Belle Aurore', value: "'La Belle Aurore', cursive", category: 'Signature', tag: 'Poetic Ink' },
+      { id: 'mr-de-haviland', name: 'Mr De Haviland', value: "'Mr De Haviland', cursive", category: 'Signature', tag: 'Slanted Pen' },
+      { id: 'mrs-saint', name: 'Mrs Saint Delafield', value: "'Mrs Saint Delafield', cursive", category: 'Signature', tag: 'Editorial Signature' },
+      { id: 'parisienne', name: 'Parisienne', value: "'Parisienne', cursive", category: 'Signature', tag: 'Parisian Script' },
+      { id: 'pinyon-script', name: 'Pinyon Script', value: "'Pinyon Script', cursive", category: 'Signature', tag: 'Royal Flourish' },
+      { id: 'reenie-beanie', name: 'Reenie Beanie', value: "'Reenie Beanie', cursive", category: 'Signature', tag: 'Artist Sign-Off' },
+      { id: 'sacramento', name: 'Sacramento', value: "'Sacramento', cursive", category: 'Signature', tag: 'Monoline Script' },
+      { id: 'satisfy', name: 'Satisfy', value: "'Satisfy', cursive", category: 'Signature', tag: 'Timeless Brush' },
+      { id: 'tangerine', name: 'Tangerine', value: "'Tangerine', cursive", category: 'Signature', tag: 'Tall Calligraphy' },
+      // Vogue & Editorial (13)
+      { id: 'bodoni-moda', name: 'Bodoni Moda', value: "'Bodoni Moda', serif", category: 'Vogue', tag: 'High Fashion Magazine' },
+      { id: 'playfair', name: 'Playfair Display', value: "'Playfair Display', serif", category: 'Vogue', tag: 'Luxury Editorial' },
+      { id: 'playfair-sc', name: 'Playfair Display SC', value: "'Playfair Display SC', serif", category: 'Vogue', tag: 'Small Caps Vogue' },
+      { id: 'cormorant', name: 'Cormorant Garamond', value: "'Cormorant Garamond', serif", category: 'Vogue', tag: 'Graceful Serif' },
+      { id: 'cinzel', name: 'Cinzel', value: "'Cinzel', serif", category: 'Vogue', tag: 'Roman Classic' },
+      { id: 'cinzel-dec', name: 'Cinzel Decorative', value: "'Cinzel Decorative', serif", category: 'Vogue', tag: 'Ornate Fashion' },
+      { id: 'italiana', name: 'Italiana', value: "'Italiana', serif", category: 'Vogue', tag: 'Milan Runway' },
+      { id: 'prata', name: 'Prata', value: "'Prata', serif", category: 'Vogue', tag: 'Sharp Contrast Serif' },
+      { id: 'gilda', name: 'Gilda Display', value: "'Gilda Display', serif", category: 'Vogue', tag: 'Minimal Editorial' },
+      { id: 'marcellus', name: 'Marcellus', value: "'Marcellus', serif", category: 'Vogue', tag: 'Chic Classic' },
+      { id: 'fraunces', name: 'Fraunces', value: "'Fraunces', serif", category: 'Vogue', tag: 'Expressive Serif' },
+      { id: 'dm-serif', name: 'DM Serif Display', value: "'DM Serif Display', serif", category: 'Vogue', tag: 'Warm Editorial' },
+      { id: 'poiret', name: 'Poiret One', value: "'Poiret One', sans-serif", category: 'Vogue', tag: '1920s Art Deco' },
+      // Retro & Vintage Poster (14)
+      { id: 'abril', name: 'Abril Fatface', value: "'Abril Fatface', serif", category: 'Retro', tag: 'Bold Retro Poster' },
+      { id: 'shrikhand', name: 'Shrikhand', value: "'Shrikhand', cursive", category: 'Retro', tag: '70s Groovy Retro' },
+      { id: 'righteous', name: 'Righteous', value: "'Righteous', sans-serif", category: 'Retro', tag: 'Mid-Century Modern' },
+      { id: 'lobster', name: 'Lobster', value: "'Lobster', cursive", category: 'Retro', tag: '50s Diner Script' },
+      { id: 'pacifico', name: 'Pacifico', value: "'Pacifico', cursive", category: 'Retro', tag: 'Surf Vintage Brush' },
+      { id: 'oleo', name: 'Oleo Script', value: "'Oleo Script', cursive", category: 'Retro', tag: 'Swash Retro Sign' },
+      { id: 'limelight', name: 'Limelight', value: "'Limelight', sans-serif", category: 'Retro', tag: 'Golden Era Cinema' },
+      { id: 'monoton', name: 'Monoton', value: "'Monoton', sans-serif", category: 'Retro', tag: '80s Neon Inline' },
+      { id: 'bungee', name: 'Bungee', value: "'Bungee', sans-serif", category: 'Retro', tag: 'Bold Urban Poster' },
+      { id: 'alfa-slab', name: 'Alfa Slab One', value: "'Alfa Slab One', serif", category: 'Retro', tag: 'Heavy Vintage Slab' },
+      { id: 'yeseva', name: 'Yeseva One', value: "'Yeseva One', serif", category: 'Retro', tag: 'Romantic Vintage' },
+      { id: 'bebas', name: 'Bebas Neue', value: "'Bebas Neue', sans-serif", category: 'Retro', tag: 'Condensed Poster' },
+      { id: 'syne', name: 'Syne', value: "'Syne', sans-serif", category: 'Retro', tag: 'Avant-Garde Display' },
+      { id: 'space-mono', name: 'Space Mono', value: "'Space Mono', monospace", category: 'Retro', tag: 'Typewriter Retro' },
+      // Handdrawn & Sketchbook (13)
+      { id: 'amatic', name: 'Amatic SC', value: "'Amatic SC', cursive", category: 'Handdrawn', tag: 'Sketchbook Caps' },
+      { id: 'architects', name: 'Architects Daughter', value: "'Architects Daughter', cursive", category: 'Handdrawn', tag: 'Clean Hand Print' },
+      { id: 'caveat', name: 'Caveat', value: "'Caveat', cursive", category: 'Handdrawn', tag: 'Natural Brush' },
+      { id: 'covered', name: 'Covered By Your Grace', value: "'Covered By Your Grace', cursive", category: 'Handdrawn', tag: 'Felt Pen Note' },
+      { id: 'dancing', name: 'Dancing Script', value: "'Dancing Script', cursive", category: 'Handdrawn', tag: 'Flowing Script' },
+      { id: 'fredoka', name: 'Fredoka', value: "'Fredoka', sans-serif", category: 'Handdrawn', tag: 'Playful Rounded' },
+      { id: 'gloria', name: 'Gloria Hallelujah', value: "'Gloria Hallelujah', cursive", category: 'Handdrawn', tag: 'Marker Handdrawn' },
+      { id: 'indie', name: 'Indie Flower', value: "'Indie Flower', cursive", category: 'Handdrawn', tag: 'Airy Casual Hand' },
+      { id: 'kalam', name: 'Kalam', value: "'Kalam', cursive", category: 'Handdrawn', tag: 'Felt-Tip Ink' },
+      { id: 'patrick', name: 'Patrick Hand', value: "'Patrick Hand', cursive", category: 'Handdrawn', tag: 'Comic Sketch Pen' },
+      { id: 'marker', name: 'Permanent Marker', value: "'Permanent Marker', cursive", category: 'Handdrawn', tag: 'Bold Sharpie' },
+      { id: 'rock-salt', name: 'Rock Salt', value: "'Rock Salt', cursive", category: 'Handdrawn', tag: 'Dry Brush Street' },
+      { id: 'shadows', name: 'Shadows Into Light', value: "'Shadows Into Light', cursive", category: 'Handdrawn', tag: 'Journal Hand' },
+      // Clean Sans-Serif (6)
+      { id: 'jakarta', name: 'Plus Jakarta Sans', value: "'Plus Jakarta Sans', sans-serif", category: 'Sans-Serif', tag: 'Modern Geometric' },
+      { id: 'montserrat', name: 'Montserrat', value: "'Montserrat', sans-serif", category: 'Sans-Serif', tag: 'Architectural Clean' },
+      { id: 'jost', name: 'Jost', value: "'Jost', sans-serif", category: 'Sans-Serif', tag: 'Futura Minimal' },
+      { id: 'tenor', name: 'Tenor Sans', value: "'Tenor Sans', sans-serif", category: 'Sans-Serif', tag: 'Editorial Clean' },
+      { id: 'outfit', name: 'Outfit', value: "'Outfit', sans-serif", category: 'Sans-Serif', tag: 'Contemporary Soft' },
+      { id: 'inter', name: 'Inter', value: "'Inter', sans-serif", category: 'Sans-Serif', tag: 'Crisp Legibility' }
     ];
 
     function escapeHtml(str) {
@@ -734,6 +880,8 @@
         { id: 'layer-calendar', type: 'calendar', name: '2027 Calendar & Months', visible: true, locked: false, opacity: 1.0 }
       ],
       activeLayerId: 'layer-calendar',
+      isPlacingText: false,
+      editingTextId: null,
       colors: {
         month: '#FFFFFF',
         weekday: '#E4E4E7',
@@ -744,34 +892,353 @@
       }
     };
 
-    function populateFontPickers() {
-      const groups = [
-        { cat: 'Retro', label: 'Retro & Vintage Display (11)' },
-        { cat: 'Handdrawn', label: 'Handdrawn & Handwritten (13)' },
-        { cat: 'Serif', label: 'Editorial Serif (4)' },
-        { cat: 'Sans-Serif', label: 'Clean Sans-Serif (4)' }
-      ];
-      const optionsHtml = groups.map(g => {
-        const items = AVAILABLE_FONTS.filter(f => f.category === g.cat);
-        return `<optgroup label="${g.label}">${items.map(f => `<option value="${escapeHtml(f.value)}">${escapeHtml(f.name)}</option>`).join('')}</optgroup>`;
-      }).join('');
-      document.querySelectorAll('.font-picker-select').forEach(sel => {
-        const prev = sel.value;
-        sel.innerHTML = optionsHtml;
-        if (prev) sel.value = prev;
-      });
-      const hSel = document.getElementById('sel-cal-font-heading');
-      const bSel = document.getElementById('sel-cal-font-body');
-      if (hSel) hSel.value = state.fontHeading;
-      if (bSel) bSel.value = state.fontBody;
+    const FONT_PICKER_INSTANCES = {};
+
+    function mountVisualFontPicker(mountId, initialVal, onSelect) {
+      const host = document.getElementById(mountId);
+      if (!host) return;
+      let curVal = initialVal;
+      let isOpen = false;
+      let cat = 'All';
+      let query = '';
+
+      const cats = ['All', 'Signature', 'Vogue', 'Retro', 'Handdrawn', 'Sans-Serif'];
+
+      function render() {
+        const sel = AVAILABLE_FONTS.find(f => f.value === curVal) || AVAILABLE_FONTS[0];
+        const filtered = AVAILABLE_FONTS.filter(f => {
+          if (cat !== 'All' && f.category !== cat) return false;
+          if (!query.trim()) return true;
+          const q = query.trim().toLowerCase();
+          return f.name.toLowerCase().includes(q) || f.tag.toLowerCase().includes(q) || f.category.toLowerCase().includes(q);
+        });
+
+        host.innerHTML = `
+          <div class="relative">
+            <button type="button" data-fp-toggle class="w-full flex items-center justify-between gap-2 bg-neutral-900 border border-neutral-700 hover:border-amber-500/60 text-neutral-100 rounded-xl px-3 py-2 text-left">
+              <span style="font-family:${escapeHtml(sel.value)}" class="text-[15px] leading-tight truncate">${escapeHtml(sel.name)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-amber-300 shrink-0">${escapeHtml(sel.category)}</span>
+            </button>
+            ${isOpen ? `
+              <div class="mt-1.5 z-50 bg-neutral-950 border border-neutral-700 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-72">
+                <div class="p-2 border-b border-neutral-800 space-y-1.5 bg-neutral-900">
+                  <input type="text" data-fp-search value="${escapeHtml(query)}" placeholder="Search signature, Vogue, retro, handdrawn..." class="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1 text-xs text-neutral-100 outline-none focus:border-amber-500" />
+                  <div class="flex flex-wrap gap-1">
+                    ${cats.map(c => `<button type="button" data-fp-cat="${c}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${cat === c ? 'bg-amber-500/20 border-amber-500/60 text-amber-300' : 'bg-neutral-900 border-neutral-800 text-neutral-400'}">${c === 'All' ? 'All (60)' : c}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="overflow-y-auto p-1 space-y-1">
+                  ${filtered.map(f => `
+                    <button type="button" data-fp-val="${escapeHtml(f.value)}" class="w-full px-2.5 py-1.5 rounded-lg text-left transition-colors border ${f.value === curVal ? 'bg-amber-500/15 border-amber-500/60' : 'border-transparent hover:bg-neutral-900'}">
+                      <div style="font-family:${escapeHtml(f.value)}" class="text-[16px] leading-snug text-neutral-100 truncate">${escapeHtml(f.name)}</div>
+                      <div class="text-[10px] text-neutral-400 flex items-center gap-1.5">
+                        <span class="text-amber-400/80">${escapeHtml(f.category)}</span><span>·</span><span>${escapeHtml(f.tag)}</span><span>·</span>
+                        <span style="font-family:${escapeHtml(f.value)}" class="text-neutral-300 text-xs">2027 Aa Bb</span>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        host.querySelector('[data-fp-toggle]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          isOpen = !isOpen;
+          render();
+          if (isOpen) host.querySelector('[data-fp-search]')?.focus();
+        });
+        host.querySelector('[data-fp-search]')?.addEventListener('input', (e) => {
+          query = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const inp = host.querySelector('[data-fp-search]');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        });
+        host.querySelectorAll('[data-fp-cat]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cat = btn.getAttribute('data-fp-cat');
+            render();
+          });
+        });
+        host.querySelectorAll('[data-fp-val]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            curVal = btn.getAttribute('data-fp-val');
+            isOpen = false;
+            render();
+            onSelect(curVal);
+          });
+        });
+      }
+
+      render();
+      FONT_PICKER_INSTANCES[mountId] = {
+        setValue(v) { curVal = v; render(); }
+      };
     }
 
-    window.setCalendarFonts = function() {
-      const hSel = document.getElementById('sel-cal-font-heading');
-      const bSel = document.getElementById('sel-cal-font-body');
-      if (hSel && hSel.value) state.fontHeading = hSel.value;
-      if (bSel && bSel.value) state.fontBody = bSel.value;
-      renderMonths();
+    function populateFontPickers() {
+      mountVisualFontPicker('fp-cal-heading', state.fontHeading, (v) => { state.fontHeading = v; renderMonths(); });
+      mountVisualFontPicker('fp-cal-body', state.fontBody, (v) => { state.fontBody = v; renderMonths(); });
+      mountVisualFontPicker('fp-text-layer', "'Great Vibes', cursive", (v) => { window.setSelectedLayerProp('fontFamily', v); });
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function applyPickedColorToInput(inputId, hex) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.value = hex;
+      if (inputId.startsWith('col-')) {
+        window.updateColors();
+      } else {
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    window.closeEyedropper = function() {
+      const ov = document.getElementById('eyedropper-overlay');
+      if (ov) ov.classList.add('hidden');
+      const loupe = document.getElementById('eyedropper-loupe');
+      if (loupe) loupe.classList.add('hidden');
+      window._eyeTargetId = null;
+      window._eyeSnap = null;
+    };
+
+    window.openEyedropper = async function(inputId) {
+      if (typeof window.EyeDropper === 'function') {
+        try {
+          const ed = new window.EyeDropper();
+          const res = await ed.open();
+          if (res && res.sRGBHex) {
+            applyPickedColorToInput(inputId, res.sRGBHex.toUpperCase());
+          }
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      window._eyeTargetId = inputId;
+      window._eyeSnap = null;
+      const art = document.getElementById('artboard');
+      if (art && window.htmlToImage && window.htmlToImage.toCanvas) {
+        try {
+          const rect = art.getBoundingClientRect();
+          const canvas = await window.htmlToImage.toCanvas(art, {
+            pixelRatio: 1,
+            filter: (node) => !(node.classList && node.classList.contains('no-export'))
+          });
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (ctx) window._eyeSnap = { canvas, ctx, rect };
+        } catch {}
+      }
+      document.getElementById('eyedropper-overlay').classList.remove('hidden');
+    };
+
+    function sampleStandalonePixel(clientX, clientY) {
+      const snap = window._eyeSnap;
+      if (snap && clientX >= snap.rect.left && clientX <= snap.rect.right && clientY >= snap.rect.top && clientY <= snap.rect.bottom) {
+        const rx = (clientX - snap.rect.left) / snap.rect.width;
+        const ry = (clientY - snap.rect.top) / snap.rect.height;
+        const px = Math.min(snap.canvas.width - 1, Math.max(0, Math.floor(rx * snap.canvas.width)));
+        const py = Math.min(snap.canvas.height - 1, Math.max(0, Math.floor(ry * snap.canvas.height)));
+        const d = snap.ctx.getImageData(px, py, 1, 1).data;
+        return rgbToHex(d[0], d[1], d[2]);
+      }
+      const ov = document.getElementById('eyedropper-overlay');
+      ov.style.pointerEvents = 'none';
+      const el = document.elementFromPoint(clientX, clientY);
+      ov.style.pointerEvents = 'auto';
+      if (el) {
+        const bg = getComputedStyle(el).backgroundColor || '';
+        const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (m && !bg.includes('0, 0, 0, 0')) return rgbToHex(+m[1], +m[2], +m[3]);
+      }
+      return '#FFFFFF';
+    }
+
+    (function wireEyedropperEvents() {
+      const ov = document.getElementById('eyedropper-overlay');
+      const loupe = document.getElementById('eyedropper-loupe');
+      if (!ov) return;
+      ov.addEventListener('pointermove', (e) => {
+        const hex = sampleStandalonePixel(e.clientX, e.clientY);
+        document.getElementById('eyedropper-swatch').style.backgroundColor = hex;
+        document.getElementById('eyedropper-hex').textContent = hex;
+        loupe.style.left = `${Math.min(window.innerWidth - 150, e.clientX + 18)}px`;
+        loupe.style.top = `${Math.min(window.innerHeight - 70, e.clientY + 18)}px`;
+        loupe.classList.remove('hidden');
+        loupe.classList.add('flex');
+      });
+      ov.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const hex = sampleStandalonePixel(e.clientX, e.clientY);
+        if (window._eyeTargetId) applyPickedColorToInput(window._eyeTargetId, hex);
+        window.closeEyedropper();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !ov.classList.contains('hidden')) window.closeEyedropper();
+      });
+    })();
+
+    const cropState = {
+      mode: 'background',
+      layerId: null,
+      url: '',
+      x: 5, y: 5, w: 90, h: 90,
+      aspectLock: null,
+      natW: 0, natH: 0
+    };
+
+    function updateCropModalVisuals() {
+      const box = document.getElementById('crop-box');
+      if (!box) return;
+      box.style.left = `${cropState.x}%`;
+      box.style.top = `${cropState.y}%`;
+      box.style.width = `${cropState.w}%`;
+      box.style.height = `${cropState.h}%`;
+      document.getElementById('crop-mask-top').style.height = `${cropState.y}%`;
+      document.getElementById('crop-mask-bottom').style.height = `${Math.max(0, 100 - cropState.y - cropState.h)}%`;
+      const ml = document.getElementById('crop-mask-left');
+      ml.style.top = `${cropState.y}%`; ml.style.height = `${cropState.h}%`; ml.style.width = `${cropState.x}%`;
+      const mr = document.getElementById('crop-mask-right');
+      mr.style.top = `${cropState.y}%`; mr.style.height = `${cropState.h}%`; mr.style.width = `${Math.max(0, 100 - cropState.x - cropState.w)}%`;
+      if (cropState.natW && cropState.natH) {
+        document.getElementById('crop-dim-badge').textContent = `${Math.round((cropState.w/100)*cropState.natW)} × ${Math.round((cropState.h/100)*cropState.natH)} px`;
+      }
+    }
+
+    window.openCropModal = function(mode, layerId) {
+      cropState.mode = mode;
+      cropState.layerId = layerId || null;
+      let url = '';
+      if (mode === 'background') {
+        url = document.getElementById('poster-img')?.src || '';
+        document.getElementById('crop-modal-title').textContent = 'Crop Base Background Photo';
+      } else {
+        const l = state.layers.find(it => it.id === layerId);
+        if (!l) return;
+        url = l.url;
+        document.getElementById('crop-modal-title').textContent = `Crop Image Layer: ${l.name}`;
+      }
+      if (!url) return;
+      cropState.url = url;
+      cropState.x = 5; cropState.y = 5; cropState.w = 90; cropState.h = 90; cropState.aspectLock = null;
+      const img = document.getElementById('crop-preview-img');
+      img.onload = () => {
+        cropState.natW = img.naturalWidth;
+        cropState.natH = img.naturalHeight;
+        updateCropModalVisuals();
+      };
+      img.src = url;
+      document.querySelectorAll('.crop-ratio-btn').forEach(b => {
+        const act = b.getAttribute('data-ratio') === 'free';
+        b.className = `crop-ratio-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${act ? 'bg-amber-500/20 border-amber-500/60 text-amber-300' : 'bg-neutral-900 border-neutral-800 text-neutral-300'}`;
+      });
+      updateCropModalVisuals();
+      document.getElementById('crop-modal').classList.remove('hidden');
+    };
+
+    window.closeCropModal = function() {
+      document.getElementById('crop-modal').classList.add('hidden');
+    };
+
+    window.resetCropBox = function() {
+      cropState.x = 0; cropState.y = 0; cropState.w = 100; cropState.h = 100; cropState.aspectLock = null;
+      updateCropModalVisuals();
+    };
+
+    window.setCropRatio = function(r) {
+      let target = r;
+      if (r === 'poster') {
+        const sz = POSTER_SIZES[state.sizeId] || POSTER_SIZES['ratio-3-4'];
+        const rawR = sz.widthMm / sz.heightMm;
+        target = state.orientation === 'square' ? 1 : state.orientation === 'landscape' ? (1 / rawR) : rawR;
+      }
+      cropState.aspectLock = target;
+      const imgRatio = (cropState.natW && cropState.natH) ? cropState.natW / cropState.natH : 1;
+      if (target) {
+        const cx = cropState.x + cropState.w / 2;
+        const cy = cropState.y + cropState.h / 2;
+        let w = Math.min(92, cropState.w);
+        let h = (w * imgRatio) / target;
+        if (h > 92) { h = 92; w = (h * target) / imgRatio; }
+        cropState.w = Math.max(10, Math.min(100, w));
+        cropState.h = Math.max(10, Math.min(100, h));
+        cropState.x = Math.max(0, Math.min(100 - cropState.w, cx - cropState.w / 2));
+        cropState.y = Math.max(0, Math.min(100 - cropState.h, cy - cropState.h / 2));
+      }
+      updateCropModalVisuals();
+    };
+
+    window.startCropDrag = function(mode, e) {
+      e.preventDefault(); e.stopPropagation();
+      const rect = document.getElementById('crop-stage').getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const sx = e.clientX, sy = e.clientY;
+      const init = { x: cropState.x, y: cropState.y, w: cropState.w, h: cropState.h };
+      const imgRatio = (cropState.natW && cropState.natH) ? cropState.natW / cropState.natH : 1;
+      function onMove(mv) {
+        const dx = ((mv.clientX - sx) / rect.width) * 100;
+        const dy = ((mv.clientY - sy) / rect.height) * 100;
+        if (mode === 'move') {
+          cropState.x = Math.max(0, Math.min(100 - init.w, init.x + dx));
+          cropState.y = Math.max(0, Math.min(100 - init.h, init.y + dy));
+          updateCropModalVisuals(); return;
+        }
+        let x = init.x, y = init.y, w = init.w, h = init.h;
+        if (mode.includes('e')) w = Math.max(6, Math.min(100 - init.x, init.w + dx));
+        if (mode.includes('w')) { const cdx = Math.max(-init.x, Math.min(init.w - 6, dx)); x = init.x + cdx; w = init.w - cdx; }
+        if (mode.includes('s')) h = Math.max(6, Math.min(100 - init.y, init.h + dy));
+        if (mode.includes('n')) { const cdy = Math.max(-init.y, Math.min(init.h - 6, dy)); y = init.y + cdy; h = init.h - cdy; }
+        if (cropState.aspectLock) {
+          h = (w * imgRatio) / cropState.aspectLock;
+          if (y + h > 100) { h = 100 - y; w = (h * cropState.aspectLock) / imgRatio; }
+        }
+        cropState.x = Math.max(0, Math.min(94, x));
+        cropState.y = Math.max(0, Math.min(94, y));
+        cropState.w = Math.max(6, Math.min(100 - cropState.x, w));
+        cropState.h = Math.max(6, Math.min(100 - cropState.y, h));
+        updateCropModalVisuals();
+      }
+      function onUp() { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); }
+      window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+    };
+
+    window.applyCrop = async function() {
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = cropState.url; });
+        const sx = Math.round((cropState.x / 100) * img.naturalWidth);
+        const sy = Math.round((cropState.y / 100) * img.naturalHeight);
+        const sw = Math.max(10, Math.round((cropState.w / 100) * img.naturalWidth));
+        const sh = Math.max(10, Math.round((cropState.h / 100) * img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = sw; c.height = sh;
+        c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+        const isAlpha = cropState.url.startsWith('data:image/png') || cropState.url.startsWith('data:image/webp');
+        const outUrl = isAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.94);
+        if (cropState.mode === 'background') {
+          state.imageUrl = outUrl;
+          document.getElementById('poster-img').src = outUrl;
+          document.getElementById('ambient-backdrop').style.backgroundImage = `url('${outUrl}')`;
+          window.resetBgTransform();
+        } else {
+          const l = state.layers.find(it => it.id === cropState.layerId);
+          if (l) { l.url = outUrl; l.scale = 1; }
+          window.renderLayers();
+        }
+        window.closeCropModal();
+      } catch {
+        alert('Could not crop image.');
+      }
     };
 
     const LOCALE_DICT = {
@@ -1324,14 +1791,14 @@
       window.renderLayers();
     };
 
-    window.addTextLayer = function() {
+    window.addTextLayer = function(xPct, yPct) {
       const layer = {
         id: 'txt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         type: 'text',
-        name: 'Custom Text',
-        text: 'Hello 2027',
-        fontFamily: "'Shrikhand', cursive",
-        fontSizePx: 34,
+        name: 'Signature 2027',
+        text: 'Signature 2027',
+        fontFamily: "'Great Vibes', cursive",
+        fontSizePx: 44,
         color: '#FFFFFF',
         bgColor: 'transparent',
         bold: false,
@@ -1341,8 +1808,9 @@
         letterSpacing: 2,
         rotation: 0,
         shadow: true,
-        x: 50,
-        y: 30,
+        x: typeof xPct === 'number' ? xPct : 50,
+        y: typeof yPct === 'number' ? yPct : 28,
+        widthPct: 60,
         scale: 1.0,
         opacity: 1.0,
         visible: true,
@@ -1351,6 +1819,70 @@
       state.layers.push(layer);
       state.activeLayerId = layer.id;
       window.renderLayers();
+    };
+
+    window.togglePlaceTextMode = function() {
+      state.isPlacingText = !state.isPlacingText;
+      document.getElementById('place-text-overlay')?.classList.toggle('hidden', !state.isPlacingText);
+      const btn = document.getElementById('btn-place-text');
+      if (btn) {
+        btn.className = state.isPlacingText
+          ? 'px-2 py-0.5 rounded-md bg-amber-500 text-neutral-950 text-[11px] font-semibold'
+          : 'px-2 py-0.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-semibold';
+        btn.textContent = state.isPlacingText ? '✕ Cancel Place' : '⊕ Place on Canvas';
+      }
+    };
+
+    window.placeTextFromOverlay = function(e) {
+      e.preventDefault(); e.stopPropagation();
+      const rect = document.getElementById('artboard')?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const xPct = Math.round(Math.max(5, Math.min(95, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+      const yPct = Math.round(Math.max(5, Math.min(95, ((e.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+      window.addTextLayer(xPct, yPct);
+      window.togglePlaceTextMode();
+      window.switchTab('layers');
+    };
+
+    window.startResizeTextLayer = function(id, dir, e) {
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer || layer.locked || layer.type !== 'text') return;
+      e.preventDefault(); e.stopPropagation();
+      const artW = Math.max(200, document.getElementById('artboard')?.getBoundingClientRect().width || 560);
+      const sx = e.clientX, sy = e.clientY;
+      const initFont = layer.fontSizePx, initW = layer.widthPct || 60;
+      state.activeLayerId = id;
+      function onMove(mv) {
+        const dx = mv.clientX - sx;
+        const dy = mv.clientY - sy;
+        if (dir === 'w' || dir === 'e') {
+          const sdx = dir === 'e' ? dx : -dx;
+          layer.widthPct = Math.round(Math.max(12, Math.min(100, initW + (sdx / artW) * 200)));
+        } else {
+          const sdx = dir.includes('e') ? dx : -dx;
+          const sdy = dir.includes('s') ? dy : -dy;
+          const delta = (sdx * 0.55 + sdy * 0.55) * (560 / artW) * 0.45;
+          layer.fontSizePx = Math.round(Math.max(10, Math.min(160, initFont + delta)));
+        }
+        window.renderLayersCanvas();
+        window.syncSelectedLayerInspector();
+      }
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.renderLayersUI();
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    };
+
+    window.startInlineEditText = function(id, e) {
+      const layer = state.layers.find(l => l.id === id);
+      if (!layer || layer.locked || layer.type !== 'text') return;
+      if (e) e.stopPropagation();
+      state.activeLayerId = id;
+      state.editingTextId = id;
+      window.renderLayersCanvas();
     };
 
     window.restoreCalendarLayer = function() {
@@ -1549,7 +2081,9 @@
         document.getElementById('rng-layer-radius').value = layer.borderRadius;
       } else if (layer.type === 'text') {
         document.getElementById('inp-text-body').value = layer.text;
-        document.getElementById('sel-text-font').value = layer.fontFamily;
+        if (FONT_PICKER_INSTANCES['fp-text-layer']) {
+          FONT_PICKER_INSTANCES['fp-text-layer'].setValue(layer.fontFamily);
+        }
         document.getElementById('inp-text-color').value = layer.color;
         if (layer.bgColor && layer.bgColor !== 'transparent') {
           document.getElementById('inp-text-bg').value = layer.bgColor;
@@ -1560,6 +2094,8 @@
         document.getElementById('btn-txt-shadow').className = layer.shadow ? 'px-2 py-1 rounded text-[11px] font-semibold border bg-amber-500/20 border-amber-500 text-amber-300' : 'px-2 py-1 rounded text-[11px] font-semibold border bg-neutral-900 border-neutral-800 text-neutral-400';
         document.getElementById('lbl-text-size').textContent = `${layer.fontSizePx}px`;
         document.getElementById('rng-text-size').value = layer.fontSizePx;
+        document.getElementById('lbl-text-width').textContent = `${layer.widthPct || 60}%`;
+        document.getElementById('rng-text-width').value = layer.widthPct || 60;
         document.getElementById('lbl-text-rot').textContent = `${layer.rotation}°`;
         document.getElementById('rng-text-rot').value = layer.rotation;
       }
@@ -1724,6 +2260,8 @@
                   <button type="button" onclick="window.zoomLayer('${layer.id}', 0)" class="no-export-btn px-1 py-0.5 rounded bg-neutral-900 text-amber-300 text-[10px] font-mono leading-none">${Math.round(layer.scale * 100)}%</button>
                   <button type="button" onclick="window.zoomLayer('${layer.id}', 0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">+</button>
                   <span class="w-px h-3 bg-neutral-700 mx-0.5"></span>
+                  <button type="button" onclick="window.openCropModal('image', '${layer.id}')" class="no-export-btn px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 text-[10px] font-semibold leading-none">✂ Crop</button>
+                  <span class="w-px h-3 bg-neutral-700 mx-0.5"></span>
                   <button type="button" onclick="window.moveLayer('${layer.id}', 'up')" ${index === state.layers.length - 1 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↑</button>
                   <button type="button" onclick="window.moveLayer('${layer.id}', 'down')" ${index === 0 ? 'disabled' : ''} class="no-export-btn px-1 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 disabled:opacity-30 text-neutral-100 text-[10px] leading-none">↓</button>
                   <button type="button" onclick="window.deleteLayer('${layer.id}')" class="no-export-btn px-1 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] leading-none">✕</button>
@@ -1736,11 +2274,30 @@
         if (layer.type === 'text') {
           const effPx = Math.max(8, Math.round(layer.fontSizePx * scaleFactor * 10) / 10);
           const hasBox = layer.bgColor && layer.bgColor !== 'transparent';
+          const isEdit = state.editingTextId === layer.id && !layer.locked;
+          const wPct = layer.widthPct || 60;
+          const commonTxtStyle = `font-family:${escapeHtml(layer.fontFamily)}; font-size:${effPx}px; color:${layer.color}; background-color:${layer.bgColor || 'transparent'}; font-weight:${layer.bold ? '700' : '400'}; font-style:${layer.italic ? 'italic' : 'normal'}; text-transform:${layer.uppercase ? 'uppercase' : 'none'}; text-align:${layer.align || 'center'}; line-height:1.15; letter-spacing:${(layer.letterSpacing || 0) * 0.01}em; border-radius:${hasBox ? '8px' : '0'}; padding:${hasBox ? '4px 10px' : '2px 4px'}; text-shadow:${layer.shadow ? '0 2px 10px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.8)' : 'none'};`;
           return `
-            <div id="canvas-layer-${layer.id}" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; z-index:${z}; opacity:${layer.opacity}; transform:translate(-50%,-50%) rotate(${layer.rotation}deg) scale(${layer.scale}); transform-origin:center center; touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'}; max-width:90%;" class="group/layer absolute select-none ${layer.locked ? '' : 'cursor-move'}">
-              <div id="canvas-text-inner-${layer.id}" style="font-family:${escapeHtml(layer.fontFamily)}; font-size:${effPx}px; color:${layer.color}; background-color:${layer.bgColor || 'transparent'}; font-weight:${layer.bold ? '700' : '400'}; font-style:${layer.italic ? 'italic' : 'normal'}; text-transform:${layer.uppercase ? 'uppercase' : 'none'}; text-align:${layer.align || 'center'}; line-height:1.15; letter-spacing:${(layer.letterSpacing || 0) * 0.01}em; border-radius:${hasBox ? '8px' : '0'}; padding:${hasBox ? '4px 10px' : '2px 4px'}; white-space:pre-wrap; text-shadow:${layer.shadow ? '0 2px 10px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.8)' : 'none'};">${escapeHtml(layer.text || 'Text')}</div>
-              ${!layer.locked ? `<div class="no-export pointer-events-none absolute -inset-1 rounded border-2 transition-opacity ${isActive ? 'border-amber-400 opacity-100' : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'}"></div>` : ''}
-              ${isActive && !layer.locked ? `
+            <div id="canvas-layer-${layer.id}" ondblclick="window.startInlineEditText('${layer.id}', event)" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; width:${wPct}%; z-index:${z}; opacity:${layer.opacity}; transform:translate(-50%,-50%) rotate(${layer.rotation}deg) scale(${layer.scale}); transform-origin:center center; touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'};" class="group/layer absolute select-none ${layer.locked || isEdit ? '' : 'cursor-move'}">
+              ${isEdit ? `
+                <textarea autofocus onpointerdown="event.stopPropagation()" oninput="window.setSelectedLayerPropSilent && window.setSelectedLayerPropSilent('${layer.id}', this.value)" onblur="state.editingTextId=null; window.renderLayers();" onkeydown="if(event.key==='Escape'){state.editingTextId=null; window.renderLayers();}" class="no-export-btn w-full bg-transparent outline-none border border-amber-400 rounded resize-none" style="${commonTxtStyle}">${escapeHtml(layer.text || '')}</textarea>
+              ` : `
+                <div id="canvas-text-inner-${layer.id}" style="${commonTxtStyle} white-space:pre-wrap; word-break:break-word;">${escapeHtml(layer.text || 'Text')}</div>
+              `}
+              ${!layer.locked ? `
+                <div class="no-export pointer-events-none absolute -inset-1 rounded border-2 border-dashed transition-opacity ${isActive ? 'border-amber-400 opacity-100' : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'}">
+                  ${isActive && !isEdit ? `
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'nw', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'ne', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'sw', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nesw-resize"></button>
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'se', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 cursor-nwse-resize"></button>
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'w', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute top-1/2 -left-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"><span class="w-1 h-5 rounded-full bg-amber-400"></span></button>
+                    <button type="button" onpointerdown="window.startResizeTextLayer('${layer.id}', 'e', event)" style="touch-action:none" class="no-export-btn pointer-events-auto absolute top-1/2 -right-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"><span class="w-1 h-5 rounded-full bg-amber-400"></span></button>
+                    <span class="absolute -bottom-5 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-neutral-950/90 border border-neutral-800 text-[9px] text-amber-300 font-mono whitespace-nowrap">${layer.fontSizePx}px · Double-click edit</span>
+                  ` : ''}
+                </div>
+              ` : ''}
+              ${isActive && !layer.locked && !isEdit ? `
                 <div onpointerdown="event.stopPropagation()" style="transform:translateX(-50%) rotate(${-layer.rotation}deg);" class="no-export no-export-btn absolute -top-9 left-1/2 z-50 flex items-center gap-1 bg-neutral-950/90 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap">
                   <button type="button" onclick="window.zoomLayer('${layer.id}', -0.15)" class="no-export-btn px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-xs font-bold leading-none">−</button>
                   <button type="button" onclick="window.zoomLayer('${layer.id}', 0)" class="no-export-btn px-1 py-0.5 rounded bg-neutral-900 text-amber-300 text-[10px] font-mono leading-none">${Math.round(layer.scale * 100)}%</button>
@@ -1756,6 +2313,15 @@
         }
         return '';
       }).join('');
+    };
+
+    window.setSelectedLayerPropSilent = function(id, val) {
+      const l = state.layers.find(it => it.id === id);
+      if (!l) return;
+      l.text = val;
+      l.name = (String(val).trim().slice(0, 22) || 'Text Layer');
+      const tb = document.getElementById('inp-text-body');
+      if (tb) tb.value = val;
     };
 
     window.renderLayers = function() {

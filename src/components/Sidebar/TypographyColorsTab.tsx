@@ -1,7 +1,8 @@
 import React from 'react';
-import { AVAILABLE_FONTS } from '../../constants/calendarPresets';
 import { PosterConfig } from '../../types/calendar';
 import { Type, Palette } from 'lucide-react';
+import { FontPicker } from '../common/FontPicker';
+import { ColorPickerWithEyedropper } from '../common/ColorPickerWithEyedropper';
 
 interface TypographyColorsTabProps {
   config: PosterConfig;
@@ -67,97 +68,43 @@ export const TypographyColorsTab: React.FC<TypographyColorsTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* SECTION 1: FONTS */}
+      {/* SECTION 1: FONTS WITH LIVE PREVIEW */}
       <div>
         <label className="text-xs font-semibold uppercase tracking-wider text-neutral-300 flex items-center gap-1.5 mb-1.5">
           <Type className="w-3.5 h-3.5 text-amber-400" />
-          <span>Typography & Fonts</span>
+          <span>Typography &amp; Fonts (60 Curated Styles)</span>
         </label>
         <p className="text-xs text-neutral-400 mb-3">
-          High-resolution Google Fonts optimized for wall poster printing.
+          Every font previews live in its own typeface: Signature, Vogue Editorial, Retro Poster &amp; Handdrawn.
         </p>
 
         <div className="space-y-3">
-          <div>
-            <label className="block text-xs font-medium text-neutral-400 mb-1">
-              Heading &amp; Month Names Font
-            </label>
-            <select
-              value={config.fontHeading}
-              onChange={(e) =>
-                onChangeConfig((prev) => ({ ...prev, fontHeading: e.target.value }))
-              }
-              style={{ fontFamily: config.fontHeading }}
-              className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
-            >
-              {(['Retro', 'Handdrawn', 'Serif', 'Sans-Serif'] as const).map((cat) => (
-                <optgroup
-                  key={cat}
-                  label={
-                    cat === 'Retro'
-                      ? 'Retro & Vintage Display'
-                      : cat === 'Handdrawn'
-                      ? 'Handdrawn & Handwritten'
-                      : cat === 'Serif'
-                      ? 'Editorial Serif'
-                      : 'Clean Sans-Serif'
-                  }
-                >
-                  {AVAILABLE_FONTS.filter((f) => f.category === cat).map((f) => (
-                    <option key={f.id} value={f.value}>
-                      {f.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+          <FontPicker
+            label="Heading & Month Names Font"
+            value={config.fontHeading}
+            onChange={(fontHeading) =>
+              onChangeConfig((prev) => ({ ...prev, fontHeading }))
+            }
+          />
 
-          <div>
-            <label className="block text-xs font-medium text-neutral-400 mb-1">
-              Calendar Dates &amp; Body Font
-            </label>
-            <select
-              value={config.fontBody}
-              onChange={(e) =>
-                onChangeConfig((prev) => ({ ...prev, fontBody: e.target.value }))
-              }
-              style={{ fontFamily: config.fontBody }}
-              className="w-full bg-neutral-800/90 border border-neutral-700 text-neutral-200 text-xs rounded-xl p-2.5 outline-none focus:border-amber-500"
-            >
-              {(['Retro', 'Handdrawn', 'Serif', 'Sans-Serif'] as const).map((cat) => (
-                <optgroup
-                  key={cat}
-                  label={
-                    cat === 'Retro'
-                      ? 'Retro & Vintage Display'
-                      : cat === 'Handdrawn'
-                      ? 'Handdrawn & Handwritten'
-                      : cat === 'Serif'
-                      ? 'Editorial Serif'
-                      : 'Clean Sans-Serif'
-                  }
-                >
-                  {AVAILABLE_FONTS.filter((f) => f.category === cat).map((f) => (
-                    <option key={f.id} value={f.value}>
-                      {f.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
+          <FontPicker
+            label="Calendar Dates & Body Font"
+            value={config.fontBody}
+            onChange={(fontBody) =>
+              onChangeConfig((prev) => ({ ...prev, fontBody }))
+            }
+          />
         </div>
       </div>
 
-      {/* SECTION 2: GRANULAR COLOR CONTROLS */}
+      {/* SECTION 2: GRANULAR COLOR CONTROLS WITH EYEDROPPER */}
       <div className="pt-4 border-t border-neutral-800">
         <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1.5">
           <Palette className="w-3.5 h-3.5 text-amber-400" />
-          <span>Custom Element Colors</span>
+          <span>Custom Element Colors &amp; Eyedropper</span>
         </label>
         <p className="text-xs text-neutral-400 mb-3">
-          Pick custom colors for every individual element of your calendar:
+          Pick custom colors or use the eyedropper pipette to sample colors anywhere on the canvas or screen.
         </p>
 
         {/* Quick Palettes */}
@@ -192,132 +139,90 @@ export const TypographyColorsTab: React.FC<TypographyColorsTabProps> = ({
           </div>
         </div>
 
-        {/* Individual Element Color Pickers */}
+        {/* Individual Element Color Pickers + Eyedropper */}
         <div className="space-y-2.5 p-3 bg-neutral-950/70 border border-neutral-800 rounded-xl">
-          {/* Month Titles Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Month Names (January, February...)</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.monthTitleColor.startsWith('#') ? config.monthTitleColor : '#FFFFFF'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, monthTitleColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.monthTitleColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Month Names</span>
+            <ColorPickerWithEyedropper
+              value={config.monthTitleColor}
+              fallbackHex="#FFFFFF"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, monthTitleColor: hex }))
+              }
+            />
           </div>
 
-          {/* Weekday Headers Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Weekday Headers (S, M, T, W...)</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.weekdayHeaderColor.startsWith('#') ? config.weekdayHeaderColor : '#E4E4E7'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, weekdayHeaderColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.weekdayHeaderColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Weekday Headers</span>
+            <ColorPickerWithEyedropper
+              value={config.weekdayHeaderColor}
+              fallbackHex="#E4E4E7"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, weekdayHeaderColor: hex }))
+              }
+            />
           </div>
 
-          {/* Weekday Dates Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Weekday Day Numbers</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.dayNumberColor.startsWith('#') ? config.dayNumberColor : '#FFFFFF'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, dayNumberColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.dayNumberColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Weekday Day Numbers</span>
+            <ColorPickerWithEyedropper
+              value={config.dayNumberColor}
+              fallbackHex="#FFFFFF"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, dayNumberColor: hex }))
+              }
+            />
           </div>
 
-          {/* Weekend Dates Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Weekend Day Numbers</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.weekendColor.startsWith('#') ? config.weekendColor : '#FBBF24'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, weekendColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.weekendColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Weekend Day Numbers</span>
+            <ColorPickerWithEyedropper
+              value={config.weekendColor}
+              fallbackHex="#FBBF24"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, weekendColor: hex }))
+              }
+            />
           </div>
 
-          {/* Main Title & Year Badge Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Main Title & Year Badge</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.titleColor.startsWith('#') ? config.titleColor : '#F5F5F5'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, titleColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.titleColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Main Title &amp; Year Badge</span>
+            <ColorPickerWithEyedropper
+              value={config.titleColor}
+              fallbackHex="#F5F5F5"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, titleColor: hex }))
+              }
+            />
           </div>
 
-          {/* Special Day & Accent Color */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-300">Special Dates & Accent Icons</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.accentColor.startsWith('#') ? config.accentColor : '#D4AF37'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, accentColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.accentColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-neutral-300 truncate">Special Dates &amp; Accent</span>
+            <ColorPickerWithEyedropper
+              value={config.accentColor}
+              fallbackHex="#D4AF37"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, accentColor: hex }))
+              }
+            />
           </div>
 
-          {/* Canvas Background Color */}
-          <div className="flex items-center justify-between pt-2 border-t border-neutral-800">
-            <span className="text-xs text-neutral-300">Poster Canvas Background</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={config.bgColor.startsWith('#') ? config.bgColor : '#18181B'}
-                onChange={(e) =>
-                  onChangeConfig((prev) => ({ ...prev, bgColor: e.target.value }))
-                }
-                className="w-7 h-7 rounded-lg bg-neutral-800 border border-neutral-700 cursor-pointer p-0.5"
-              />
-              <span className="text-[11px] font-mono text-neutral-400 w-16 text-right">
-                {config.bgColor}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-800">
+            <span className="text-xs text-neutral-300 truncate">Canvas Background</span>
+            <ColorPickerWithEyedropper
+              value={config.bgColor}
+              fallbackHex="#18181B"
+              showHexText
+              onChange={(hex) =>
+                onChangeConfig((prev) => ({ ...prev, bgColor: hex }))
+              }
+            />
           </div>
         </div>
       </div>

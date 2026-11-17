@@ -10,14 +10,20 @@ import {
   ZoomIn,
   ZoomOut,
   Plus,
+  Crop,
 } from 'lucide-react';
 
 interface PhotoUploadTabProps {
   config: PosterConfig;
   onChangeConfig: (updater: (prev: PosterConfig) => PosterConfig) => void;
+  onRequestCrop?: () => void;
 }
 
-export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChangeConfig }) => {
+export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
+  config,
+  onChangeConfig,
+  onRequestCrop,
+}) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const layerInputRef = useRef<HTMLInputElement>(null);
 
@@ -186,6 +192,17 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({ config, onChange
             onChange={handleFileUpload}
             className="hidden"
           />
+
+          {config.imageUrl && onRequestCrop && (
+            <button
+              onClick={onRequestCrop}
+              title="Crop Base Photo"
+              className="px-3 py-3 rounded-xl border border-neutral-700 bg-neutral-900 hover:bg-neutral-800 text-amber-300 hover:border-amber-500/60 transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            >
+              <Crop className="w-4 h-4" />
+              <span>Crop</span>
+            </button>
+          )}
 
           {config.imageUrl && (
             <button
