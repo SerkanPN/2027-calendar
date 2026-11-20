@@ -1,5 +1,4 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { toCanvas } from 'html-to-image';
 import { Pipette, X } from 'lucide-react';
 
 interface EyedropperContextValue {
@@ -14,6 +13,16 @@ const EyedropperContext = createContext<EyedropperContextValue>({
 
 export const useEyedropper = () => useContext(EyedropperContext);
 
+interface CachedImageCanvas {
+  src: string;
+  filter: string;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  tainted: boolean;
+}
+
+const imageCanvasCache = new WeakMap<HTMLImageElement, CachedImageCanvas>();
+
 function rgbToHex(r: number, g: number, b: number): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
   return (
@@ -25,14 +34,174 @@ function rgbToHex(r: number, g: number, b: number): string {
   );
 }
 
-function parseCssColorToHex(cssColor: string): string | null {
+function parseRgba(cssColor: string): [number, number, number, number] | null {
   if (!cssColor || cssColor === 'transparent') return null;
-  const m = cssColor.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/i);
-  if (m) {
-    if (m[4] !== undefined && parseFloat(m[4]) === 0) return null;
-    return rgbToHex(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10));
+  const m = cssColor.match(
+    /rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*([\d.]+))?\s*\)/i
+  );
+  if (!m) return null;
+  const r = parseFloat(m[1]);
+  const g = parseFloat(m[2]);
+  const b = parseFloat(m[3]);
+  const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+  if (a <= 0.01) return null;
+  return [r, g, b, Math.max(0, Math.min(1, a))];
+}
+
+function blendRgbaOver(
+  base: [number, number, number],
+  fg: [number, number, number, number]
+): [number, number, number] {
+  const a = fg[3];
+  return [
+    base[0] * (1 - a) + fg[0] * a,
+    base[1] * (1 - a) + fg[1] * a,
+    base[2] * (1 - a) + fg[2] * a,
+  ];
+}
+
+function getOrBuildImageCanvas(img: HTMLImageElement, filterStr: string): CachedImageCanvas | null {
+  if (!img.complete || img.naturalWidth === 0 || img.naturalHeight === 0) return null;
+
+  const existing = imageCanvasCache.get(img);
+  if (existing && existing.src === img.currentSrc && existing.filter === filterStr) {
+    return existing;
   }
-  return null;
+
+  const maxDim = 900;
+  const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+
+  if (filterStr && filterStr !== 'none') {
+    ctx.filter = filterStr;
+  }
+
+  let tainted = false;
+  try {
+    ctx.drawImage(img, 0, 0, w, h);
+    ctx.getImageData(0, 0, 1, 1);
+  } catch {
+    tainted = true;
+  }
+
+  const entry: CachedImageCanvas = {
+    src: img.currentSrc,
+    filter: filterStr,
+    canvas,
+    ctx,
+    tainted,
+  };
+  imageCanvasCache.set(img, entry);
+  return entry;
+}
+
+function mapClientToImageCanvas(
+  img: HTMLImageElement,
+  cached: CachedImageCanvas,
+  clientX: number,
+  clientY: number,
+  objectFit: string
+): { px: number; py: number } | null {
+  const rect = img.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+
+  const natRatio = img.naturalWidth / img.naturalHeight;
+  const boxRatio = rect.width / rect.height;
+
+  let drawW = rect.width;
+  let drawH = rect.height;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  if (objectFit === 'contain') {
+    if (natRatio > boxRatio) {
+      drawW = rect.width;
+      drawH = rect.width / natRatio;
+      offsetY = (rect.height - drawH) / 2;
+    } else {
+      drawH = rect.height;
+      drawW = rect.height * natRatio;
+      offsetX = (rect.width - drawW) / 2;
+    }
+  } else if (objectFit === 'cover') {
+    if (natRatio > boxRatio) {
+      drawH = rect.height;
+      drawW = rect.height * natRatio;
+      offsetX = (rect.width - drawW) / 2;
+    } else {
+      drawW = rect.width;
+      drawH = rect.width / natRatio;
+      offsetY = (rect.height - drawH) / 2;
+    }
+  }
+
+  const relX = (clientX - rect.left - offsetX) / Math.max(1, drawW);
+  const relY = (clientY - rect.top - offsetY) / Math.max(1, drawH);
+
+  if (relX < 0 || relX > 1 || relY < 0 || relY > 1) {
+    return null;
+  }
+
+  const px = Math.max(
+    0,
+    Math.min(cached.canvas.width - 1, Math.floor(relX * cached.canvas.width))
+  );
+  const py = Math.max(
+    0,
+    Math.min(cached.canvas.height - 1, Math.floor(relY * cached.canvas.height))
+  );
+  return { px, py };
+}
+
+function sampleLinearGradient(
+  bgImage: string,
+  rect: DOMRect,
+  clientX: number,
+  clientY: number
+): [number, number, number, number] | null {
+  if (!bgImage || !bgImage.includes('linear-gradient')) return null;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    if (!ctx) return null;
+    const angleMatch = bgImage.match(/linear-gradient\(\s*([\d.-]+)deg/i);
+    const angleDeg = angleMatch ? parseFloat(angleMatch[1]) : 180;
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    const cx = 32;
+    const cy = 32;
+    const r = 32;
+    const grad = ctx.createLinearGradient(
+      cx - Math.cos(rad) * r,
+      cy - Math.sin(rad) * r,
+      cx + Math.cos(rad) * r,
+      cy + Math.sin(rad) * r
+    );
+
+    const inner = bgImage.slice(bgImage.indexOf('(') + 1, bgImage.lastIndexOf(')'));
+    const parts = inner.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/gi);
+    if (!parts || parts.length < 2) return null;
+    parts.forEach((col, i) => {
+      grad.addColorStop(i / (parts.length - 1), col);
+    });
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+
+    const sx = Math.max(0, Math.min(63, Math.floor(((clientX - rect.left) / Math.max(1, rect.width)) * 64)));
+    const sy = Math.max(0, Math.min(63, Math.floor(((clientY - rect.top) / Math.max(1, rect.height)) * 64)));
+    const d = ctx.getImageData(sx, sy, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
+  } catch {
+    return null;
+  }
 }
 
 export const EyedropperProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -45,155 +214,126 @@ export const EyedropperProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   } | null>(null);
 
   const callbackRef = useRef<((hex: string) => void) | null>(null);
-  const artCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const artRectRef = useRef<DOMRect | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
 
   const stopPicking = useCallback(() => {
     setIsPicking(false);
     setHoverInfo(null);
     callbackRef.current = null;
-    artCanvasRef.current = null;
-    artRectRef.current = null;
-  }, []);
-
-  const activateLoupeMode = useCallback(async () => {
-    setIsPicking(true);
-    const artEl = document.getElementById('calendar-poster-artboard');
-    if (artEl) {
-      artRectRef.current = artEl.getBoundingClientRect();
-      try {
-        const snap = await toCanvas(artEl, {
-          pixelRatio: 1,
-          skipFonts: true,
-          filter: (node) =>
-            !(
-              node instanceof HTMLElement &&
-              node.classList &&
-              node.classList.contains('no-export')
-            ),
-        });
-        artCanvasRef.current = snap;
-      } catch {
-        artCanvasRef.current = null;
-      }
-    }
   }, []);
 
   const sampleColorAtClientPoint = useCallback((clientX: number, clientY: number) => {
-    const snap = artCanvasRef.current;
-    const rect = artRectRef.current;
-
-    if (
-      snap &&
-      rect &&
-      clientX >= rect.left &&
-      clientX <= rect.right &&
-      clientY >= rect.top &&
-      clientY <= rect.bottom
-    ) {
-      const ctx = snap.getContext('2d', { willReadFrequently: true });
-      if (ctx) {
-        const sx = Math.max(
-          0,
-          Math.min(snap.width - 1, Math.floor(((clientX - rect.left) / rect.width) * snap.width))
-        );
-        const sy = Math.max(
-          0,
-          Math.min(snap.height - 1, Math.floor(((clientY - rect.top) / rect.height) * snap.height))
-        );
-        try {
-          const p = ctx.getImageData(sx, sy, 1, 1).data;
-          const centerHex = rgbToHex(p[0], p[1], p[2]);
-          const gridSize = 5;
-          const half = 2;
-          const gx = Math.max(0, Math.min(snap.width - gridSize, sx - half));
-          const gy = Math.max(0, Math.min(snap.height - gridSize, sy - half));
-          const patchData = ctx.getImageData(gx, gy, gridSize, gridSize).data;
-          const patch: string[] = [];
-          for (let i = 0; i < gridSize * gridSize; i++) {
-            const o = i * 4;
-            patch.push(rgbToHex(patchData[o], patchData[o + 1], patchData[o + 2]));
-          }
-          return { hex: centerHex, patch };
-        } catch {
-          // Fallback below
-        }
-      }
-    }
-
-    // Fallback DOM sampling anywhere on screen
-    let pickedHex = '#18181B';
     const overlay = overlayRef.current;
     if (overlay) overlay.style.pointerEvents = 'none';
-    const el = document.elementFromPoint(clientX, clientY);
+    const stack = document.elementsFromPoint(clientX, clientY);
     if (overlay) overlay.style.pointerEvents = 'auto';
 
-    if (el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0) {
-      try {
-        const imgRect = el.getBoundingClientRect();
-        const c = document.createElement('canvas');
-        c.width = 1;
-        c.height = 1;
-        const cctx = c.getContext('2d');
-        if (cctx) {
-          const rx = ((clientX - imgRect.left) / Math.max(1, imgRect.width)) * el.naturalWidth;
-          const ry = ((clientY - imgRect.top) / Math.max(1, imgRect.height)) * el.naturalHeight;
-          cctx.drawImage(el, rx, ry, 1, 1, 0, 0, 1, 1);
-          const px = cctx.getImageData(0, 0, 1, 1).data;
-          pickedHex = rgbToHex(px[0], px[1], px[2]);
-        }
-      } catch {
-        // Cross-origin fallback to background
+    // Walk bottom -> top (skipping <html> and non-elements) to alpha-composite visible layers
+    let composited: [number, number, number] = [24, 24, 27];
+    let lastPatch: [number, number, number][] | null = null;
+    const overlaysAfterPatch: [number, number, number, number][] = [];
+
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const node = stack[i];
+      if (!(node instanceof HTMLElement || node instanceof HTMLImageElement)) continue;
+      if (node.tagName === 'HTML' || node.id === 'eyedropper-overlay') continue;
+
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const nodeOpacity = Math.max(0, Math.min(1, parseFloat(style.opacity || '1')));
+      if (nodeOpacity <= 0.01) continue;
+
+      const bgRgba = parseRgba(style.backgroundColor);
+      if (bgRgba) {
+        const effective: [number, number, number, number] = [
+          bgRgba[0],
+          bgRgba[1],
+          bgRgba[2],
+          bgRgba[3] * nodeOpacity,
+        ];
+        composited = blendRgbaOver(composited, effective);
+        if (lastPatch) overlaysAfterPatch.push(effective);
       }
-    } else if (el instanceof HTMLElement) {
-      let cur: HTMLElement | null = el;
-      while (cur) {
-        const bg = parseCssColorToHex(getComputedStyle(cur).backgroundColor);
-        if (bg) {
-          pickedHex = bg;
-          break;
+
+      if (style.backgroundImage && style.backgroundImage.includes('linear-gradient')) {
+        const gradRgba = sampleLinearGradient(
+          style.backgroundImage,
+          node.getBoundingClientRect(),
+          clientX,
+          clientY
+        );
+        if (gradRgba && gradRgba[3] > 0.01) {
+          const effective: [number, number, number, number] = [
+            gradRgba[0],
+            gradRgba[1],
+            gradRgba[2],
+            gradRgba[3] * nodeOpacity,
+          ];
+          composited = blendRgbaOver(composited, effective);
+          if (lastPatch) overlaysAfterPatch.push(effective);
         }
-        cur = cur.parentElement;
+      }
+
+      if (node instanceof HTMLImageElement) {
+        const cached = getOrBuildImageCanvas(node, style.filter);
+        if (cached && !cached.tainted) {
+          const coords = mapClientToImageCanvas(
+            node,
+            cached,
+            clientX,
+            clientY,
+            style.objectFit || 'fill'
+          );
+          if (coords) {
+            try {
+              const p = cached.ctx.getImageData(coords.px, coords.py, 1, 1).data;
+              const imgAlpha = (p[3] / 255) * nodeOpacity;
+              composited = blendRgbaOver(composited, [p[0], p[1], p[2], imgAlpha]);
+
+              const gridSize = 5;
+              const half = 2;
+              const gx = Math.max(0, Math.min(cached.canvas.width - gridSize, coords.px - half));
+              const gy = Math.max(0, Math.min(cached.canvas.height - gridSize, coords.py - half));
+              const patchData = cached.ctx.getImageData(gx, gy, gridSize, gridSize).data;
+              const rawPatch: [number, number, number][] = [];
+              for (let k = 0; k < gridSize * gridSize; k++) {
+                const o = k * 4;
+                const a = (patchData[o + 3] / 255) * nodeOpacity;
+                rawPatch.push(blendRgbaOver(composited, [patchData[o], patchData[o + 1], patchData[o + 2], a]));
+              }
+              lastPatch = rawPatch;
+              overlaysAfterPatch.length = 0;
+            } catch {
+              // Tainted CORS fallback
+            }
+          }
+        }
       }
     }
 
-    return {
-      hex: pickedHex,
-      patch: Array(25).fill(pickedHex),
-    };
+    const hex = rgbToHex(composited[0], composited[1], composited[2]);
+    let patch: string[];
+    if (lastPatch) {
+      patch = lastPatch.map((rgb) => {
+        let cur = rgb;
+        for (const ov of overlaysAfterPatch) {
+          cur = blendRgbaOver(cur, ov);
+        }
+        return rgbToHex(cur[0], cur[1], cur[2]);
+      });
+    } else {
+      patch = Array(25).fill(hex);
+    }
+
+    return { hex, patch };
   }, []);
 
-  const openEyedropper = useCallback(
-    async (onPicked: (hex: string) => void) => {
-      callbackRef.current = onPicked;
-
-      const AnyWin = window as unknown as {
-        EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> };
-      };
-
-      if (typeof AnyWin.EyeDropper === 'function') {
-        try {
-          const dropper = new AnyWin.EyeDropper();
-          const res = await dropper.open();
-          if (res?.sRGBHex) {
-            onPicked(res.sRGBHex.toUpperCase());
-            callbackRef.current = null;
-            return;
-          }
-        } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            callbackRef.current = null;
-            return;
-          }
-          // Blocked by iframe Permissions-Policy or unsupported -> seamless fallback to In-App Loupe
-        }
-      }
-
-      await activateLoupeMode();
-    },
-    [activateLoupeMode]
-  );
+  // Synchronous instant activation (0ms wait!)
+  const openEyedropper = useCallback((onPicked: (hex: string) => void) => {
+    callbackRef.current = onPicked;
+    setHoverInfo(null);
+    setIsPicking(true);
+  }, []);
 
   useEffect(() => {
     if (!isPicking) return;
@@ -267,11 +407,7 @@ export const EyedropperProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                   <div
                     key={idx}
                     style={{ backgroundColor: c }}
-                    className={
-                      idx === 12
-                        ? 'ring-2 ring-inset ring-white shadow-sm'
-                        : ''
-                    }
+                    className={idx === 12 ? 'ring-2 ring-inset ring-white shadow-sm' : ''}
                   />
                 ))}
               </div>

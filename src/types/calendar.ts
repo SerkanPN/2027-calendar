@@ -173,6 +173,7 @@ export interface PosterConfig {
   // Unified Ordered Layer Stack (Background, Color, Image, Text, Calendar)
   layers: CanvasLayer[];
   activeLayerId: string | null;
+  selectedLayerIds?: string[];
   
   // Granular Colors
   bgColor: string;
@@ -196,6 +197,7 @@ export interface PosterConfig {
   subtitle: string;
   footerQuote: string;
   showYearBadge: boolean;
+  yearBadgeStyle?: 'pill' | 'minimal' | 'clean';
   
   // Special Dates
   specialDates: SpecialDate[];

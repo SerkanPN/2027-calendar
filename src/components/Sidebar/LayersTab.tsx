@@ -10,9 +10,16 @@ import {
   TextLayer,
 } from '../../types/calendar';
 import {
+  AlignHorizontalJustifyCenter,
+  AlignHorizontalJustifyEnd,
+  AlignHorizontalJustifyStart,
+  AlignVerticalJustifyCenter,
+  AlignVerticalJustifyEnd,
+  AlignVerticalJustifyStart,
   ArrowDown,
   ArrowUp,
   Calendar,
+  Check,
   Crop,
   Eye,
   EyeOff,
@@ -28,6 +35,13 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import {
+  AlignDirection,
+  applySelectionAlignment,
+  getEffectiveSelectedIds,
+  isAlignableLayer,
+  toggleLayerSelection,
+} from '../../utils/snapGuides';
 
 export type CropTarget =
   | { kind: 'background' }
@@ -60,6 +74,10 @@ export const LayersTab: React.FC<LayersTabProps> = ({
   const layers = config.layers || [];
   const hasCalendarLayer = layers.some((l) => l.type === 'calendar');
   const hasBgLayer = layers.some((l) => l.type === 'background');
+  const selectedIds = getEffectiveSelectedIds(config);
+  const alignableSelectedCount = selectedIds
+    .map((id) => layers.find((l) => l.id === id))
+    .filter((l): l is CanvasLayer => Boolean(l && isAlignableLayer(l) && !l.locked)).length;
   const selectedLayer = layers.find((l) => l.id === config.activeLayerId) || null;
 
   const updateLayer = (layerId: string, patch: Partial<CanvasLayer>) => {
@@ -89,15 +107,14 @@ export const LayersTab: React.FC<LayersTabProps> = ({
       const target = prev.layers.find((l) => l.id === layerId);
       if (!target || target.locked) return prev;
       const remaining = prev.layers.filter((l) => l.id !== layerId);
+      const nextSelected = (prev.selectedLayerIds || []).filter((id) => id !== layerId);
+      const fallbackId = remaining.length > 0 ? remaining[remaining.length - 1].id : null;
       return {
         ...prev,
         layers: remaining,
-        activeLayerId:
-          prev.activeLayerId === layerId
-            ? remaining.length > 0
-              ? remaining[remaining.length - 1].id
-              : null
-            : prev.activeLayerId,
+        activeLayerId: prev.activeLayerId === layerId ? fallbackId : prev.activeLayerId,
+        selectedLayerIds:
+          nextSelected.length > 0 ? nextSelected : fallbackId ? [fallbackId] : [],
       };
     });
   };
@@ -128,6 +145,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
           ...prev,
           layers: [...prev.layers, newLayer],
           activeLayerId: newLayer.id,
+          selectedLayerIds: [newLayer.id],
         }));
       };
       reader.readAsDataURL(file);
@@ -161,9 +179,19 @@ export const LayersTab: React.FC<LayersTabProps> = ({
       if (fullCanvas && calIdx > 0) {
         const next = [...prev.layers];
         next.splice(calIdx, 0, newLayer);
-        return { ...prev, layers: next, activeLayerId: newLayer.id };
+        return {
+          ...prev,
+          layers: next,
+          activeLayerId: newLayer.id,
+          selectedLayerIds: [newLayer.id],
+        };
       }
-      return { ...prev, layers: [...prev.layers, newLayer], activeLayerId: newLayer.id };
+      return {
+        ...prev,
+        layers: [...prev.layers, newLayer],
+        activeLayerId: newLayer.id,
+        selectedLayerIds: [newLayer.id],
+      };
     });
   };
 
@@ -198,6 +226,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
       ...prev,
       layers: [...prev.layers, newLayer],
       activeLayerId: newLayer.id,
+      selectedLayerIds: [newLayer.id],
     }));
   };
 
@@ -216,6 +245,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
         ...prev,
         layers: [...prev.layers, restored],
         activeLayerId: restored.id,
+        selectedLayerIds: [restored.id],
       };
     });
   };
@@ -236,6 +266,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
         imageUrl: prev.imageUrl || SAMPLE_IMAGES[0].url,
         layers: [restored, ...prev.layers],
         activeLayerId: restored.id,
+        selectedLayerIds: [restored.id],
       };
     });
   };
@@ -317,7 +348,22 @@ export const LayersTab: React.FC<LayersTabProps> = ({
           <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
             Layer Stack (Front → Back)
           </span>
-          <span className="text-[10px] text-neutral-500">Order · Lock · Visibility</span>
+          {selectedIds.length > 1 ? (
+            <button
+              type="button"
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  selectedLayerIds: prev.activeLayerId ? [prev.activeLayerId] : [],
+                }))
+              }
+              className="text-[10px] font-semibold text-amber-300 hover:text-amber-200"
+            >
+              {selectedIds.length} Selected · Reset
+            </button>
+          ) : (
+            <span className="text-[10px] text-neutral-500">Shift+Click to multi-select</span>
+          )}
         </div>
 
         <div className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
@@ -325,13 +371,16 @@ export const LayersTab: React.FC<LayersTabProps> = ({
             const actualIdx = layers.length - 1 - revIdx;
             const isFrontmost = actualIdx === layers.length - 1;
             const isBackmost = actualIdx === 0;
-            const isSelected = config.activeLayerId === layer.id;
+            const isSelected = selectedIds.includes(layer.id);
+            const canMulti = isAlignableLayer(layer);
 
             return (
               <div
                 key={layer.id}
-                onClick={() =>
-                  onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }))
+                onClick={(e) =>
+                  onChangeConfig((prev) =>
+                    toggleLayerSelection(prev, layer.id, e.shiftKey || e.metaKey || e.ctrlKey)
+                  )
                 }
                 className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer transition-all ${
                   isSelected
@@ -339,6 +388,24 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                     : 'border-neutral-800 bg-neutral-900/75 hover:border-neutral-700'
                 } ${!layer.visible ? 'opacity-55' : ''}`}
               >
+                {canMulti && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChangeConfig((prev) => toggleLayerSelection(prev, layer.id, true));
+                    }}
+                    title="Toggle Multi-Select"
+                    aria-label="Toggle Multi-Select"
+                    className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? 'bg-amber-500 border-amber-400 text-neutral-950'
+                        : 'bg-neutral-950 border-neutral-700 text-transparent hover:border-amber-500/60'
+                    }`}
+                  >
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </button>
+                )}
                 {/* Layer Thumbnail / Icon */}
                 {layer.type === 'image' ? (
                   <img
@@ -515,12 +582,266 @@ export const LayersTab: React.FC<LayersTabProps> = ({
             />
           </div>
 
+          {/* CONTEXTUAL ALIGNMENT TOOLS (SINGLE -> CANVAS, MULTI -> SELECTION BOUNDS) */}
+          {(isAlignableLayer(selectedLayer) || alignableSelectedCount >= 2) && (
+            <div className="pt-2 border-t border-neutral-800/80 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] text-neutral-300">
+                <span className="font-semibold">
+                  {alignableSelectedCount >= 2
+                    ? `Selection Align (${alignableSelectedCount})`
+                    : 'Canvas Alignment'}
+                </span>
+                <span className="text-[10px] text-neutral-500">
+                  {alignableSelectedCount >= 2
+                    ? 'Aligns selected items'
+                    : '3% Safe · Alt free-drag'}
+                </span>
+              </div>
+              <div
+                className={`grid gap-1 ${
+                  alignableSelectedCount >= 3 ? 'grid-cols-8' : 'grid-cols-6'
+                }`}
+              >
+                {(
+                  [
+                    {
+                      dir: 'left' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Align Left Edges of Selection'
+                          : 'Align Left (3% Safe Margin)',
+                      Icon: AlignHorizontalJustifyStart,
+                    },
+                    {
+                      dir: 'center-x' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Center Selection Horizontally'
+                          : 'Center Horizontally',
+                      Icon: AlignHorizontalJustifyCenter,
+                    },
+                    {
+                      dir: 'right' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Align Right Edges of Selection'
+                          : 'Align Right (3% Safe Margin)',
+                      Icon: AlignHorizontalJustifyEnd,
+                    },
+                    {
+                      dir: 'top' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Align Top Edges of Selection'
+                          : 'Align Top (3% Safe Margin)',
+                      Icon: AlignVerticalJustifyStart,
+                    },
+                    {
+                      dir: 'center-y' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Center Selection Vertically'
+                          : 'Center Vertically',
+                      Icon: AlignVerticalJustifyCenter,
+                    },
+                    {
+                      dir: 'bottom' as AlignDirection,
+                      label:
+                        alignableSelectedCount >= 2
+                          ? 'Align Bottom Edges of Selection'
+                          : 'Align Bottom (3% Safe Margin)',
+                      Icon: AlignVerticalJustifyEnd,
+                    },
+                  ] as const
+                ).map(({ dir, label, Icon }) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    disabled={alignableSelectedCount === 0}
+                    onClick={() =>
+                      onChangeConfig((prev) => applySelectionAlignment(prev, dir))
+                    }
+                    title={alignableSelectedCount === 0 ? 'Unlock layer to align' : label}
+                    aria-label={label}
+                    className="py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center transition-all disabled:opacity-35 disabled:pointer-events-none"
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </button>
+                ))}
+                {alignableSelectedCount >= 3 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeConfig((prev) => applySelectionAlignment(prev, 'distribute-x'))
+                      }
+                      title="Distribute Horizontally Evenly"
+                      aria-label="Distribute Horizontally"
+                      className="py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center transition-all"
+                    >
+                      <svg
+                        className="w-3.5 h-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M4 3v18M20 3v18M9 7h6v10H9z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeConfig((prev) => applySelectionAlignment(prev, 'distribute-y'))
+                      }
+                      title="Distribute Vertically Evenly"
+                      aria-label="Distribute Vertically"
+                      className="py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center transition-all"
+                    >
+                      <svg
+                        className="w-3.5 h-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M3 4h18M3 20h18M7 9h10v6H7z" />
+                      </svg>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* CALENDAR LAYER DETAILS */}
           {selectedLayer.type === 'calendar' && (
-            <div className="text-[11px] text-neutral-400 bg-neutral-900/70 border border-neutral-800 rounded-xl p-2.5 leading-relaxed">
-              {selectedLayer.locked
-                ? 'Calendar & Months layer is locked. Unlock it to drag or resize the calendar frame on the canvas.'
-                : 'Calendar & Months layer is active. Drag inside the calendar frame to reposition or use resize handles. Customize months & grid in the Calendar tab.'}
+            <div className="space-y-3 pt-1 border-t border-neutral-800/80">
+              <div className="p-2.5 bg-neutral-900/70 border border-neutral-800 rounded-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-semibold text-neutral-200">
+                      Glass / Card Background
+                    </div>
+                    <div className="text-[10px] text-neutral-400">
+                      Turn off for transparent background
+                    </div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      onChangeConfig((prev) => ({
+                        ...prev,
+                        zoneStyle: prev.zoneStyle === 'overlay' ? 'blur' : 'overlay',
+                        textShadowEnabled:
+                          prev.zoneStyle !== 'overlay' ? true : prev.textShadowEnabled,
+                      }))
+                    }
+                    className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                      config.zoneStyle !== 'overlay' ? 'bg-amber-500' : 'bg-neutral-700'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                        config.zoneStyle !== 'overlay' ? 'left-4.5' : 'left-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { id: 'blur', label: 'Frosted Glass' },
+                      { id: 'solid', label: 'Solid Card' },
+                      { id: 'overlay', label: 'Transparent' },
+                    ] as const
+                  ).map((mode) => (
+                    <button
+                      key={mode.id}
+                      onClick={() =>
+                        onChangeConfig((prev) => ({
+                          ...prev,
+                          zoneStyle: mode.id,
+                          textShadowEnabled:
+                            mode.id === 'overlay' ? true : prev.textShadowEnabled,
+                        }))
+                      }
+                      className={`py-1 px-1.5 text-[10px] font-semibold rounded-lg border transition-all ${
+                        config.zoneStyle === mode.id
+                          ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
+                          : 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:border-neutral-700'
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-2.5 bg-neutral-900/70 border border-neutral-800 rounded-xl space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-semibold text-neutral-200">
+                      2027 Year Badge (✦ 2027 ✦)
+                    </div>
+                    <div className="text-[10px] text-neutral-400">
+                      Show or hide badge above calendar
+                    </div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      onChangeConfig((prev) => ({
+                        ...prev,
+                        showYearBadge: !prev.showYearBadge,
+                      }))
+                    }
+                    className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                      config.showYearBadge ? 'bg-amber-500' : 'bg-neutral-700'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                        config.showYearBadge ? 'left-4.5' : 'left-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {config.showYearBadge && (
+                  <div className="grid grid-cols-3 gap-1">
+                    {(
+                      [
+                        { id: 'pill', label: '✦ 2027 ✦ Pill' },
+                        { id: 'clean', label: '2027 Border' },
+                        { id: 'minimal', label: '2027 Plain' },
+                      ] as const
+                    ).map((bs) => {
+                      const active = (config.yearBadgeStyle || 'pill') === bs.id;
+                      return (
+                        <button
+                          key={bs.id}
+                          onClick={() =>
+                            onChangeConfig((prev) => ({ ...prev, yearBadgeStyle: bs.id }))
+                          }
+                          className={`py-1 px-1.5 text-[10px] font-semibold rounded-lg border transition-all ${
+                            active
+                              ? 'bg-amber-500/20 border-amber-500/60 text-amber-300'
+                              : 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:border-neutral-700'
+                          }`}
+                        >
+                          {bs.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="text-[11px] text-neutral-400 bg-neutral-900/50 border border-neutral-800/80 rounded-xl p-2.5 leading-relaxed">
+                {selectedLayer.locked
+                  ? 'Calendar & Months layer is locked. Unlock it to drag or resize the calendar frame on the canvas.'
+                  : 'Drag inside the calendar frame to reposition or use resize handles. Customize months & grid in the Calendar tab.'}
+              </div>
             </div>
           )}
 

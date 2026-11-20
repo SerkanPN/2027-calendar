@@ -102,26 +102,56 @@ export const TextPersonalizeTab: React.FC<TextPersonalizeTabProps> = ({
             />
           </div>
 
-          {/* Year Badge Toggle */}
-          <div className="flex items-center justify-between p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl">
-            <div>
-              <div className="text-xs font-medium text-neutral-200">2027 Year Badge</div>
-              <div className="text-[10px] text-neutral-400">Display ✦ 2027 ✦ badge above title</div>
-            </div>
-            <button
-              onClick={() =>
-                onChangeConfig((prev) => ({ ...prev, showYearBadge: !prev.showYearBadge }))
-              }
-              className={`w-9 h-5 rounded-full transition-colors relative ${
-                config.showYearBadge ? 'bg-amber-500' : 'bg-neutral-700'
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
-                  config.showYearBadge ? 'left-4.5' : 'left-0.5'
+          {/* Year Badge Toggle & Style */}
+          <div className="p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-medium text-neutral-200">2027 Year Badge</div>
+                <div className="text-[10px] text-neutral-400">Display or hide ✦ 2027 ✦ emblem above title</div>
+              </div>
+              <button
+                onClick={() =>
+                  onChangeConfig((prev) => ({ ...prev, showYearBadge: !prev.showYearBadge }))
+                }
+                className={`w-9 h-5 rounded-full transition-colors relative ${
+                  config.showYearBadge ? 'bg-amber-500' : 'bg-neutral-700'
                 }`}
-              />
-            </button>
+              >
+                <span
+                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                    config.showYearBadge ? 'left-4.5' : 'left-0.5'
+                  }`}
+                />
+              </button>
+            </div>
+            {config.showYearBadge && (
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: 'pill', label: '✦ 2027 ✦ Pill' },
+                    { id: 'clean', label: '2027 Border' },
+                    { id: 'minimal', label: '2027 Plain' },
+                  ] as const
+                ).map((bs) => {
+                  const active = (config.yearBadgeStyle || 'pill') === bs.id;
+                  return (
+                    <button
+                      key={bs.id}
+                      onClick={() =>
+                        onChangeConfig((prev) => ({ ...prev, yearBadgeStyle: bs.id }))
+                      }
+                      className={`py-1 px-2 text-[10px] font-semibold rounded-lg border transition-all ${
+                        active
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                          : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-700'
+                      }`}
+                    >
+                      {bs.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Letter Spacing */}

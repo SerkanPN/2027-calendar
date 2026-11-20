@@ -96,8 +96,8 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
     },
     {
       id: 'overlay',
-      name: '3. Direct Overlay (Transparent)',
-      desc: 'No background panel. Dates render directly over artwork with contrast shadows.',
+      name: '3. Transparent / No Background (Direct Overlay)',
+      desc: 'No glass or solid card behind calendar. Dates render directly over artwork with contrast shadows.',
     },
   ];
 

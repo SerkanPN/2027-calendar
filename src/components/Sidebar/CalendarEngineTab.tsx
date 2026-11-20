@@ -217,6 +217,123 @@ export const CalendarEngineTab: React.FC<CalendarEngineTabProps> = ({ config, on
           Calendar Display Options
         </label>
 
+        {/* Calendar Glass / Transparent Background Toggle */}
+        <div className="p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-medium text-neutral-200">
+                Calendar Glass / Panel Background
+              </div>
+              <div className="text-[10px] text-neutral-400">
+                {config.zoneStyle === 'overlay'
+                  ? 'Off — Transparent (no background behind calendar)'
+                  : config.zoneStyle === 'solid'
+                  ? 'On — Solid panel background'
+                  : 'On — Frosted glass blur background'}
+              </div>
+            </div>
+            <button
+              onClick={() =>
+                onChangeConfig((prev) => ({
+                  ...prev,
+                  zoneStyle: prev.zoneStyle === 'overlay' ? 'blur' : 'overlay',
+                  textShadowEnabled: prev.zoneStyle !== 'overlay' ? true : prev.textShadowEnabled,
+                }))
+              }
+              className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                config.zoneStyle !== 'overlay' ? 'bg-amber-500' : 'bg-neutral-700'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                  config.zoneStyle !== 'overlay' ? 'left-4.5' : 'left-0.5'
+                }`}
+              />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-1">
+            {(
+              [
+                { id: 'blur', label: 'Glass Blur' },
+                { id: 'solid', label: 'Solid Panel' },
+                { id: 'overlay', label: 'Transparent (Off)' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                onClick={() =>
+                  onChangeConfig((prev) => ({
+                    ...prev,
+                    zoneStyle: opt.id,
+                    textShadowEnabled: opt.id === 'overlay' ? true : prev.textShadowEnabled,
+                  }))
+                }
+                className={`py-1 px-1.5 text-[10px] font-semibold rounded-lg border transition-all ${
+                  config.zoneStyle === opt.id
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                    : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-700'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Show/Hide 2027 Year Badge */}
+        <div className="p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs font-medium text-neutral-200">2027 Year Badge (✦ 2027 ✦)</div>
+              <div className="text-[10px] text-neutral-400">
+                Show or hide automatic 2027 emblem above header
+              </div>
+            </div>
+            <button
+              onClick={() =>
+                onChangeConfig((prev) => ({ ...prev, showYearBadge: !prev.showYearBadge }))
+              }
+              className={`w-9 h-5 rounded-full transition-colors relative shrink-0 ${
+                config.showYearBadge ? 'bg-amber-500' : 'bg-neutral-700'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${
+                  config.showYearBadge ? 'left-4.5' : 'left-0.5'
+                }`}
+              />
+            </button>
+          </div>
+          {config.showYearBadge && (
+            <div className="grid grid-cols-3 gap-1">
+              {(
+                [
+                  { id: 'pill', label: '✦ 2027 ✦ Pill' },
+                  { id: 'clean', label: '2027 Border' },
+                  { id: 'minimal', label: '2027 Plain' },
+                ] as const
+              ).map((bs) => {
+                const active = (config.yearBadgeStyle || 'pill') === bs.id;
+                return (
+                  <button
+                    key={bs.id}
+                    onClick={() =>
+                      onChangeConfig((prev) => ({ ...prev, yearBadgeStyle: bs.id }))
+                    }
+                    className={`py-1 px-1.5 text-[10px] font-semibold rounded-lg border transition-all ${
+                      active
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/60'
+                        : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:border-neutral-700'
+                    }`}
+                  >
+                    {bs.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Show/Hide Weekdays */}
         <div className="flex items-center justify-between p-2.5 bg-neutral-950/70 border border-neutral-800 rounded-xl">
           <div>

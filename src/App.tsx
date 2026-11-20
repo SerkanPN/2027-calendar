@@ -3,6 +3,7 @@ import { DEFAULT_CONFIG, POSTER_SIZES } from './constants/calendarPresets';
 import { PosterConfig, TextLayer } from './types/calendar';
 import { StudioHeader } from './components/StudioHeader';
 import { PosterArtboard } from './components/PosterArtboard';
+import { CanvasAlignmentBar } from './components/CanvasAlignmentBar';
 import { ThemePresetsTab } from './components/Sidebar/ThemePresetsTab';
 import { PhotoUploadTab } from './components/Sidebar/PhotoUploadTab';
 import { CalendarEngineTab } from './components/Sidebar/CalendarEngineTab';
@@ -82,6 +83,7 @@ export default function App() {
       ...prev,
       layers: [...(prev.layers || []), newLayer],
       activeLayerId: newLayer.id,
+      selectedLayerIds: [newLayer.id],
     }));
     setIsPlacingText(false);
     setActiveTab('layers');
@@ -234,87 +236,93 @@ export default function App() {
 
           {/* MAIN PREVIEW AREA */}
           <main
-            className={`flex-1 bg-radial from-neutral-900 via-neutral-950 to-black flex flex-col items-center justify-center p-4 sm:p-8 overflow-auto relative ${
+            className={`flex-1 bg-radial from-neutral-900 via-neutral-950 to-black flex flex-col overflow-hidden relative h-[calc(100vh-4rem)] ${
               mobileViewMode === 'editor' ? 'hidden lg:flex' : 'flex'
             }`}
           >
-            {/* Floating Dimension, Quick Text & Zoom Info Bar */}
-            <div className="sticky top-2 z-10 flex flex-wrap items-center justify-center gap-2 bg-neutral-900/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-neutral-800 text-xs text-neutral-300 shadow-xl mb-3">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-semibold text-neutral-200">{currentSize.name}</span>
-              <span className="text-neutral-500">·</span>
-              <span className="text-amber-400 font-mono">300 DPI Print Ready</span>
+            {/* Fixed Top Preview Controls & Alignment Bar Above Canvas */}
+            <div className="shrink-0 w-full border-b border-neutral-800/80 bg-neutral-950/90 backdrop-blur-md px-3 sm:px-4 py-2 flex flex-col items-center gap-2 z-20">
+              <div className="flex flex-wrap items-center justify-center gap-2 bg-neutral-900/90 px-3.5 py-1.5 rounded-full border border-neutral-800 text-xs text-neutral-300 shadow-lg">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-semibold text-neutral-200">{currentSize.name}</span>
+                <span className="text-neutral-500">·</span>
+                <span className="text-amber-400 font-mono">300 DPI Print Ready</span>
 
-              {/* Quick Add & Click-to-Place Text Controls */}
-              <div className="flex items-center gap-1 ml-1 pl-2 border-l border-neutral-800">
-                <button
-                  type="button"
-                  onClick={handleQuickAddText}
-                  title="Add a resizable text layer at top center"
-                  className="px-2 py-0.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"
-                >
-                  <Type className="w-3 h-3 text-amber-400" />
-                  <span>+ Text</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsPlacingText((v) => !v)}
-                  title="Click any spot on the canvas to drop a resizable text box"
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border transition-colors ${
-                    isPlacingText
-                      ? 'bg-amber-500 text-neutral-950 border-amber-400'
-                      : 'bg-neutral-800 hover:bg-neutral-700 border-transparent text-neutral-200'
-                  }`}
-                >
-                  <Crosshair className="w-3 h-3" />
-                  <span>{isPlacingText ? 'Cancel Place' : 'Place on Canvas'}</span>
-                </button>
+                {/* Quick Add & Click-to-Place Text Controls */}
+                <div className="flex items-center gap-1 ml-1 pl-2 border-l border-neutral-800">
+                  <button
+                    type="button"
+                    onClick={handleQuickAddText}
+                    title="Add a resizable text layer at top center"
+                    className="px-2 py-0.5 rounded-md bg-neutral-800 hover:bg-neutral-700 text-neutral-100 text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                  >
+                    <Type className="w-3 h-3 text-amber-400" />
+                    <span>+ Text</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsPlacingText((v) => !v)}
+                    title="Click any spot on the canvas to drop a resizable text box"
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-semibold flex items-center gap-1 border transition-colors ${
+                      isPlacingText
+                        ? 'bg-amber-500 text-neutral-950 border-amber-400'
+                        : 'bg-neutral-800 hover:bg-neutral-700 border-transparent text-neutral-200'
+                    }`}
+                  >
+                    <Crosshair className="w-3 h-3" />
+                    <span>{isPlacingText ? 'Cancel Place' : 'Place on Canvas'}</span>
+                  </button>
+                </div>
+
+                {/* Quick Zoom Buttons */}
+                <div className="flex items-center gap-1 ml-1 pl-2 border-l border-neutral-800">
+                  <button
+                    onClick={() => setPreviewZoom((z) => Math.max(0.6, z - 0.1))}
+                    className="p-1 hover:text-white transition-colors"
+                    title="Zoom Out"
+                  >
+                    <ZoomOut className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="font-mono text-[10px] w-9 text-center">
+                    {Math.round(previewZoom * 100)}%
+                  </span>
+                  <button
+                    onClick={() => setPreviewZoom((z) => Math.min(1.4, z + 0.1))}
+                    className="p-1 hover:text-white transition-colors"
+                    title="Zoom In"
+                  >
+                    <ZoomIn className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={() => setPreviewZoom(1)}
+                    className="p-1 hover:text-white transition-colors text-[10px]"
+                    title="Reset Zoom"
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                  </button>
+                </div>
               </div>
 
-              {/* Quick Zoom Buttons */}
-              <div className="flex items-center gap-1 ml-1 pl-2 border-l border-neutral-800">
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.max(0.6, z - 0.1))}
-                  className="p-1 hover:text-white transition-colors"
-                  title="Zoom Out"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <span className="font-mono text-[10px] w-9 text-center">
-                  {Math.round(previewZoom * 100)}%
-                </span>
-                <button
-                  onClick={() => setPreviewZoom((z) => Math.min(1.4, z + 0.1))}
-                  className="p-1 hover:text-white transition-colors"
-                  title="Zoom In"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setPreviewZoom(1)}
-                  className="p-1 hover:text-white transition-colors text-[10px]"
-                  title="Reset Zoom"
-                >
-                  <Maximize2 className="w-3 h-3" />
-                </button>
-              </div>
+              <CanvasAlignmentBar config={config} onChangeConfig={setConfig} />
             </div>
 
-            {/* Poster Container Canvas with Scale */}
-            <div
-              className="w-full flex items-center justify-center transition-transform duration-200"
-              style={{ transform: `scale(${previewZoom})`, transformOrigin: 'top center' }}
-            >
-              <div className="w-full max-w-xl xl:max-w-2xl my-auto">
-                <PosterArtboard
-                  ref={artboardRef}
-                  config={config}
-                  size={currentSize}
-                  onChangeConfig={setConfig}
-                  onRequestCrop={setCropTarget}
-                  isPlacingText={isPlacingText}
-                  onPlaceTextAt={handlePlaceTextAt}
-                />
+            {/* Scrollable Canvas Viewport Below Fixed Bar */}
+            <div className="flex-1 w-full overflow-auto p-4 sm:p-8 flex items-start justify-center">
+              <div
+                className="w-full flex items-center justify-center transition-transform duration-200 my-auto"
+                style={{ transform: `scale(${previewZoom})`, transformOrigin: 'top center' }}
+              >
+                <div className="w-full max-w-xl xl:max-w-2xl">
+                  <PosterArtboard
+                    ref={artboardRef}
+                    config={config}
+                    size={currentSize}
+                    onChangeConfig={setConfig}
+                    onRequestCrop={setCropTarget}
+                    isPlacingText={isPlacingText}
+                    onPlaceTextAt={handlePlaceTextAt}
+                  />
+                </div>
               </div>
             </div>
           </main>

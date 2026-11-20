@@ -8,6 +8,17 @@ import {
   TextLayer,
 } from '../types/calendar';
 import { getMonthCalendarData, MonthData } from '../utils/calendarEngine';
+import {
+  collectArtboardSnapTargets,
+  computeDragSnap,
+  computeEdgeResizeSnap,
+  findAlignedGuidesForBox,
+  getEffectiveSelectedIds,
+  isAlignableLayer,
+  measureLayerBoxPct,
+  SnapGuideLine,
+  toggleLayerSelection,
+} from '../utils/snapGuides';
 
 import type { CropTarget } from './Sidebar/LayersTab';
 
@@ -53,10 +64,13 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     const [isResizing, setIsResizing] = useState(false);
     const [dragTarget, setDragTarget] = useState<string | null>(null);
     const [editingTextId, setEditingTextId] = useState<string | null>(null);
+    const [snapGuides, setSnapGuides] = useState<SnapGuideLine[]>([]);
 
     const layersList = config.layers || [];
     const calendarLayer = layersList.find((l) => l.type === 'calendar');
     const calendarVisible = calendarLayer ? calendarLayer.visible : false;
+    const selectedIds = getEffectiveSelectedIds(config);
+    const isMultiSelected = selectedIds.length > 1;
 
     // Measure safe boundary & calendar frame in real time
     useEffect(() => {
@@ -339,15 +353,14 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         const target = prev.layers.find((l) => l.id === layerId);
         if (!target || target.locked) return prev;
         const remaining = prev.layers.filter((l) => l.id !== layerId);
+        const nextSelected = (prev.selectedLayerIds || []).filter((id) => id !== layerId);
+        const fallbackId = remaining.length > 0 ? remaining[remaining.length - 1].id : null;
         return {
           ...prev,
           layers: remaining,
-          activeLayerId:
-            prev.activeLayerId === layerId
-              ? remaining.length > 0
-                ? remaining[remaining.length - 1].id
-                : null
-              : prev.activeLayerId,
+          activeLayerId: prev.activeLayerId === layerId ? fallbackId : prev.activeLayerId,
+          selectedLayerIds:
+            nextSelected.length > 0 ? nextSelected : fallbackId ? [fallbackId] : [],
         };
       });
     };
@@ -387,7 +400,11 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       const initImgY = config.imageY;
 
       setDragTarget(bgLayer.id);
-      onChangeConfig((prev) => ({ ...prev, activeLayerId: bgLayer.id }));
+      onChangeConfig((prev) => ({
+        ...prev,
+        activeLayerId: bgLayer.id,
+        selectedLayerIds: [bgLayer.id],
+      }));
 
       const handleMove = (moveEvt: PointerEvent) => {
         const dxPct = ((moveEvt.clientX - startX) / artW) * 100;
@@ -411,17 +428,62 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       window.addEventListener('pointerup', handleUp);
     };
 
-    // 2. Direct Drag for Movable Overlay Layers (Image, Text, Movable Color Block)
+    // 2. Direct Drag for Movable Overlay Layers (Image, Text, Movable Color Block) with Smart Snapping & Multi-Select Support
     const startDragPositionedLayer =
       (layer: ImageLayer | TextLayer | ColorLayer) => (e: React.PointerEvent) => {
         if (!onChangeConfig || e.button !== 0 || layer.locked) return;
-        if ((e.target as HTMLElement).closest('.no-export-btn, .text-resize-handle, textarea')) {
+        if (
+          (e.target as HTMLElement).closest(
+            '.no-export-btn, .text-resize-handle, .image-resize-handle, textarea'
+          )
+        ) {
           return;
         }
         e.preventDefault();
         e.stopPropagation();
 
-        const artRect = artboardLocalRef.current?.getBoundingClientRect();
+        const isMultiMod = e.shiftKey || e.metaKey || e.ctrlKey;
+        if (isMultiMod) {
+          onChangeConfig((prev) => toggleLayerSelection(prev, layer.id, true));
+          return;
+        }
+
+        const currentSelected = getEffectiveSelectedIds(config);
+        const wasAlreadyInMultiGroup =
+          currentSelected.length > 1 && currentSelected.includes(layer.id);
+
+        if (!wasAlreadyInMultiGroup) {
+          onChangeConfig((prev) => toggleLayerSelection(prev, layer.id, false));
+        }
+
+        const activeGroupIds = wasAlreadyInMultiGroup
+          ? currentSelected.filter((id) => {
+              const target = layersList.find((l) => l.id === id);
+              return Boolean(target && target.visible && !target.locked && isAlignableLayer(target));
+            })
+          : [layer.id];
+
+        const initialPosMap = new Map<string, { x: number; y: number }>();
+        layersList.forEach((l) => {
+          if (
+            activeGroupIds.includes(l.id) &&
+            (l.type === 'image' || l.type === 'text' || (l.type === 'color' && !l.fullCanvas))
+          ) {
+            initialPosMap.set(l.id, { x: l.x, y: l.y });
+          }
+        });
+
+        const safeRect = safeBoundaryRef.current?.getBoundingClientRect();
+        const frameRect = frameRef.current?.getBoundingClientRect();
+        const calAlsoSelected =
+          activeGroupIds.includes('layer-calendar') && Boolean(safeRect && frameRect);
+        const calMaxLeft = safeRect && frameRect ? Math.max(0, safeRect.width - frameRect.width) : 0;
+        const calMaxTop = safeRect && frameRect ? Math.max(0, safeRect.height - frameRect.height) : 0;
+        const calInitLeftPx = safeRect && frameRect ? frameRect.left - safeRect.left : 0;
+        const calInitTopPx = safeRect && frameRect ? frameRect.top - safeRect.top : 0;
+
+        const artEl = artboardLocalRef.current;
+        const artRect = artEl?.getBoundingClientRect();
         const artW = Math.max(1, artRect?.width || 560);
         const artH = Math.max(1, artRect?.height || 740);
         const startX = e.clientX;
@@ -429,24 +491,95 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         const initX = layer.x;
         const initY = layer.y;
 
+        const targets = collectArtboardSnapTargets(artEl, activeGroupIds);
+        const measuredBox = measureLayerBoxPct(artEl, e.currentTarget as HTMLElement);
+        const halfW = measuredBox
+          ? measuredBox.halfW
+          : ((layer.widthPct || 40) * (layer.type === 'color' ? 1 : layer.scale || 1)) / 2;
+        const halfH = measuredBox
+          ? measuredBox.halfH
+          : layer.type === 'color'
+          ? (layer.heightPct || 30) / 2
+          : 7;
+
+        let didMove = false;
         setDragTarget(layer.id);
-        onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
 
         const handleMove = (moveEvt: PointerEvent) => {
+          if (
+            !didMove &&
+            Math.hypot(moveEvt.clientX - startX, moveEvt.clientY - startY) > 3
+          ) {
+            didMove = true;
+          }
           const dxPct = ((moveEvt.clientX - startX) / artW) * 100;
           const dyPct = ((moveEvt.clientY - startY) / artH) * 100;
-          const nextX = Math.round(Math.max(0, Math.min(100, initX + dxPct)) * 10) / 10;
-          const nextY = Math.round(Math.max(0, Math.min(100, initY + dyPct)) * 10) / 10;
-          onChangeConfig((prev) => ({
-            ...prev,
-            layers: prev.layers.map((l) =>
-              l.id === layer.id ? ({ ...l, x: nextX, y: nextY } as CanvasLayer) : l
-            ),
-          }));
+          const rawX = Math.max(0, Math.min(100, initX + dxPct));
+          const rawY = Math.max(0, Math.min(100, initY + dyPct));
+
+          const snapped = computeDragSnap({
+            candidateX: rawX,
+            candidateY: rawY,
+            halfW,
+            halfH,
+            xTargets: targets.xTargets,
+            yTargets: targets.yTargets,
+            bypass: moveEvt.altKey,
+          });
+
+          setSnapGuides(snapped.guides);
+
+          const appliedDx = snapped.x - initX;
+          const appliedDy = snapped.y - initY;
+
+          onChangeConfig((prev) => {
+            let nextCalFree = prev.calendarFreePos;
+            let nextCalX = prev.calendarX;
+            let nextCalY = prev.calendarY;
+
+            if (calAlsoSelected && didMove) {
+              const calLeftPx = Math.max(
+                0,
+                Math.min(calMaxLeft, calInitLeftPx + (appliedDx / 100) * artW)
+              );
+              const calTopPx = Math.max(
+                0,
+                Math.min(calMaxTop, calInitTopPx + (appliedDy / 100) * artH)
+              );
+              nextCalFree = true;
+              nextCalX =
+                calMaxLeft > 0 ? Math.round((calLeftPx / calMaxLeft) * 1000) / 10 : 50;
+              nextCalY =
+                calMaxTop > 0 ? Math.round((calTopPx / calMaxTop) * 1000) / 10 : 100;
+            }
+
+            return {
+              ...prev,
+              calendarFreePos: nextCalFree,
+              calendarX: nextCalX,
+              calendarY: nextCalY,
+              layers: prev.layers.map((l) => {
+                const orig = initialPosMap.get(l.id);
+                if (!orig) return l;
+                if (l.id === layer.id) {
+                  return { ...l, x: snapped.x, y: snapped.y } as CanvasLayer;
+                }
+                return {
+                  ...l,
+                  x: Math.round(Math.max(0, Math.min(100, orig.x + appliedDx)) * 10) / 10,
+                  y: Math.round(Math.max(0, Math.min(100, orig.y + appliedDy)) * 10) / 10,
+                } as CanvasLayer;
+              }),
+            };
+          });
         };
 
         const handleUp = () => {
           setDragTarget(null);
+          setSnapGuides([]);
+          if (wasAlreadyInMultiGroup && !didMove) {
+            onChangeConfig((prev) => toggleLayerSelection(prev, layer.id, false));
+          }
           window.removeEventListener('pointermove', handleMove);
           window.removeEventListener('pointerup', handleUp);
         };
@@ -455,7 +588,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         window.addEventListener('pointerup', handleUp);
       };
 
-    // 2b. Direct Corner/Edge Resize for Canvas Text Layers (Corners -> fontSizePx, Sides -> widthPct)
+    // 2b. Direct Corner/Edge Resize for Canvas Text Layers with Smart Snapping
     const startResizeTextLayer =
       (layer: TextLayer, dir: 'nw' | 'ne' | 'sw' | 'se' | 'w' | 'e') =>
       (e: React.PointerEvent) => {
@@ -463,15 +596,27 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         e.preventDefault();
         e.stopPropagation();
 
-        const artRect = artboardLocalRef.current?.getBoundingClientRect();
+        const artEl = artboardLocalRef.current;
+        const artRect = artEl?.getBoundingClientRect();
         const artW = Math.max(200, artRect?.width || 560);
         const startX = e.clientX;
         const startY = e.clientY;
         const initFontSize = layer.fontSizePx;
         const initWidthPct = layer.widthPct;
+        const scaleFactor = Math.max(0.25, layer.scale || 1);
+
+        const layerNode = artEl?.querySelector<HTMLElement>(`[data-layer-id="${layer.id}"]`) || null;
+        const targets = collectArtboardSnapTargets(artEl, layer.id);
+        const initBox = measureLayerBoxPct(artEl, layerNode);
+        const initHalfH = initBox ? initBox.halfH : 6;
 
         setIsResizing(true);
-        onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
+        setDragTarget(layer.id);
+        onChangeConfig((prev) => ({
+          ...prev,
+          activeLayerId: layer.id,
+          selectedLayerIds: [layer.id],
+        }));
 
         const handleMove = (mv: PointerEvent) => {
           const dx = mv.clientX - startX;
@@ -480,11 +625,40 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
           if (dir === 'w' || dir === 'e') {
             const signedDx = dir === 'e' ? dx : -dx;
             const deltaW = (signedDx / artW) * 200;
-            const nextWidth = Math.round(Math.max(12, Math.min(100, initWidthPct + deltaW)));
+            let nextWidth = Math.max(12, Math.min(100, initWidthPct + deltaW));
+
+            const rawHalfW = (nextWidth * scaleFactor) / 2;
+            const movingEdge = dir === 'e' ? layer.x + rawHalfW : layer.x - rawHalfW;
+            const edgeSnap = computeEdgeResizeSnap(movingEdge, targets.xTargets, 1.35, mv.altKey);
+            if (edgeSnap.guide) {
+              const snappedHalfW = Math.abs(edgeSnap.pos - layer.x);
+              const candidateWidth = (snappedHalfW * 2) / scaleFactor;
+              if (candidateWidth >= 12 && candidateWidth <= 100) {
+                nextWidth = candidateWidth;
+              }
+            }
+
+            const finalWidth = Math.round(nextWidth * 10) / 10;
+            const finalHalfW = (finalWidth * scaleFactor) / 2;
+            const boxGuides = findAlignedGuidesForBox(
+              {
+                left: layer.x - finalHalfW,
+                cx: layer.x,
+                right: layer.x + finalHalfW,
+                top: layer.y - initHalfH,
+                cy: layer.y,
+                bottom: layer.y + initHalfH,
+              },
+              targets.xTargets,
+              targets.yTargets,
+              0.45
+            );
+            setSnapGuides(edgeSnap.guide ? [edgeSnap.guide, ...boxGuides.filter((g) => Math.abs(g.pos - edgeSnap.guide!.pos) > 0.25 || g.axis !== edgeSnap.guide!.axis)] : boxGuides);
+
             onChangeConfig((prev) => ({
               ...prev,
               layers: prev.layers.map((l) =>
-                l.id === layer.id ? ({ ...l, widthPct: nextWidth } as CanvasLayer) : l
+                l.id === layer.id ? ({ ...l, widthPct: finalWidth } as CanvasLayer) : l
               ),
             }));
           } else {
@@ -493,6 +667,26 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             const normScale = 560 / artW;
             const fontDelta = (signedDx * 0.55 + signedDy * 0.55) * normScale * 0.45;
             const nextFontSize = Math.round(Math.max(10, Math.min(160, initFontSize + fontDelta)));
+
+            const halfW = (initWidthPct * scaleFactor) / 2;
+            const estHalfH = initHalfH * (nextFontSize / Math.max(10, initFontSize));
+            const guides = mv.altKey
+              ? []
+              : findAlignedGuidesForBox(
+                  {
+                    left: layer.x - halfW,
+                    cx: layer.x,
+                    right: layer.x + halfW,
+                    top: layer.y - estHalfH,
+                    cy: layer.y,
+                    bottom: layer.y + estHalfH,
+                  },
+                  targets.xTargets,
+                  targets.yTargets,
+                  0.6
+                );
+            setSnapGuides(guides);
+
             onChangeConfig((prev) => ({
               ...prev,
               layers: prev.layers.map((l) =>
@@ -504,6 +698,8 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
         const handleUp = () => {
           setIsResizing(false);
+          setDragTarget(null);
+          setSnapGuides([]);
           window.removeEventListener('pointermove', handleMove);
           window.removeEventListener('pointerup', handleUp);
         };
@@ -512,18 +708,227 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         window.addEventListener('pointerup', handleUp);
       };
 
-    // 3. Direct Free Drag for Calendar Frame (Respects Lock & 3% Safe Boundary)
+    // 2c. Direct Corner/Edge Resize for Image Layers with Smart Snapping
+    const startResizeImageLayer =
+      (layer: ImageLayer, dir: 'nw' | 'ne' | 'sw' | 'se' | 'w' | 'e') =>
+      (e: React.PointerEvent) => {
+        if (!onChangeConfig || e.button !== 0 || layer.locked) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        const artEl = artboardLocalRef.current;
+        const artRect = artEl?.getBoundingClientRect();
+        const artW = Math.max(1, artRect?.width || 560);
+        const artH = Math.max(1, artRect?.height || 740);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const scaleFactor = Math.max(0.25, layer.scale || 1);
+
+        const layerNode = artEl?.querySelector<HTMLElement>(`[data-layer-id="${layer.id}"]`) || null;
+        const targets = collectArtboardSnapTargets(artEl, layer.id);
+        const initBox = measureLayerBoxPct(artEl, layerNode);
+
+        const initLeft = initBox ? initBox.left : layer.x - (layer.widthPct * scaleFactor) / 2;
+        const initRight = initBox ? initBox.right : layer.x + (layer.widthPct * scaleFactor) / 2;
+        const initTop = initBox ? initBox.top : layer.y - 15;
+        const initBottom = initBox ? initBox.bottom : layer.y + 15;
+        const initVisW = Math.max(4, initRight - initLeft);
+        const initVisH = Math.max(4, initBottom - initTop);
+        const heightOverWidth = initVisH / initVisW;
+
+        setIsResizing(true);
+        setDragTarget(layer.id);
+        onChangeConfig((prev) => ({
+          ...prev,
+          activeLayerId: layer.id,
+          selectedLayerIds: [layer.id],
+        }));
+
+        const handleMove = (mv: PointerEvent) => {
+          const dxPct = ((mv.clientX - startX) / artW) * 100;
+          const dyPct = ((mv.clientY - startY) / artH) * 100;
+
+          if (dir === 'e' || dir === 'w') {
+            const anchorEdge = dir === 'e' ? initLeft : initRight;
+            const rawMovingEdge = dir === 'e' ? initRight + dxPct : initLeft + dxPct;
+            const snap = computeEdgeResizeSnap(rawMovingEdge, targets.xTargets, 1.35, mv.altKey);
+            const minVisW = 8 * scaleFactor;
+            const maxVisW = 100 * scaleFactor;
+            const rawVisW = dir === 'e' ? snap.pos - anchorEdge : anchorEdge - snap.pos;
+            const clampedVisW = Math.max(minVisW, Math.min(maxVisW, rawVisW));
+            const newWidthPct = Math.round((clampedVisW / scaleFactor) * 10) / 10;
+            const finalVisW = newWidthPct * scaleFactor;
+            const finalVisH = finalVisW * heightOverWidth;
+            const newX =
+              Math.round(
+                (dir === 'e' ? anchorEdge + finalVisW / 2 : anchorEdge - finalVisW / 2) * 10
+              ) / 10;
+
+            const boxGuides = findAlignedGuidesForBox(
+              {
+                left: newX - finalVisW / 2,
+                cx: newX,
+                right: newX + finalVisW / 2,
+                top: layer.y - finalVisH / 2,
+                cy: layer.y,
+                bottom: layer.y + finalVisH / 2,
+              },
+              targets.xTargets,
+              targets.yTargets,
+              0.45
+            );
+            setSnapGuides(
+              snap.guide
+                ? [
+                    snap.guide,
+                    ...boxGuides.filter(
+                      (g) => g.axis !== snap.guide!.axis || Math.abs(g.pos - snap.guide!.pos) > 0.25
+                    ),
+                  ]
+                : boxGuides
+            );
+
+            onChangeConfig((prev) => ({
+              ...prev,
+              layers: prev.layers.map((l) =>
+                l.id === layer.id ? ({ ...l, widthPct: newWidthPct, x: newX } as CanvasLayer) : l
+              ),
+            }));
+          } else {
+            const anchorX = dir.includes('e') ? initLeft : initRight;
+            const anchorY = dir.includes('s') ? initTop : initBottom;
+            const sdx = dir.includes('e') ? dxPct : -dxPct;
+            const sdy = dir.includes('s') ? dyPct : -dyPct;
+            const equivDx = sdy / Math.max(0.15, heightOverWidth);
+            const deltaVisW = Math.abs(sdx) >= Math.abs(equivDx) ? sdx : equivDx;
+
+            const minVisW = 8 * scaleFactor;
+            const maxVisW = 100 * scaleFactor;
+            let visW = Math.max(minVisW, Math.min(maxVisW, initVisW + deltaVisW));
+            let visH = visW * heightOverWidth;
+
+            const rawEdgeX = dir.includes('e') ? anchorX + visW : anchorX - visW;
+            const rawEdgeY = dir.includes('s') ? anchorY + visH : anchorY - visH;
+
+            const xSnap = computeEdgeResizeSnap(rawEdgeX, targets.xTargets, 1.35, mv.altKey);
+            const ySnap = computeEdgeResizeSnap(rawEdgeY, targets.yTargets, 1.35, mv.altKey);
+
+            if (xSnap.guide && (!ySnap.guide || Math.abs(xSnap.pos - rawEdgeX) <= Math.abs(ySnap.pos - rawEdgeY))) {
+              const candVisW = dir.includes('e') ? xSnap.pos - anchorX : anchorX - xSnap.pos;
+              if (candVisW >= minVisW && candVisW <= maxVisW) {
+                visW = candVisW;
+                visH = visW * heightOverWidth;
+              }
+            } else if (ySnap.guide) {
+              const candVisH = dir.includes('s') ? ySnap.pos - anchorY : anchorY - ySnap.pos;
+              const candVisW = candVisH / Math.max(0.15, heightOverWidth);
+              if (candVisW >= minVisW && candVisW <= maxVisW) {
+                visW = candVisW;
+                visH = candVisH;
+              }
+            }
+
+            const newWidthPct = Math.round((visW / scaleFactor) * 10) / 10;
+            const finalVisW = newWidthPct * scaleFactor;
+            const finalVisH = finalVisW * heightOverWidth;
+            const newX =
+              Math.round(
+                (dir.includes('e') ? anchorX + finalVisW / 2 : anchorX - finalVisW / 2) * 10
+              ) / 10;
+            const newY =
+              Math.round(
+                (dir.includes('s') ? anchorY + finalVisH / 2 : anchorY - finalVisH / 2) * 10
+              ) / 10;
+
+            const guides = findAlignedGuidesForBox(
+              {
+                left: newX - finalVisW / 2,
+                cx: newX,
+                right: newX + finalVisW / 2,
+                top: newY - finalVisH / 2,
+                cy: newY,
+                bottom: newY + finalVisH / 2,
+              },
+              targets.xTargets,
+              targets.yTargets,
+              0.45
+            );
+            setSnapGuides(guides);
+
+            onChangeConfig((prev) => ({
+              ...prev,
+              layers: prev.layers.map((l) =>
+                l.id === layer.id
+                  ? ({ ...l, widthPct: newWidthPct, x: newX, y: newY } as CanvasLayer)
+                  : l
+              ),
+            }));
+          }
+        };
+
+        const handleUp = () => {
+          setIsResizing(false);
+          setDragTarget(null);
+          setSnapGuides([]);
+          window.removeEventListener('pointermove', handleMove);
+          window.removeEventListener('pointerup', handleUp);
+        };
+
+        window.addEventListener('pointermove', handleMove);
+        window.addEventListener('pointerup', handleUp);
+      };
+
+    // 3. Direct Free Drag for Calendar Frame (Respects Lock, 3% Safe Boundary, Multi-Select & Smart Snapping)
     const startDragCalendar = (calLayer: CanvasLayer) => (e: React.PointerEvent) => {
       if (!onChangeConfig || e.button !== 0 || calLayer.locked) return;
-      if ((e.target as HTMLElement).closest('.resize-handle')) return;
+      if ((e.target as HTMLElement).closest('.resize-handle, .no-export-btn')) return;
       e.preventDefault();
       e.stopPropagation();
 
-      onChangeConfig((prev) => ({ ...prev, activeLayerId: calLayer.id }));
+      const isMultiMod = e.shiftKey || e.metaKey || e.ctrlKey;
+      if (isMultiMod) {
+        onChangeConfig((prev) => toggleLayerSelection(prev, calLayer.id, true));
+        return;
+      }
 
+      const currentSelected = getEffectiveSelectedIds(config);
+      const wasAlreadyInMultiGroup =
+        currentSelected.length > 1 && currentSelected.includes(calLayer.id);
+
+      if (!wasAlreadyInMultiGroup) {
+        onChangeConfig((prev) => toggleLayerSelection(prev, calLayer.id, false));
+      }
+
+      const activeGroupIds = wasAlreadyInMultiGroup
+        ? currentSelected.filter((id) => {
+            const target = layersList.find((l) => l.id === id);
+            return Boolean(target && target.visible && !target.locked && isAlignableLayer(target));
+          })
+        : [calLayer.id];
+
+      const initialPosMap = new Map<string, { x: number; y: number }>();
+      layersList.forEach((l) => {
+        if (
+          activeGroupIds.includes(l.id) &&
+          (l.type === 'image' || l.type === 'text' || (l.type === 'color' && !l.fullCanvas))
+        ) {
+          initialPosMap.set(l.id, { x: l.x, y: l.y });
+        }
+      });
+
+      const artEl = artboardLocalRef.current;
+      const artRect = artEl?.getBoundingClientRect();
       const safeRect = safeBoundaryRef.current?.getBoundingClientRect();
       const frameRect = frameRef.current?.getBoundingClientRect();
       if (!safeRect || !frameRect) return;
+
+      const artW = Math.max(1, artRect?.width || safeRect.width / 0.94);
+      const artH = Math.max(1, artRect?.height || safeRect.height / 0.94);
+      const safeLeftPct = artRect ? ((safeRect.left - artRect.left) / artW) * 100 : 3;
+      const safeTopPct = artRect ? ((safeRect.top - artRect.top) / artH) * 100 : 3;
+      const halfW = (frameRect.width / artW) * 50;
+      const halfH = (frameRect.height / artH) * 50;
+      const targets = collectArtboardSnapTargets(artEl, activeGroupIds);
 
       const maxLeft = Math.max(0, safeRect.width - frameRect.width);
       const maxTop = Math.max(0, safeRect.height - frameRect.height);
@@ -533,28 +938,71 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       const startX = e.clientX;
       const startY = e.clientY;
 
+      let didMove = false;
       setDragTarget(calLayer.id);
 
       const handleMove = (moveEvt: PointerEvent) => {
+        if (!didMove && Math.hypot(moveEvt.clientX - startX, moveEvt.clientY - startY) > 3) {
+          didMove = true;
+        }
         const dx = moveEvt.clientX - startX;
         const dy = moveEvt.clientY - startY;
 
-        const nextLeftPx = Math.max(0, Math.min(maxLeft, startLeftPx + dx));
-        const nextTopPx = Math.max(0, Math.min(maxTop, startTopPx + dy));
+        let nextLeftPx = Math.max(0, Math.min(maxLeft, startLeftPx + dx));
+        let nextTopPx = Math.max(0, Math.min(maxTop, startTopPx + dy));
+
+        const candCx = safeLeftPct + (nextLeftPx / artW) * 100 + halfW;
+        const candCy = safeTopPct + (nextTopPx / artH) * 100 + halfH;
+
+        const snapped = computeDragSnap({
+          candidateX: candCx,
+          candidateY: candCy,
+          halfW,
+          halfH,
+          xTargets: targets.xTargets,
+          yTargets: targets.yTargets,
+          bypass: moveEvt.altKey,
+        });
+
+        const snappedLeftPx = ((snapped.x - halfW - safeLeftPct) / 100) * artW;
+        const snappedTopPx = ((snapped.y - halfH - safeTopPct) / 100) * artH;
+        nextLeftPx = Math.max(0, Math.min(maxLeft, snappedLeftPx));
+        nextTopPx = Math.max(0, Math.min(maxTop, snappedTopPx));
+
+        setSnapGuides(snapped.guides);
 
         const nextCalX = maxLeft > 0 ? Math.round((nextLeftPx / maxLeft) * 1000) / 10 : 50;
         const nextCalY = maxTop > 0 ? Math.round((nextTopPx / maxTop) * 1000) / 10 : 100;
+
+        const appliedDxPct = ((nextLeftPx - startLeftPx) / artW) * 100;
+        const appliedDyPct = ((nextTopPx - startTopPx) / artH) * 100;
 
         onChangeConfig((prev) => ({
           ...prev,
           calendarFreePos: true,
           calendarX: nextCalX,
           calendarY: nextCalY,
+          layers:
+            initialPosMap.size > 0 && didMove
+              ? prev.layers.map((l) => {
+                  const orig = initialPosMap.get(l.id);
+                  if (!orig) return l;
+                  return {
+                    ...l,
+                    x: Math.round(Math.max(0, Math.min(100, orig.x + appliedDxPct)) * 10) / 10,
+                    y: Math.round(Math.max(0, Math.min(100, orig.y + appliedDyPct)) * 10) / 10,
+                  } as CanvasLayer;
+                })
+              : prev.layers,
         }));
       };
 
       const handleUp = () => {
         setDragTarget(null);
+        setSnapGuides([]);
+        if (wasAlreadyInMultiGroup && !didMove) {
+          onChangeConfig((prev) => toggleLayerSelection(prev, calLayer.id, false));
+        }
         window.removeEventListener('pointermove', handleMove);
         window.removeEventListener('pointerup', handleUp);
       };
@@ -563,7 +1011,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       window.addEventListener('pointerup', handleUp);
     };
 
-    // 4. Interactive Pointer Drag-to-Resize on the Calendar Frame (Respects Lock)
+    // 4. Interactive Pointer Drag-to-Resize on the Calendar Frame (Respects Lock & Shows Guides)
     const startResize =
       (direction: ResizeDirection, isLocked: boolean) => (e: React.PointerEvent) => {
         if (!onChangeConfig || isLocked) return;
@@ -585,6 +1033,9 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         const isTop = config.calendarPosition === 'top-band';
         const isCenterY =
           config.calendarPosition === 'center-overlay' || config.calendarPosition === 'side-right';
+
+        const artEl = artboardLocalRef.current;
+        const targets = collectArtboardSnapTargets(artEl, 'layer-calendar');
 
         setIsResizing(true);
 
@@ -630,6 +1081,13 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
           const clampedW = Math.round(Math.min(100, Math.max(28, newW)));
           const clampedH = Math.round(Math.min(100, Math.max(18, newH)));
 
+          const box = measureLayerBoxPct(artEl, frameRef.current);
+          if (box && !moveEvt.altKey) {
+            setSnapGuides(findAlignedGuidesForBox(box, targets.xTargets, targets.yTargets, 0.75));
+          } else {
+            setSnapGuides([]);
+          }
+
           onChangeConfig((prev) => ({
             ...prev,
             calendarWidthPercent:
@@ -647,6 +1105,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
         const handleUp = () => {
           setIsResizing(false);
+          setSnapGuides([]);
           window.removeEventListener('pointermove', handleMove);
           window.removeEventListener('pointerup', handleUp);
         };
@@ -750,20 +1209,69 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       if (!config.mainTitle && !config.showYearBadge && !config.subtitle) return null;
       return (
         <div className="poster-header-banner text-center mb-1 select-none w-full min-w-0 shrink-0">
-          {config.showYearBadge && (
-            <div
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-current/25 font-semibold tracking-widest uppercase mb-0.5"
-              style={{
-                color: config.accentColor,
-                fontSize: `${layoutMetrics.badgeFontPx}px`,
-                ...textShadowStyle,
-              }}
-            >
-              <span>✦</span>
-              <span>2027</span>
-              <span>✦</span>
-            </div>
-          )}
+          {config.showYearBadge && (() => {
+            const bStyle = config.yearBadgeStyle || 'pill';
+            return (
+              <div className="group/badge relative inline-flex items-center justify-center mb-0.5">
+                <div
+                  onPointerDown={(e) => {
+                    if (onChangeConfig) e.stopPropagation();
+                  }}
+                  onClick={(e) => {
+                    if (!onChangeConfig) return;
+                    e.stopPropagation();
+                    const order: Array<'pill' | 'clean' | 'minimal'> = ['pill', 'clean', 'minimal'];
+                    const next = order[(order.indexOf(bStyle) + 1) % order.length];
+                    onChangeConfig((prev) => ({
+                      ...prev,
+                      activeLayerId: 'layer-calendar',
+                      selectedLayerIds: ['layer-calendar'],
+                      yearBadgeStyle: next,
+                    }));
+                  }}
+                  title={onChangeConfig ? 'Click to switch 2027 badge style' : undefined}
+                  className={`inline-flex items-center gap-1.5 font-semibold tracking-widest uppercase transition-all ${
+                    onChangeConfig ? 'cursor-pointer hover:ring-1 hover:ring-amber-400/70' : ''
+                  } ${
+                    bStyle === 'pill'
+                      ? 'px-2.5 py-0.5 rounded-full border border-current/25'
+                      : bStyle === 'clean'
+                      ? 'px-2.5 py-0.5 rounded border border-current/35'
+                      : 'px-1 py-0'
+                  }`}
+                  style={{
+                    color: config.accentColor,
+                    fontSize: `${layoutMetrics.badgeFontPx}px`,
+                    ...textShadowStyle,
+                  }}
+                >
+                  {bStyle === 'pill' ? (
+                    <>
+                      <span>✦</span>
+                      <span>2027</span>
+                      <span>✦</span>
+                    </>
+                  ) : (
+                    <span>2027</span>
+                  )}
+                </div>
+                {onChangeConfig && (
+                  <button
+                    type="button"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChangeConfig((prev) => ({ ...prev, showYearBadge: false }));
+                    }}
+                    title="Hide 2027 Year Badge"
+                    className="no-export ml-1 opacity-0 group-hover/badge:opacity-100 pointer-events-auto px-1.5 py-0.5 rounded-full bg-neutral-950/90 hover:bg-red-900 border border-amber-500/50 text-neutral-200 text-[9px] leading-none shadow transition-opacity"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            );
+          })()}
           {config.mainTitle && (
             <h2
               className={`font-bold uppercase leading-tight ${trackingClass} truncate px-1`}
@@ -908,14 +1416,19 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       index: number,
       supportsZoom: boolean
     ) => {
-      if (!onChangeConfig || config.activeLayerId !== layer.id || layer.locked) return null;
+      if (!onChangeConfig || isMultiSelected || config.activeLayerId !== layer.id || layer.locked) {
+        return null;
+      }
       const scaleVal =
         layer.type === 'image' || layer.type === 'text' ? Math.round(layer.scale * 100) : 100;
+      const placeBelow = 'y' in layer && typeof layer.y === 'number' && layer.y < 14;
 
       return (
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="no-export no-export-btn absolute -top-9 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/92 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap"
+          className={`no-export no-export-btn absolute ${
+            placeBelow ? '-bottom-9' : '-top-9'
+          } left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/95 backdrop-blur-md border border-amber-500/50 rounded-lg px-1.5 py-1 shadow-xl whitespace-nowrap`}
         >
           {supportsZoom && (
             <>
@@ -1095,10 +1608,12 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
               );
             }
 
-            const isActive = config.activeLayerId === layer.id;
+            const isSelected = selectedIds.includes(layer.id);
             return (
               <div
                 key={layer.id}
+                data-layer-id={layer.id}
+                data-layer-name={layer.name}
                 onPointerDown={startDragPositionedLayer(layer)}
                 style={{
                   left: `${layer.x}%`,
@@ -1115,6 +1630,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 }`}
               >
                 <div
+                  data-layer-visual="true"
                   className="w-full h-full shadow-lg"
                   style={{
                     background: bgFill,
@@ -1125,7 +1641,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 {onChangeConfig && !layer.locked && (
                   <div
                     className={`no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${
-                      isActive
+                      isSelected
                         ? 'border-amber-400 opacity-100'
                         : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
                     }`}
@@ -1137,12 +1653,15 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             );
           }
 
-          // 3. IMAGE LAYER (MOVABLE, ZOOMABLE, LOCKABLE, OPACITY)
+          // 3. IMAGE LAYER (MOVABLE, RESIZABLE, ZOOMABLE, LOCKABLE, OPACITY)
           if (layer.type === 'image') {
-            const isActive = config.activeLayerId === layer.id;
+            const isSelected = selectedIds.includes(layer.id);
+            const showHandles = isSelected && !isMultiSelected && config.activeLayerId === layer.id;
             return (
               <div
                 key={layer.id}
+                data-layer-id={layer.id}
+                data-layer-name={layer.name}
                 onPointerDown={startDragPositionedLayer(layer)}
                 style={{
                   left: `${layer.x}%`,
@@ -1158,12 +1677,13 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 }`}
               >
                 <div
+                  data-layer-visual="true"
                   style={{
                     transform: `scale(${layer.scale})`,
                     transformOrigin: 'center center',
                   }}
                   className={`relative w-full ${
-                    dragTarget === layer.id ? 'transition-none' : 'transition-transform duration-100'
+                    dragTarget === layer.id || isResizing ? 'transition-none' : 'transition-transform duration-100'
                   }`}
                 >
                   <img
@@ -1180,12 +1700,63 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                   {onChangeConfig && !layer.locked && (
                     <div
                       className={`no-export pointer-events-none absolute inset-0 border-2 transition-opacity ${
-                        isActive
+                        isSelected
                           ? 'border-amber-400 opacity-100'
                           : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
                       }`}
                       style={{ borderRadius: `${layer.borderRadius}px` }}
-                    />
+                    >
+                      {showHandles && (
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Resize image top-left"
+                            onPointerDown={startResizeImageLayer(layer, 'nw')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize image top-right"
+                            onPointerDown={startResizeImageLayer(layer, 'ne')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize image bottom-left"
+                            onPointerDown={startResizeImageLayer(layer, 'sw')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nesw-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize image bottom-right"
+                            onPointerDown={startResizeImageLayer(layer, 'se')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-400 border border-neutral-950 shadow cursor-nwse-resize"
+                          />
+                          <button
+                            type="button"
+                            aria-label="Resize image width left"
+                            onPointerDown={startResizeImageLayer(layer, 'w')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute top-1/2 -left-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"
+                          >
+                            <span className="w-1 h-5 rounded-full bg-amber-400 shadow" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Resize image width right"
+                            onPointerDown={startResizeImageLayer(layer, 'e')}
+                            style={{ touchAction: 'none' }}
+                            className="image-resize-handle pointer-events-auto absolute top-1/2 -right-1.5 -translate-y-1/2 w-2.5 h-6 flex items-center justify-center cursor-ew-resize"
+                          >
+                            <span className="w-1 h-5 rounded-full bg-amber-400 shadow" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   )}
                 </div>
                 {renderFloatingToolbar(layer, index, true)}
@@ -1195,8 +1766,9 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
           // 4. TEXT LAYER (EDITABLE, RESIZABLE HANDLES, FONTS, DRAGGABLE, ROTATABLE, LOCKABLE)
           if (layer.type === 'text') {
-            const isActive = config.activeLayerId === layer.id;
+            const isSelected = selectedIds.includes(layer.id);
             const isEditingInline = editingTextId === layer.id && !layer.locked;
+            const showHandles = isSelected && !isMultiSelected && config.activeLayerId === layer.id && !isEditingInline;
             const scaledFontPx =
               Math.round(layer.fontSizePx * (artboardWidthApprox / 560) * 10) / 10;
             const letterSpacingCss =
@@ -1211,12 +1783,18 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
             return (
               <div
                 key={layer.id}
+                data-layer-id={layer.id}
+                data-layer-name={layer.name}
                 onPointerDown={startDragPositionedLayer(layer)}
                 onDoubleClick={(e) => {
                   if (!onChangeConfig || layer.locked) return;
                   e.stopPropagation();
                   setEditingTextId(layer.id);
-                  onChangeConfig((prev) => ({ ...prev, activeLayerId: layer.id }));
+                  onChangeConfig((prev) => ({
+                    ...prev,
+                    activeLayerId: layer.id,
+                    selectedLayerIds: [layer.id],
+                  }));
                 }}
                 style={{
                   left: `${layer.x}%`,
@@ -1232,6 +1810,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 }`}
               >
                 <div
+                  data-layer-visual="true"
                   style={{
                     transform: `scale(${layer.scale}) rotate(${layer.rotation}deg)`,
                     transformOrigin: 'center center',
@@ -1306,13 +1885,13 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                   {onChangeConfig && !layer.locked && (
                     <div
                       className={`no-export pointer-events-none absolute inset-0 border-2 border-dashed transition-opacity ${
-                        isActive
+                        isSelected
                           ? 'border-amber-400 opacity-100'
                           : 'border-amber-400/50 opacity-0 group-hover/layer:opacity-100'
                       }`}
                       style={{ borderRadius: `${layer.borderRadius}px` }}
                     >
-                      {isActive && !isEditingInline && (
+                      {showHandles && (
                         <>
                           {/* 4 Corner Handles for Direct Font Size Scaling */}
                           <button
@@ -1386,6 +1965,8 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
               >
                 <div
                   ref={frameRef}
+                  data-layer-id={layer.id}
+                  data-layer-name={layer.name}
                   onPointerDown={startDragCalendar(layer)}
                   className={`group relative flex flex-col justify-between overflow-hidden ${
                     layer.locked
@@ -1428,12 +2009,46 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
                   {onChangeConfig && !layer.locked && (
                     <div
-                      className={`no-export pointer-events-none absolute inset-0 rounded-[inherit] border transition-opacity ${
-                        isResizing || dragTarget === layer.id
+                      className={`no-export pointer-events-none absolute inset-0 rounded-[inherit] border-2 transition-opacity ${
+                        isResizing || dragTarget === layer.id || selectedIds.includes(layer.id)
                           ? 'border-amber-400 opacity-100'
                           : 'border-amber-400/40 opacity-0 group-hover:opacity-100'
                       }`}
                     >
+                      <div className="pointer-events-auto absolute top-1.5 left-1.5 flex items-center gap-1">
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onChangeConfig((prev) => ({
+                              ...prev,
+                              zoneStyle: prev.zoneStyle === 'overlay' ? 'blur' : 'overlay',
+                              textShadowEnabled:
+                                prev.zoneStyle !== 'overlay' ? true : prev.textShadowEnabled,
+                            }));
+                          }}
+                          title="Toggle Calendar Glass / Transparent Background"
+                          className="px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-neutral-800 border border-amber-500/40 text-[9px] font-semibold tracking-wide text-amber-300 shadow"
+                        >
+                          {config.zoneStyle === 'overlay' ? 'BG: Transparent' : 'BG: Glass'}
+                        </button>
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onChangeConfig((prev) => ({
+                              ...prev,
+                              showYearBadge: !prev.showYearBadge,
+                            }));
+                          }}
+                          title="Toggle 2027 Year Badge"
+                          className="px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-700 text-[9px] font-semibold tracking-wide text-neutral-200 shadow"
+                        >
+                          {config.showYearBadge ? '2027: On' : '2027: Off'}
+                        </button>
+                      </div>
                       <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-neutral-950/85 border border-amber-500/40 text-[9px] font-semibold uppercase tracking-wider text-amber-300 shadow">
                         Drag to Move
                       </span>
@@ -1532,6 +2147,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 onChangeConfig((prev) => ({
                   ...prev,
                   activeLayerId: bgLayer.id,
+                  selectedLayerIds: [bgLayer.id],
                   imageScale: Math.max(0.3, Math.round((prev.imageScale - 0.15) * 100) / 100),
                 }))
               }
@@ -1547,6 +2163,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 onChangeConfig((prev) => ({
                   ...prev,
                   activeLayerId: bgLayer.id,
+                  selectedLayerIds: [bgLayer.id],
                   imageScale: 1,
                   imageX: 0,
                   imageY: 0,
@@ -1564,6 +2181,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 onChangeConfig((prev) => ({
                   ...prev,
                   activeLayerId: bgLayer.id,
+                  selectedLayerIds: [bgLayer.id],
                   imageScale: Math.min(4.0, Math.round((prev.imageScale + 0.15) * 100) / 100),
                 }))
               }
@@ -1586,6 +2204,52 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 </button>
               </>
             )}
+          </div>
+        )}
+
+        {/* SMART SNAPPING GUIDE LINES OVERLAY (.no-export) */}
+        {snapGuides.length > 0 && (
+          <div className="no-export pointer-events-none absolute inset-0 z-[85]">
+            {snapGuides.map((g, idx) => {
+              const colorClass =
+                g.kind === 'safe'
+                  ? 'bg-sky-400'
+                  : g.kind === 'center'
+                  ? 'bg-rose-500'
+                  : 'bg-fuchsia-400';
+              const tagBgClass =
+                g.kind === 'safe'
+                  ? 'bg-sky-500 text-neutral-950'
+                  : g.kind === 'center'
+                  ? 'bg-rose-500 text-white'
+                  : 'bg-fuchsia-500 text-neutral-950';
+
+              return g.axis === 'x' ? (
+                <div
+                  key={`gx-${idx}-${g.pos}`}
+                  style={{ left: `${g.pos}%` }}
+                  className={`absolute inset-y-0 w-px ${colorClass} shadow-[0_0_4px_rgba(0,0,0,0.75)]`}
+                >
+                  <span
+                    className={`absolute top-2 left-1 px-1 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shadow ${tagBgClass}`}
+                  >
+                    {g.label || `${Math.round(g.pos)}%`}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  key={`gy-${idx}-${g.pos}`}
+                  style={{ top: `${g.pos}%` }}
+                  className={`absolute inset-x-0 h-px ${colorClass} shadow-[0_0_4px_rgba(0,0,0,0.75)]`}
+                >
+                  <span
+                    className={`absolute left-2 top-1 px-1 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-wider whitespace-nowrap shadow ${tagBgClass}`}
+                  >
+                    {g.label || `${Math.round(g.pos)}%`}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         )}
 

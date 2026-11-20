@@ -448,6 +448,7 @@ export const DEFAULT_CONFIG: PosterConfig = {
     },
   ],
   activeLayerId: 'layer-calendar',
+  selectedLayerIds: ['layer-calendar'],
   
   // Granular Colors (Full Freedom for the User!)
   bgColor: '#18181B',
@@ -469,6 +470,7 @@ export const DEFAULT_CONFIG: PosterConfig = {
   subtitle: 'Moments to cherish · Everyday magic',
   footerQuote: 'Design your days with intention and joy',
   showYearBadge: true,
+  yearBadgeStyle: 'pill',
   
   specialDates: [
     { id: '1', month: 0, day: 1, label: "New Year's Day", type: 'star', color: '#D4AF37' },

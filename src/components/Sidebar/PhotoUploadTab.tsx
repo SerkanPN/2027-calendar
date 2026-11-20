@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { SAMPLE_IMAGES } from '../../constants/calendarPresets';
 import { CanvasLayer, ImageFilter, ImageLayer, PosterConfig } from '../../types/calendar';
 import {
@@ -11,7 +11,19 @@ import {
   ZoomOut,
   Plus,
   Crop,
+  Search,
+  Disc3,
+  Loader2,
 } from 'lucide-react';
+
+interface AppleAlbumResult {
+  collectionId: number;
+  collectionName: string;
+  artistName: string;
+  artworkUrl100: string;
+  thumbUrl: string;
+  highResUrl: string;
+}
 
 interface PhotoUploadTabProps {
   config: PosterConfig;
@@ -26,6 +38,54 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const layerInputRef = useRef<HTMLInputElement>(null);
+
+  const [albumQuery, setAlbumQuery] = useState('');
+  const [albumResults, setAlbumResults] = useState<AppleAlbumResult[]>([]);
+  const [albumLoading, setAlbumLoading] = useState(false);
+  const [albumError, setAlbumError] = useState<string | null>(null);
+  const [hasSearchedAlbums, setHasSearchedAlbums] = useState(false);
+
+  const handleSearchAppleAlbums = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const q = albumQuery.trim();
+    if (!q) return;
+    setAlbumLoading(true);
+    setAlbumError(null);
+    setHasSearchedAlbums(true);
+    try {
+      const res = await fetch(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`
+      );
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const rawItems = Array.isArray(data?.results) ? data.results : [];
+      const mapped: AppleAlbumResult[] = rawItems
+        .filter((item: { artworkUrl100?: string }) => Boolean(item?.artworkUrl100))
+        .map(
+          (item: {
+            collectionId?: number;
+            collectionName?: string;
+            artistName?: string;
+            artworkUrl100: string;
+          }) => ({
+            collectionId: item.collectionId || Math.random(),
+            collectionName: item.collectionName || 'Untitled Album',
+            artistName: item.artistName || 'Unknown Artist',
+            artworkUrl100: item.artworkUrl100,
+            thumbUrl: item.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/300x300bb.'),
+            highResUrl: item.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/1200x1200bb.'),
+          })
+        );
+      setAlbumResults(mapped);
+    } catch {
+      setAlbumError('Unable to reach Apple Music catalog right now. Please try again.');
+      setAlbumResults([]);
+    } finally {
+      setAlbumLoading(false);
+    }
+  };
 
   const ensureBgLayer = (layers: CanvasLayer[]): CanvasLayer[] => {
     if (layers.some((l) => l.type === 'background')) {
@@ -59,6 +119,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
         imageY: 0,
         layers: ensureBgLayer(prev.layers),
         activeLayerId: 'layer-bg',
+        selectedLayerIds: ['layer-bg'],
       }));
     };
     reader.readAsDataURL(file);
@@ -91,6 +152,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
           ...prev,
           layers: [...prev.layers, newLayer],
           activeLayerId: newLayer.id,
+          selectedLayerIds: [newLayer.id],
         }));
       };
       reader.readAsDataURL(file);
@@ -120,6 +182,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
       ...prev,
       layers: [...prev.layers, newLayer],
       activeLayerId: newLayer.id,
+      selectedLayerIds: [newLayer.id],
     }));
   };
 
@@ -233,6 +296,137 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
             className="hidden"
           />
         </div>
+      </div>
+
+      {/* SECTION 1B: APPLE MUSIC ALBUM COVER SEARCH */}
+      <div className="pt-4 border-t border-neutral-800 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <Disc3 className="w-3.5 h-3.5 text-amber-400" />
+            <span>Apple Album Cover Search</span>
+          </label>
+          <span className="text-[10px] text-neutral-500 font-mono">1200px HD</span>
+        </div>
+        <p className="text-xs text-neutral-400">
+          Search any album or artist on Apple Music and click a cover to set as artwork or +Layer.
+        </p>
+
+        <form onSubmit={handleSearchAppleAlbums} className="flex gap-1.5">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={albumQuery}
+              onChange={(e) => setAlbumQuery(e.target.value)}
+              placeholder="Album or artist name..."
+              className="w-full bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl pl-8 pr-2.5 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none transition-colors"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={albumLoading || !albumQuery.trim()}
+            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-neutral-950 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            {albumLoading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Search className="w-3.5 h-3.5" />
+            )}
+            <span>Search</span>
+          </button>
+        </form>
+
+        {albumError && (
+          <div className="p-2 rounded-lg bg-red-950/50 border border-red-800/60 text-[11px] text-red-300">
+            {albumError}
+          </div>
+        )}
+
+        {hasSearchedAlbums && !albumLoading && !albumError && albumResults.length === 0 && (
+          <div className="p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-center text-xs text-neutral-400">
+            No album covers found for "{albumQuery}". Try another album or artist name.
+          </div>
+        )}
+
+        {albumResults.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] text-neutral-400">
+              <span>{albumResults.length} album covers found</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAlbumResults([]);
+                  setHasSearchedAlbums(false);
+                  setAlbumQuery('');
+                }}
+                className="text-neutral-500 hover:text-neutral-300"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5">
+              {albumResults.map((alb) => {
+                const isCurrent = config.imageUrl === alb.highResUrl;
+                return (
+                  <div
+                    key={alb.collectionId}
+                    className={`group relative rounded-lg overflow-hidden border transition-all ${
+                      isCurrent
+                        ? 'border-amber-500 ring-2 ring-amber-500/30'
+                        : 'border-neutral-800 hover:border-neutral-600'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeConfig((prev) => ({
+                          ...prev,
+                          imageUrl: alb.highResUrl,
+                          imageScale: 1,
+                          imageX: 0,
+                          imageY: 0,
+                          layers: ensureBgLayer(prev.layers),
+                          activeLayerId: 'layer-bg',
+                          selectedLayerIds: ['layer-bg'],
+                        }))
+                      }
+                      title={`${alb.collectionName} — ${alb.artistName} (Set as Base Artwork)`}
+                      className="w-full block text-left"
+                    >
+                      <img
+                        src={alb.thumbUrl}
+                        alt={`${alb.collectionName} by ${alb.artistName}`}
+                        crossOrigin="anonymous"
+                        className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="bg-neutral-950/90 px-1.5 py-1">
+                        <div className="text-[9px] font-semibold text-neutral-200 truncate">
+                          {alb.collectionName}
+                        </div>
+                        <div className="text-[8px] text-neutral-400 truncate">
+                          {alb.artistName}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAddSampleAsLayer(
+                          alb.highResUrl,
+                          `${alb.artistName} - ${alb.collectionName}`
+                        )
+                      }
+                      title="Add Cover as Image Layer"
+                      className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-amber-500 text-amber-300 hover:text-neutral-950 text-[9px] font-bold border border-amber-500/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      +Layer
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* SECTION 2: BACKGROUND ZOOM IN / ZOOM OUT & PAN */}
@@ -369,6 +563,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
                       imageY: 0,
                       layers: ensureBgLayer(prev.layers),
                       activeLayerId: 'layer-bg',
+                      selectedLayerIds: ['layer-bg'],
                     }))
                   }
                   className="w-full block text-left"
