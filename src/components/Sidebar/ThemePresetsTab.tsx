@@ -190,7 +190,7 @@ export const ThemePresetsTab: React.FC<ThemePresetsTabProps> = ({ config, onChan
         </div>
 
         <p className="text-[11px] text-neutral-400 leading-relaxed">
-          Drag the frame on the poster to move it, or drag any edge/corner handle to resize. Months auto-fit safely inside the 3% margin.
+          Drag the frame on the poster to move it, or drag any edge/corner handle to resize. Months auto-fit cleanly inside the frame.
         </p>
 
         {/* Frame Width Slider */}

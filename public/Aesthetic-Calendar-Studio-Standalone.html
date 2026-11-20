@@ -1,7 +1,7 @@
 <!-- 
   PODSY PRO - 2027 Calendar Wizard · Standalone Zero-Dependency Edition
   Published by musicposter.shop
-  100% English Interface · 17 Native-Script Calendar Languages · Strictly 2027 · 3% Safe Boundary · Resizable Frame · Zero Crop Artwork
+  100% English Interface · 17 Native-Script Calendar Languages · Strictly 2027 · Edge-to-Edge Canvas · Resizable Frame · Zero Crop Artwork
   Open directly in any modern browser on Mac, Windows, iOS, Android, Linux.
 -->
 <!DOCTYPE html>
@@ -144,7 +144,7 @@
             <label class="text-xs font-bold uppercase tracking-wider text-amber-300">Calendar Frame Size</label>
             <button onclick="window.resetFrameSize()" class="text-[11px] text-amber-400 hover:text-amber-300">Reset</button>
           </div>
-          <p class="text-[11px] text-neutral-400 leading-relaxed">Drag the frame on the poster to move it, or drag any edge/corner handle to resize. Months auto-fit safely inside the 3% margin.</p>
+          <p class="text-[11px] text-neutral-400 leading-relaxed">Drag the frame on the poster to move it, or drag any edge/corner handle to resize. Months auto-fit cleanly inside the frame.</p>
 
           <div>
             <div class="flex justify-between text-xs text-neutral-300 mb-1">
@@ -306,7 +306,7 @@
           <div id="wrap-sel-align" class="hidden pt-2 border-t border-neutral-800/80 space-y-1.5">
             <div class="flex items-center justify-between text-[11px] text-neutral-300">
               <span id="lbl-sel-align-title" class="font-semibold">Canvas Alignment</span>
-              <span id="lbl-sel-align-hint" class="text-[10px] text-neutral-500">3% Safe · Alt free-drag</span>
+              <span id="lbl-sel-align-hint" class="text-[10px] text-neutral-500">Edge Snap · Alt free-drag</span>
             </div>
             <div id="grid-sel-align" class="grid grid-cols-6 gap-1">
               <button type="button" onclick="window.alignActiveLayer('left')" title="Align Left" class="sel-align-btn py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20M8 7h10v4H8zM8 13h6v4H8z"/></svg></button>
@@ -315,8 +315,8 @@
               <button type="button" onclick="window.alignActiveLayer('top')" title="Align Top" class="sel-align-btn py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h20M7 8v10h4V8zM13 8v6h4V8z"/></svg></button>
               <button type="button" onclick="window.alignActiveLayer('center-y')" title="Center Vertically" class="sel-align-btn py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M7 6v12h4V6zM13 8v8h4V8z"/></svg></button>
               <button type="button" onclick="window.alignActiveLayer('bottom')" title="Align Bottom" class="sel-align-btn py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M7 6v10h4V6zM13 10v6h4v-6z"/></svg></button>
-              <button type="button" id="btn-sel-dist-x" onclick="window.alignActiveLayer('distribute-x')" title="Distribute Horizontally Evenly" class="sel-dist-btn hidden py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18M20 3v18M9 7h6v10H9z"/></svg></button>
-              <button type="button" id="btn-sel-dist-y" onclick="window.alignActiveLayer('distribute-y')" title="Distribute Vertically Evenly" class="sel-dist-btn hidden py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M3 20h18M7 9h10v6H7z"/></svg></button>
+              <button type="button" id="btn-sel-dist-x" onclick="window.alignActiveLayer('distribute-x')" title="Distribute Horizontally Evenly" class="sel-dist-btn hidden py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18M20 3v18M9 7h6v10H9z"/></svg></button>
+              <button type="button" id="btn-sel-dist-y" onclick="window.alignActiveLayer('distribute-y')" title="Distribute Vertically Evenly" class="sel-dist-btn hidden py-1.5 px-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-amber-300 items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M3 20h18M7 9h10v6H7z"/></svg></button>
             </div>
           </div>
 
@@ -669,16 +669,41 @@
           </button>
         </div>
 
-        <!-- Apple Music Album Cover Search -->
+        <!-- Image Search -->
+        <div class="pt-4 border-t border-neutral-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <span>🖼</span>
+              <span>Image Search</span>
+            </label>
+            <span class="text-[10px] text-neutral-500 font-mono">HD Photos</span>
+          </div>
+          <p class="text-xs text-neutral-400">Search any photo or visual topic and click a result to set as artwork or +Layer.</p>
+          <form onsubmit="window.searchWebImages(event)" class="flex gap-1.5">
+            <input type="text" id="inp-image-search-query" placeholder="Search photos, art, landscapes..." class="flex-1 bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none" />
+            <button type="submit" id="btn-image-search" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold shrink-0 transition-colors">Search</button>
+          </form>
+          <div id="image-search-error" class="hidden p-2 rounded-lg bg-red-950/50 border border-red-800/60 text-[11px] text-red-300"></div>
+          <div id="image-search-empty" class="hidden p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-center text-xs text-neutral-400"></div>
+          <div id="image-search-results-wrap" class="hidden space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] text-neutral-400">
+              <span id="lbl-image-search-count">0 images found</span>
+              <button type="button" onclick="window.clearImageSearch()" class="text-neutral-500 hover:text-neutral-300">Clear</button>
+            </div>
+            <div id="image-search-grid" class="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Album Cover Search -->
         <div class="pt-4 border-t border-neutral-800 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
               <span>💿</span>
-              <span>Apple Album Cover Search</span>
+              <span>Album Cover Search</span>
             </label>
             <span class="text-[10px] text-neutral-500 font-mono">1200px HD</span>
           </div>
-          <p class="text-xs text-neutral-400">Search any album or artist on Apple Music and click a cover to set as artwork or +Layer.</p>
+          <p class="text-xs text-neutral-400">Search any album or artist and click a cover to set as artwork or +Layer.</p>
           <form onsubmit="window.searchAppleAlbums(event)" class="flex gap-1.5">
             <input type="text" id="inp-apple-album-query" placeholder="Album or artist name..." class="flex-1 bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none" />
             <button type="submit" id="btn-apple-album-search" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold shrink-0 transition-colors">Search</button>
@@ -951,7 +976,7 @@
             <button type="button" onclick="window.alignActiveLayer('top')" title="Align Top" aria-label="Align Top" class="top-align-btn p-1.5 rounded-lg bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-200 hover:text-amber-300 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h20M7 8v10h4V8zM13 8v6h4V8z"/></svg></button>
             <button type="button" onclick="window.alignActiveLayer('center-y')" title="Center Vertically" aria-label="Center Vertically" class="top-align-btn p-1.5 rounded-lg bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-200 hover:text-amber-300 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M7 6v12h4V6zM13 8v8h4V8z"/></svg></button>
             <button type="button" onclick="window.alignActiveLayer('bottom')" title="Align Bottom" aria-label="Align Bottom" class="top-align-btn p-1.5 rounded-lg bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-200 hover:text-amber-300 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M7 6v10h4V6zM13 10v6h4v-6z"/></svg></button>
-            <span id="top-align-dist-wrap" class="hidden flex items-center gap-1">
+            <span id="top-align-dist-wrap" class="hidden items-center gap-1">
               <span class="w-px h-4 bg-neutral-800 mx-0.5"></span>
               <button type="button" onclick="window.alignActiveLayer('distribute-x')" title="Distribute Horizontally Evenly" aria-label="Distribute Horizontally" class="p-1.5 rounded-lg bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-200 hover:text-amber-300 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18M20 3v18M9 7h6v10H9z"/></svg></button>
               <button type="button" onclick="window.alignActiveLayer('distribute-y')" title="Distribute Vertically Evenly" aria-label="Distribute Vertically" class="p-1.5 rounded-lg bg-neutral-950/90 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/50 text-neutral-200 hover:text-amber-300 transition-colors"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M3 20h18M7 9h10v6H7z"/></svg></button>
@@ -971,7 +996,7 @@
               <div id="ambient-backdrop" class="absolute inset-0 w-full h-full bg-cover bg-center filter blur-xl scale-110 opacity-60 z-0 pointer-events-none" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80');"></div>
 
               <!-- Hero Artwork Layer (Draggable Pan + Zoom) -->
-              <div id="bg-drag-wrap" onpointerdown="window.startDragBackground(event)" style="touch-action:none" class="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-[1] cursor-grab active:cursor-grabbing">
+              <div id="bg-drag-wrap" data-layer-id="layer-bg" data-layer-name="Base Background Photo" onpointerdown="window.startDragBackground(event)" style="touch-action:none" class="absolute inset-0 w-full h-full flex items-center justify-center overflow-hidden z-[1] cursor-grab active:cursor-grabbing">
                 <img id="poster-img" crossorigin="anonymous" draggable="false" src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80" alt="Artwork" class="w-full h-full object-contain" />
               </div>
 
@@ -996,8 +1021,8 @@
               <!-- Unified Overlay Layers Host (Color, Image, Text rendered in zIndex stack order) -->
               <div id="image-layers-host" class="contents"></div>
 
-              <!-- INVISIBLE 3% SAFE BOUNDARY CONTAINER -->
-              <div id="safe-boundary" class="absolute inset-[3%] z-20 pointer-events-none flex flex-col justify-end items-center">
+              <!-- FULL CANVAS CALENDAR BOUNDARY CONTAINER -->
+              <div id="safe-boundary" class="absolute inset-0 z-20 pointer-events-none flex flex-col justify-end items-center">
                 <!-- Resizable & Draggable Calendar Frame -->
                 <div id="calendar-zone" data-layer-id="layer-calendar" data-layer-name="2027 Calendar & Months" onpointerdown="window.startDragCalendar(event)" class="group relative pointer-events-auto flex flex-col justify-between overflow-hidden rounded-xl transition-all duration-150 cursor-move" style="width: 100%; height: auto; max-width: 100%; max-height: 100%; touch-action: none; padding: 14px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background-color: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);">
                   <!-- Banner -->
@@ -1359,6 +1384,7 @@
       activeLayerId: 'layer-calendar',
       selectedLayerIds: ['layer-calendar'],
       appleAlbumResults: [],
+      imageSearchResults: [],
       isPlacingText: false,
       editingTextId: null,
       exportFormat: 'png',
@@ -1900,7 +1926,7 @@
       zone.style.height = state.heightMode === 'custom' ? `${state.heightPct}%` : 'auto';
 
       if (state.calendarFreePos) {
-        boundary.className = 'absolute inset-[3%] pointer-events-none';
+        boundary.className = 'absolute inset-0 pointer-events-none';
         const bRect = boundary.getBoundingClientRect();
         const zRect = zone.getBoundingClientRect();
         const safeW = bRect.width || 560;
@@ -1943,7 +1969,7 @@
         if (effAlign === 'left') horiz = 'items-start';
         else if (effAlign === 'right') horiz = 'items-end';
 
-        boundary.className = `absolute inset-[3%] pointer-events-none flex flex-col ${vert} ${horiz}`;
+        boundary.className = `absolute inset-0 pointer-events-none flex flex-col ${vert} ${horiz}`;
       }
     }
 
@@ -2189,7 +2215,7 @@
     const ro = new ResizeObserver(() => renderMonths());
     ro.observe(document.getElementById('artboard'));
 
-    // Smart Snapping Guides Engine (Centers 50%, 3% Safe Margins, Peer Layers)
+    // Smart Snapping Guides Engine (Centers 50%, Canvas Edges 0%/100%, Peer Layers)
     function measureLayerBoxPct(artEl, layerEl) {
       if (!artEl || !layerEl) return null;
       const artRect = artEl.getBoundingClientRect();
@@ -2209,19 +2235,19 @@
     function collectSnapTargets(artEl, excludeLayerIds) {
       const xTargets = [
         { axis: 'x', pos: 50, kind: 'center', label: 'Center' },
-        { axis: 'x', pos: 3, kind: 'safe', label: '3% Safe' },
-        { axis: 'x', pos: 97, kind: 'safe', label: '3% Safe' }
+        { axis: 'x', pos: 0, kind: 'safe', label: 'Edge' },
+        { axis: 'x', pos: 100, kind: 'safe', label: 'Edge' }
       ];
       const yTargets = [
         { axis: 'y', pos: 50, kind: 'center', label: 'Middle' },
-        { axis: 'y', pos: 3, kind: 'safe', label: '3% Safe' },
-        { axis: 'y', pos: 97, kind: 'safe', label: '3% Safe' }
+        { axis: 'y', pos: 0, kind: 'safe', label: 'Edge' },
+        { axis: 'y', pos: 100, kind: 'safe', label: 'Edge' }
       ];
       if (!artEl) return { xTargets, yTargets };
       const excl = new Set(Array.isArray(excludeLayerIds) ? excludeLayerIds : (excludeLayerIds ? [excludeLayerIds] : []));
       artEl.querySelectorAll('[data-layer-id]').forEach(node => {
         const id = node.getAttribute('data-layer-id');
-        if (!id || excl.has(id)) return;
+        if (!id || id === 'layer-bg' || excl.has(id)) return;
         const box = measureLayerBoxPct(artEl, node);
         if (!box) return;
         if (box.halfW * 2 > 98.5 && box.halfH * 2 > 98.5) return;
@@ -2324,9 +2350,33 @@
 
     function isAlignableLayer(layer) {
       if (!layer) return false;
-      if (layer.type === 'background') return false;
       if (layer.type === 'color' && layer.fullCanvas) return false;
       return true;
+    }
+
+    function getBackgroundRenderedBoxPct(artEl) {
+      const scale = Math.max(0.1, state.imageScale || 1);
+      const cx = 50 + (state.imageX || 0);
+      const cy = 50 + (state.imageY || 0);
+      let baseW = 100, baseH = 100;
+      if (artEl) {
+        const artRect = artEl.getBoundingClientRect();
+        const bgImg = artEl.querySelector('#poster-img');
+        if (artRect.width > 0 && artRect.height > 0 && bgImg && bgImg.naturalWidth > 0 && bgImg.naturalHeight > 0) {
+          const artRatio = artRect.width / artRect.height;
+          const natRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+          if (state.imageFit === 'contain') {
+            if (natRatio > artRatio) { baseW = 100; baseH = (artRatio / natRatio) * 100; }
+            else { baseH = 100; baseW = (natRatio / artRatio) * 100; }
+          } else {
+            if (natRatio > artRatio) { baseH = 100; baseW = (natRatio / artRatio) * 100; }
+            else { baseW = 100; baseH = (artRatio / natRatio) * 100; }
+          }
+        }
+      }
+      const halfW = (baseW * scale) / 2;
+      const halfH = (baseH * scale) / 2;
+      return { left: cx - halfW, cx, right: cx + halfW, top: cy - halfH, cy, bottom: cy + halfH, halfW, halfH };
     }
 
     function getEffectiveSelectedIds() {
@@ -2368,19 +2418,22 @@
     };
 
     function getLayerEstimatedBox(artEl, layer) {
+      if (layer.type === 'background') {
+        return getBackgroundRenderedBoxPct(artEl);
+      }
       const layerEl = layer.type === 'calendar'
         ? document.getElementById('calendar-zone')
         : document.getElementById(`canvas-layer-${layer.id}`);
       const box = measureLayerBoxPct(artEl, layerEl);
       if (box) return box;
       if (layer.type === 'calendar') {
-        const w = Math.min(94, Math.max(20, (state.widthPct || 100) * 0.94));
-        const h = state.heightMode === 'custom' ? Math.min(94, Math.max(16, (state.heightPct || 38) * 0.94)) : 34;
+        const w = Math.min(100, Math.max(20, state.widthPct || 100));
+        const h = state.heightMode === 'custom' ? Math.min(100, Math.max(16, state.heightPct || 38)) : 34;
         const effAlign = state.calendarPosition === 'side-right' ? 'right' : (state.alignX || 'center');
         const nx = state.calendarFreePos ? ((state.calendarX ?? 50) / 100) : (effAlign === 'left' ? 0 : effAlign === 'right' ? 1 : 0.5);
         const ny = state.calendarFreePos ? ((state.calendarY ?? 100) / 100) : (state.calendarPosition === 'top-band' ? 0 : (state.calendarPosition === 'center-overlay' || state.calendarPosition === 'side-right') ? 0.5 : 1);
-        const left = 3 + (94 - w) * nx;
-        const top = 3 + (94 - h) * ny;
+        const left = (100 - w) * nx;
+        const top = (100 - h) * ny;
         return { left, cx: left + w / 2, right: left + w, top, cy: top + h / 2, bottom: top + h, halfW: w / 2, halfH: h / 2 };
       }
       const halfW = ((layer.widthPct || 40) * (layer.type === 'color' ? 1 : (layer.scale || 1))) / 2;
@@ -2398,17 +2451,35 @@
         state.calendarFreePos = true;
         state.calendarX = dir === 'left' ? 0 : dir === 'center-x' ? 50 : dir === 'right' ? 100 : curX;
         state.calendarY = dir === 'top' ? 0 : dir === 'center-y' ? 50 : dir === 'bottom' ? 100 : curY;
-        applyFrameLayout();
+        renderMonths();
+        window.renderLayersCanvas();
+        return;
+      }
+      if (layer.type === 'background') {
+        if (!state.imageUrl) return;
+        const artEl = document.getElementById('artboard');
+        const box = getBackgroundRenderedBoxPct(artEl);
+        let nx = state.imageX, ny = state.imageY;
+        if (dir === 'left') nx = box.halfW - 50;
+        else if (dir === 'center-x') nx = 0;
+        else if (dir === 'right') nx = 100 - box.halfW - 50;
+        else if (dir === 'top') ny = box.halfH - 50;
+        else if (dir === 'center-y') ny = 0;
+        else if (dir === 'bottom') ny = 100 - box.halfH - 50;
+        state.imageX = Math.round(Math.max(-100, Math.min(100, nx)) * 10) / 10;
+        state.imageY = Math.round(Math.max(-100, Math.min(100, ny)) * 10) / 10;
+        applyBgTransformUI();
+        window.renderLayersCanvas();
         return;
       }
       const artEl = document.getElementById('artboard');
       const box = getLayerEstimatedBox(artEl, layer);
-      if (dir === 'left') layer.x = Math.round(Math.max(0, Math.min(100, 3 + box.halfW)) * 10) / 10;
+      if (dir === 'left') layer.x = Math.round(Math.max(0, Math.min(100, box.halfW)) * 10) / 10;
       else if (dir === 'center-x') layer.x = 50;
-      else if (dir === 'right') layer.x = Math.round(Math.max(0, Math.min(100, 97 - box.halfW)) * 10) / 10;
-      else if (dir === 'top') layer.y = Math.round(Math.max(0, Math.min(100, 3 + box.halfH)) * 10) / 10;
+      else if (dir === 'right') layer.x = Math.round(Math.max(0, Math.min(100, 100 - box.halfW)) * 10) / 10;
+      else if (dir === 'top') layer.y = Math.round(Math.max(0, Math.min(100, box.halfH)) * 10) / 10;
       else if (dir === 'center-y') layer.y = 50;
-      else if (dir === 'bottom') layer.y = Math.round(Math.max(0, Math.min(100, 97 - box.halfH)) * 10) / 10;
+      else if (dir === 'bottom') layer.y = Math.round(Math.max(0, Math.min(100, 100 - box.halfH)) * 10) / 10;
       window.renderLayersCanvas();
     };
 
@@ -2416,7 +2487,7 @@
       const selectedIds = getEffectiveSelectedIds();
       const targets = selectedIds
         .map(id => state.layers.find(l => l.id === id))
-        .filter(l => l && !l.locked && isAlignableLayer(l));
+        .filter(l => l && !l.locked && isAlignableLayer(l) && (l.type !== 'background' || state.imageUrl));
       if (!targets.length) return;
       if (targets.length === 1) {
         if (dir === 'distribute-x' || dir === 'distribute-y') return;
@@ -2481,14 +2552,22 @@
 
       const calUpd = updates.get('layer-calendar');
       if (calUpd) {
-        const slackW = Math.max(0, 94 - calUpd.halfW * 2);
-        const slackH = Math.max(0, 94 - calUpd.halfH * 2);
+        const slackW = Math.max(0, 100 - calUpd.halfW * 2);
+        const slackH = Math.max(0, 100 - calUpd.halfH * 2);
         const desiredLeft = calUpd.cx - calUpd.halfW;
         const desiredTop = calUpd.cy - calUpd.halfH;
         state.calendarFreePos = true;
-        state.calendarX = slackW > 0.1 ? Math.round(Math.max(0, Math.min(100, ((desiredLeft - 3) / slackW) * 100)) * 10) / 10 : 50;
-        state.calendarY = slackH > 0.1 ? Math.round(Math.max(0, Math.min(100, ((desiredTop - 3) / slackH) * 100)) * 10) / 10 : 50;
-        applyFrameLayout();
+        state.calendarX = slackW > 0.1 ? Math.round(Math.max(0, Math.min(100, (desiredLeft / slackW) * 100)) * 10) / 10 : 50;
+        state.calendarY = slackH > 0.1 ? Math.round(Math.max(0, Math.min(100, (desiredTop / slackH) * 100)) * 10) / 10 : 50;
+        renderMonths();
+      }
+
+      const bgLayer = state.layers.find(l => l.type === 'background');
+      const bgUpd = bgLayer ? updates.get(bgLayer.id) : null;
+      if (bgUpd) {
+        state.imageX = Math.round(Math.max(-100, Math.min(100, bgUpd.cx - 50)) * 10) / 10;
+        state.imageY = Math.round(Math.max(-100, Math.min(100, bgUpd.cy - 50)) * 10) / 10;
+        applyBgTransformUI();
       }
 
       state.layers.forEach(l => {
@@ -2582,7 +2661,7 @@
 
     // Interactive Drag Move for Calendar Frame (Multi-Select & Smart Snapping)
     window.startDragCalendar = function(e) {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       const calLayer = state.layers.find(l => l.type === 'calendar');
       if (!calLayer || calLayer.locked || !calLayer.visible) return;
       if (e.target && e.target.closest && e.target.closest('.resize-handle, .no-export-btn')) return;
@@ -2733,28 +2812,100 @@
     };
 
     window.startDragBackground = function(e) {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       const bgLayer = state.layers.find(l => l.type === 'background');
-      if (!bgLayer || bgLayer.locked || !bgLayer.visible) return;
+      if (!bgLayer || bgLayer.locked || !bgLayer.visible || !state.imageUrl) return;
       e.preventDefault();
-      const artRect = document.getElementById('artboard').getBoundingClientRect();
+
+      if (e.shiftKey || e.metaKey || e.ctrlKey) {
+        window.toggleLayerSelection(bgLayer.id, true);
+        window.renderLayers();
+        return;
+      }
+
+      const curSelected = getEffectiveSelectedIds();
+      const wasInMulti = curSelected.length > 1 && curSelected.includes(bgLayer.id);
+      if (!wasInMulti) {
+        window.setSingleSelection(bgLayer.id);
+        window.renderLayersUI();
+        window.renderLayersCanvas();
+      }
+
+      const activeGroupIds = wasInMulti
+        ? curSelected.filter(sid => {
+            const tl = state.layers.find(x => x.id === sid);
+            return Boolean(tl && tl.visible && !tl.locked && isAlignableLayer(tl));
+          })
+        : [bgLayer.id];
+
+      const initialPosMap = new Map();
+      state.layers.forEach(tl => {
+        if (activeGroupIds.includes(tl.id) && (tl.type === 'image' || tl.type === 'text' || (tl.type === 'color' && !tl.fullCanvas))) {
+          initialPosMap.set(tl.id, { x: tl.x, y: tl.y });
+        }
+      });
+
+      const artEl = document.getElementById('artboard');
+      const artRect = artEl.getBoundingClientRect();
       const artW = Math.max(1, artRect.width);
       const artH = Math.max(1, artRect.height);
       const startX = e.clientX;
       const startY = e.clientY;
       const initX = state.imageX;
       const initY = state.imageY;
-      window.setSingleSelection(bgLayer.id);
-      window.renderLayers();
 
+      const targets = collectSnapTargets(artEl, activeGroupIds);
+      const bgBox = getBackgroundRenderedBoxPct(artEl);
+
+      const bRect = document.getElementById('safe-boundary')?.getBoundingClientRect();
+      const zRect = document.getElementById('calendar-zone')?.getBoundingClientRect();
+      const calAlsoSelected = activeGroupIds.includes('layer-calendar') && Boolean(bRect && zRect);
+      const calMaxL = bRect && zRect ? Math.max(0, bRect.width - zRect.width) : 0;
+      const calMaxT = bRect && zRect ? Math.max(0, bRect.height - zRect.height) : 0;
+      const calInitL = bRect && zRect ? zRect.left - bRect.left : 0;
+      const calInitT = bRect && zRect ? zRect.top - bRect.top : 0;
+
+      let didMove = false;
       function onMove(ev) {
-        state.imageX = Math.round(Math.max(-100, Math.min(100, initX + ((ev.clientX - startX) / artW) * 100)) * 10) / 10;
-        state.imageY = Math.round(Math.max(-100, Math.min(100, initY + ((ev.clientY - startY) / artH) * 100)) * 10) / 10;
+        if (!didMove && Math.hypot(ev.clientX - startX, ev.clientY - startY) > 3) didMove = true;
+        const rawCx = 50 + Math.max(-100, Math.min(100, initX + ((ev.clientX - startX) / artW) * 100));
+        const rawCy = 50 + Math.max(-100, Math.min(100, initY + ((ev.clientY - startY) / artH) * 100));
+        const snapped = computeDragSnap(rawCx, rawCy, bgBox.halfW, bgBox.halfH, targets, ev.altKey);
+        if (didMove) renderSnapGuides(snapped.guides);
+        state.imageX = Math.round(Math.max(-100, Math.min(100, snapped.x - 50)) * 10) / 10;
+        state.imageY = Math.round(Math.max(-100, Math.min(100, snapped.y - 50)) * 10) / 10;
+        const appliedDx = state.imageX - initX;
+        const appliedDy = state.imageY - initY;
         applyBgTransformUI();
+
+        initialPosMap.forEach((orig, sid) => {
+          const tl = state.layers.find(x => x.id === sid);
+          if (!tl) return;
+          tl.x = Math.round(Math.max(0, Math.min(100, orig.x + appliedDx)) * 10) / 10;
+          tl.y = Math.round(Math.max(0, Math.min(100, orig.y + appliedDy)) * 10) / 10;
+          const el = document.getElementById(`canvas-layer-${tl.id}`);
+          if (el) { el.style.left = `${tl.x}%`; el.style.top = `${tl.y}%`; }
+        });
+
+        if (calAlsoSelected && didMove) {
+          const cl = Math.max(0, Math.min(calMaxL, calInitL + (appliedDx / 100) * artW));
+          const ct = Math.max(0, Math.min(calMaxT, calInitT + (appliedDy / 100) * artH));
+          state.calendarFreePos = true;
+          state.calendarX = calMaxL > 0 ? Math.round((cl / calMaxL) * 1000) / 10 : 50;
+          state.calendarY = calMaxT > 0 ? Math.round((ct / calMaxT) * 1000) / 10 : 100;
+          applyFrameLayout();
+        }
       }
       function onUp() {
+        renderSnapGuides([]);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        if (wasInMulti && !didMove) {
+          window.setSingleSelection(bgLayer.id);
+          window.renderLayers();
+        } else {
+          window.renderLayersCanvas();
+        }
       }
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
@@ -3128,7 +3279,7 @@
     };
 
     window.startDragLayer = function(id, e) {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (e.target && e.target.closest && e.target.closest('.no-export-btn')) return;
       const layer = state.layers.find(l => l.id === id);
       if (!layer || layer.locked || !layer.visible) return;
@@ -3236,7 +3387,7 @@
       const selectedIds = getEffectiveSelectedIds();
       const alignableUnlocked = selectedIds
         .map(id => state.layers.find(l => l.id === id))
-        .filter(l => l && !l.locked && isAlignableLayer(l));
+        .filter(l => l && !l.locked && isAlignableLayer(l) && (l.type !== 'background' || state.imageUrl));
       const count = alignableUnlocked.length;
       const isMulti = count >= 2;
       const scopeEl = document.getElementById('lbl-top-align-scope');
@@ -3255,7 +3406,12 @@
         }
       }
       if (resetBtn) resetBtn.classList.toggle('hidden', !isMulti);
-      if (distWrap) distWrap.classList.toggle('hidden', count < 3);
+      if (distWrap) {
+        const showDist = count >= 3;
+        distWrap.classList.toggle('hidden', !showDist);
+        distWrap.classList.toggle('flex', showDist);
+        distWrap.style.display = showDist ? 'flex' : 'none';
+      }
       if (hintEl) hintEl.classList.toggle('hidden', count !== 1);
       document.querySelectorAll('.top-align-btn').forEach(btn => {
         btn.disabled = count === 0;
@@ -3292,19 +3448,24 @@
       const selectedIds = getEffectiveSelectedIds();
       const alignCount = selectedIds
         .map(sid => state.layers.find(x => x.id === sid))
-        .filter(x => x && !x.locked && isAlignableLayer(x)).length;
+        .filter(x => x && !x.locked && isAlignableLayer(x) && (x.type !== 'background' || state.imageUrl)).length;
 
       const alignWrap = document.getElementById('wrap-sel-align');
       if (alignWrap) {
-        const showAlign = isAlignableLayer(layer) || alignCount >= 2;
+        const showAlign = (isAlignableLayer(layer) && (layer.type !== 'background' || state.imageUrl)) || alignCount >= 2;
         alignWrap.classList.toggle('hidden', !showAlign);
         const alignTitle = document.getElementById('lbl-sel-align-title');
         const alignHint = document.getElementById('lbl-sel-align-hint');
         const alignGrid = document.getElementById('grid-sel-align');
         if (alignTitle) alignTitle.textContent = alignCount >= 2 ? `Selection Align (${alignCount})` : 'Canvas Alignment';
-        if (alignHint) alignHint.textContent = alignCount >= 2 ? 'Aligns selected items' : '3% Safe · Alt free-drag';
+        if (alignHint) alignHint.textContent = alignCount >= 2 ? 'Aligns selected items' : 'Edge Snap · Alt free-drag';
         if (alignGrid) alignGrid.className = `grid gap-1 ${alignCount >= 3 ? 'grid-cols-8' : 'grid-cols-6'}`;
-        alignWrap.querySelectorAll('.sel-dist-btn').forEach(b => b.classList.toggle('hidden', alignCount < 3));
+        const showDist = alignCount >= 3;
+        alignWrap.querySelectorAll('.sel-dist-btn').forEach(b => {
+          b.classList.toggle('hidden', !showDist);
+          b.classList.toggle('flex', showDist);
+          b.style.display = showDist ? 'flex' : 'none';
+        });
         alignWrap.querySelectorAll('.sel-align-btn').forEach(b => {
           b.disabled = alignCount === 0;
           b.style.opacity = alignCount === 0 ? '0.35' : '';
@@ -3457,11 +3618,14 @@
         if (!bgLayer || !bgLayer.visible) {
           bgWrap.style.display = 'none';
         } else {
+          const isBgSelected = getEffectiveSelectedIds().includes(bgLayer.id) && !bgLayer.locked && Boolean(state.imageUrl);
           bgWrap.style.display = 'flex';
           bgWrap.style.zIndex = String(1 + bgIdx);
           bgWrap.style.opacity = String(bgLayer.opacity);
           bgWrap.style.pointerEvents = bgLayer.locked ? 'none' : 'auto';
           bgWrap.style.cursor = bgLayer.locked ? 'default' : 'grab';
+          bgWrap.style.outline = isBgSelected ? '2px solid rgba(251, 191, 36, 0.7)' : 'none';
+          bgWrap.style.outlineOffset = isBgSelected ? '-2px' : '0px';
         }
       }
       if (ambient) {
@@ -3525,7 +3689,7 @@
             ? `linear-gradient(${layer.gradientAngle}deg, ${layer.color}, ${layer.gradientEnd})`
             : layer.color;
           if (layer.fullCanvas) {
-            return `<div id="canvas-layer-${layer.id}" onclick="window.selectLayer('${layer.id}', event)" style="z-index:${z}; opacity:${layer.opacity}; background:${bgCss}; pointer-events:${layer.locked ? 'none' : 'auto'};" class="absolute inset-0 w-full h-full"></div>`;
+            return `<div id="canvas-layer-${layer.id}" style="z-index:${z}; opacity:${layer.opacity}; background:${bgCss}; pointer-events:none;" class="absolute inset-0 w-full h-full pointer-events-none"></div>`;
           }
           return `
             <div id="canvas-layer-${layer.id}" data-layer-id="${layer.id}" data-layer-name="${escapeHtml(layer.name)}" onpointerdown="window.startDragLayer('${layer.id}', event)" style="left:${layer.x}%; top:${layer.y}%; width:${layer.widthPct}%; height:${layer.heightPct}%; z-index:${z}; opacity:${layer.opacity}; background:${bgCss}; border-radius:${layer.borderRadius}px; transform:translate(-50%,-50%); touch-action:none; pointer-events:${layer.locked ? 'none' : 'auto'};" class="group/layer absolute select-none ${layer.locked ? '' : 'cursor-move'} shadow-lg">
@@ -3951,6 +4115,7 @@
       window.setSingleSelection('layer-bg');
       window.renderSampleImages();
       window.renderAppleAlbums();
+      window.renderImageSearchResults();
       window.renderLayers();
     };
 
@@ -3962,6 +4127,7 @@
       if (amb) amb.style.backgroundImage = 'none';
       window.renderSampleImages();
       window.renderAppleAlbums();
+      window.renderImageSearchResults();
       window.renderLayers();
     };
 
@@ -3988,6 +4154,176 @@
       window.renderLayers();
     };
 
+    function fetchItunesJsonp(url, timeoutMsg) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__jsonpCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        const script = document.createElement('script');
+        let settled = false;
+        const cleanup = () => {
+          try { delete window[cbName]; } catch { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error(timeoutMsg || 'Request timed out'));
+        }, 12000);
+        window[cbName] = (data) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Network script load failed'));
+        };
+        script.referrerPolicy = 'no-referrer';
+        script.src = `${url}&callback=${encodeURIComponent(cbName)}`;
+        (document.head || document.body).appendChild(script);
+      });
+    }
+
+    window.searchWebImages = async function(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('inp-image-search-query');
+      const btn = document.getElementById('btn-image-search');
+      const errEl = document.getElementById('image-search-error');
+      const emptyEl = document.getElementById('image-search-empty');
+      const q = (inp?.value || '').trim();
+      if (!q) return;
+
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      if (errEl) errEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.add('hidden');
+
+      const mapWm = (wmData) => {
+        const pages = Object.values(wmData?.query?.pages || {});
+        return pages
+          .filter(p => {
+            const info = p?.imageinfo?.[0];
+            const mime = info?.mime || '';
+            return Boolean(info?.thumburl || info?.url) && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp');
+          })
+          .map(p => {
+            const info = p.imageinfo[0];
+            const imgUrl = info.thumburl || info.url;
+            const title = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+            return {
+              title,
+              subtitle: 'High-Res Photo',
+              thumbUrl: imgUrl,
+              highResUrl: imgUrl,
+              fallbackUrl: info.url && info.url !== imgUrl ? info.url : ''
+            };
+          });
+      };
+
+      try {
+        let mapped = [];
+        try {
+          const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&source=flickr&page_size=24`;
+          const res = await fetch(ovUrl);
+          if (res.ok) {
+            const ovData = await res.json();
+            const items = Array.isArray(ovData?.results) ? ovData.results : [];
+            mapped = items
+              .filter(it => Boolean(it && it.url) && !it.mature && (/\.(jpe?g|png|webp)(\?|$)/i.test(it.url) || it.provider === 'flickr'))
+              .map(it => ({
+                title: (it.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
+                subtitle: it.creator || 'Web Photo',
+                thumbUrl: it.url,
+                highResUrl: it.url,
+                fallbackUrl: it.thumbnail || ''
+              }));
+          }
+        } catch {}
+
+        if (!mapped.length) {
+          const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&format=json`;
+          const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+          let wmData = null;
+          if (isLocalFile) {
+            wmData = await fetchItunesJsonp(wmBase, 'Image search request timed out');
+          } else {
+            try {
+              const res = await fetch(`${wmBase}&origin=*`);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              wmData = await res.json();
+            } catch {
+              wmData = await fetchItunesJsonp(wmBase, 'Image search request timed out');
+            }
+          }
+          mapped = mapWm(wmData || {});
+        }
+
+        state.imageSearchResults = mapped;
+        if (!mapped.length && emptyEl) {
+          emptyEl.textContent = `No images found for "${q}". Try another keyword.`;
+          emptyEl.classList.remove('hidden');
+        }
+        window.renderImageSearchResults();
+      } catch (err) {
+        state.imageSearchResults = [];
+        if (errEl) {
+          errEl.textContent = 'Unable to reach image search right now. Please check your internet connection and try again.';
+          errEl.classList.remove('hidden');
+        }
+        window.renderImageSearchResults();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Search'; }
+      }
+    };
+
+    window.clearImageSearch = function() {
+      state.imageSearchResults = [];
+      const inp = document.getElementById('inp-image-search-query');
+      if (inp) inp.value = '';
+      document.getElementById('image-search-empty')?.classList.add('hidden');
+      document.getElementById('image-search-error')?.classList.add('hidden');
+      window.renderImageSearchResults();
+    };
+
+    window.pickSearchImage = function(idx, asLayer) {
+      const img = (state.imageSearchResults || [])[idx];
+      if (!img) return;
+      if (asLayer) {
+        window.addSampleAsLayer(img.highResUrl, img.title);
+      } else {
+        window.setBasePhotoUrl(img.highResUrl);
+      }
+    };
+
+    window.renderImageSearchResults = function() {
+      const wrap = document.getElementById('image-search-results-wrap');
+      const grid = document.getElementById('image-search-grid');
+      const countLbl = document.getElementById('lbl-image-search-count');
+      if (!wrap || !grid) return;
+      const list = state.imageSearchResults || [];
+      wrap.classList.toggle('hidden', list.length === 0);
+      if (countLbl) countLbl.textContent = `${list.length} images found`;
+      grid.innerHTML = list.map((img, idx) => {
+        const active = state.imageUrl === img.highResUrl;
+        return `
+          <div data-search-card class="group relative rounded-lg overflow-hidden border transition-all ${active ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-neutral-800 hover:border-neutral-600'}">
+            <button type="button" onclick="window.pickSearchImage(${idx}, false)" title="${escapeHtml(img.title)} (Set as Base Artwork)" class="w-full block text-left">
+              <img src="${escapeHtml(img.thumbUrl)}" referrerpolicy="no-referrer" loading="lazy" data-fallback="${escapeHtml(img.fallbackUrl || '')}" onerror="if(!this.dataset.retried && this.dataset.fallback){this.dataset.retried='1';this.src=this.dataset.fallback;}else{this.closest('[data-search-card]')?.remove();}" class="w-full aspect-square object-cover bg-neutral-900 group-hover:scale-105 transition-transform duration-300" />
+              <div class="bg-neutral-950/90 px-1.5 py-1">
+                <div class="text-[9px] font-semibold text-neutral-200 truncate">${escapeHtml(img.title)}</div>
+                <div class="text-[8px] text-neutral-400 truncate">${escapeHtml(img.subtitle)}</div>
+              </div>
+            </button>
+            <button type="button" onclick="window.pickSearchImage(${idx}, true)" title="Add as Image Layer" class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-amber-500 text-amber-300 hover:text-neutral-950 text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity border border-amber-500/40">+Layer</button>
+          </div>
+        `;
+      }).join('');
+    };
+
     window.searchAppleAlbums = async function(e) {
       if (e) e.preventDefault();
       const inp = document.getElementById('inp-apple-album-query');
@@ -4001,10 +4337,29 @@
       if (errEl) errEl.classList.add('hidden');
       if (emptyEl) emptyEl.classList.add('hidden');
 
+      const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`;
+      const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+
       try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        let data = null;
+        if (isLocalFile) {
+          try {
+            data = await fetchItunesJsonp(baseUrl, 'Album catalog request timed out');
+          } catch {
+            const res = await fetch(baseUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            data = await res.json();
+          }
+        } else {
+          try {
+            const res = await fetch(baseUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            data = await res.json();
+          } catch {
+            data = await fetchItunesJsonp(baseUrl, 'Album catalog request timed out');
+          }
+        }
+
         const items = Array.isArray(data?.results) ? data.results : [];
         state.appleAlbumResults = items
           .filter(it => Boolean(it && it.artworkUrl100))
@@ -4022,7 +4377,7 @@
       } catch (err) {
         state.appleAlbumResults = [];
         if (errEl) {
-          errEl.textContent = 'Unable to reach Apple Music catalog right now. Please try again.';
+          errEl.textContent = 'Unable to reach album cover catalog right now. Please check your internet connection and try again.';
           errEl.classList.remove('hidden');
         }
         window.renderAppleAlbums();
@@ -4063,7 +4418,7 @@
         return `
           <div class="group relative rounded-lg overflow-hidden border transition-all ${active ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-neutral-800 hover:border-neutral-600'}">
             <button type="button" onclick="window.pickAppleAlbum(${idx}, false)" title="${escapeHtml(alb.collectionName)} — ${escapeHtml(alb.artistName)} (Set as Base Artwork)" class="w-full block text-left">
-              <img src="${alb.thumbUrl}" crossorigin="anonymous" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" />
+              <img src="${alb.thumbUrl}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" />
               <div class="bg-neutral-950/90 px-1.5 py-1">
                 <div class="text-[9px] font-semibold text-neutral-200 truncate">${escapeHtml(alb.collectionName)}</div>
                 <div class="text-[8px] text-neutral-400 truncate">${escapeHtml(alb.artistName)}</div>
@@ -4612,7 +4967,9 @@
             pdf.save(`calendar-poster-2027-${state.sizeId}-${state.orientation}.pdf`);
           }
         }
-        confetti({ particleCount: 60, spread: 70, origin: { y: 0.8 } });
+        if (typeof window.confetti === 'function') {
+          try { window.confetti({ particleCount: 60, spread: 70, origin: { y: 0.8 } }); } catch (err) {}
+        }
         window.closeExportModal();
       } catch (e) {
         if (statusEl) { statusEl.textContent = 'Export error: ' + e.message; }
@@ -4621,7 +4978,9 @@
       }
     };
 
-    lucide.createIcons();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (err) {}
+    }
     populateFontPickers();
     window.renderThemePresets();
     window.renderSampleImages();

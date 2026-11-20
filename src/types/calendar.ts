@@ -145,12 +145,12 @@ export interface PosterConfig {
   layout: LayoutMode;
   zoneStyle: CalendarZoneStyle; // 'blur' | 'solid' | 'overlay'
   calendarPosition: CalendarPosition; // 'bottom-band' | 'bottom-card' | 'top-band' | 'side-right' | 'center-overlay'
-  calendarFreePos: boolean; // True when user drags calendar frame freely inside 3% safe boundary
-  calendarX: number; // 0 to 100 (% of available horizontal slack inside 3% boundary)
-  calendarY: number; // 0 to 100 (% of available vertical slack inside 3% boundary)
-  calendarWidthPercent: number; // 28 to 100 (% of safe boundary width)
+  calendarFreePos: boolean; // True when user drags calendar frame freely on canvas
+  calendarX: number; // 0 to 100 (% of available horizontal slack across canvas)
+  calendarY: number; // 0 to 100 (% of available vertical slack across canvas)
+  calendarWidthPercent: number; // 28 to 100 (% of canvas width)
   calendarHeightMode: 'auto' | 'custom';
-  calendarHeightPercent: number; // 18 to 100 (% of safe boundary height when custom)
+  calendarHeightPercent: number; // 18 to 100 (% of canvas height when custom)
   calendarAlignX: 'left' | 'center' | 'right';
   monthColumns: 'auto' | 1 | 2 | 3 | 4 | 6;
   blurIntensity: number; // 8 to 40 px

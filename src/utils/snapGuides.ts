@@ -24,7 +24,7 @@ export type AlignDirection =
   | 'distribute-x'
   | 'distribute-y';
 
-export const SAFE_MARGIN_PCT = 3;
+export const SAFE_MARGIN_PCT = 0;
 export const DEFAULT_SNAP_THRESHOLD_PCT = 1.35;
 
 export interface ElementBoxPct {
@@ -39,9 +39,65 @@ export interface ElementBoxPct {
 }
 
 export function isAlignableLayer(layer: CanvasLayer): boolean {
-  if (layer.type === 'background') return false;
   if (layer.type === 'color' && layer.fullCanvas) return false;
   return true;
+}
+
+export function getBackgroundRenderedBoxPct(
+  artEl: HTMLElement | null,
+  config: PosterConfig
+): ElementBoxPct {
+  const scale = Math.max(0.1, config.imageScale || 1);
+  const cx = 50 + (config.imageX || 0);
+  const cy = 50 + (config.imageY || 0);
+
+  let baseW = 100;
+  let baseH = 100;
+
+  if (artEl) {
+    const artRect = artEl.getBoundingClientRect();
+    const bgImg = artEl.querySelector<HTMLImageElement>('#poster-bg-img, #poster-img');
+    if (
+      artRect.width > 0 &&
+      artRect.height > 0 &&
+      bgImg &&
+      bgImg.naturalWidth > 0 &&
+      bgImg.naturalHeight > 0
+    ) {
+      const artRatio = artRect.width / artRect.height;
+      const natRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+      if (config.imageFit === 'contain') {
+        if (natRatio > artRatio) {
+          baseW = 100;
+          baseH = (artRatio / natRatio) * 100;
+        } else {
+          baseH = 100;
+          baseW = (natRatio / artRatio) * 100;
+        }
+      } else {
+        if (natRatio > artRatio) {
+          baseH = 100;
+          baseW = (natRatio / artRatio) * 100;
+        } else {
+          baseW = 100;
+          baseH = (artRatio / natRatio) * 100;
+        }
+      }
+    }
+  }
+
+  const halfW = (baseW * scale) / 2;
+  const halfH = (baseH * scale) / 2;
+  return {
+    left: cx - halfW,
+    cx,
+    right: cx + halfW,
+    top: cy - halfH,
+    cy,
+    bottom: cy + halfH,
+    halfW,
+    halfH,
+  };
 }
 
 export function getEffectiveSelectedIds(config: PosterConfig): string[] {
@@ -131,7 +187,7 @@ export function measureLayerBoxPct(
 /**
  * Collects X and Y alignment snap targets:
  * - Artboard center lines (50%, 50%)
- * - Artboard 3% safe margins (3%, 97%)
+ * - Artboard edges (0%, 100%)
  * - Other visible positioned layers' left/center/right and top/middle/bottom edges
  */
 export function collectArtboardSnapTargets(
@@ -140,13 +196,13 @@ export function collectArtboardSnapTargets(
 ): { xTargets: SnapTarget[]; yTargets: SnapTarget[] } {
   const xTargets: SnapTarget[] = [
     { axis: 'x', pos: 50, kind: 'center', label: 'Center' },
-    { axis: 'x', pos: SAFE_MARGIN_PCT, kind: 'safe', label: '3% Safe' },
-    { axis: 'x', pos: 100 - SAFE_MARGIN_PCT, kind: 'safe', label: '3% Safe' },
+    { axis: 'x', pos: SAFE_MARGIN_PCT, kind: 'safe', label: 'Edge' },
+    { axis: 'x', pos: 100 - SAFE_MARGIN_PCT, kind: 'safe', label: 'Edge' },
   ];
   const yTargets: SnapTarget[] = [
     { axis: 'y', pos: 50, kind: 'center', label: 'Middle' },
-    { axis: 'y', pos: SAFE_MARGIN_PCT, kind: 'safe', label: '3% Safe' },
-    { axis: 'y', pos: 100 - SAFE_MARGIN_PCT, kind: 'safe', label: '3% Safe' },
+    { axis: 'y', pos: SAFE_MARGIN_PCT, kind: 'safe', label: 'Edge' },
+    { axis: 'y', pos: 100 - SAFE_MARGIN_PCT, kind: 'safe', label: 'Edge' },
   ];
 
   if (!artboardEl) return { xTargets, yTargets };
@@ -164,7 +220,7 @@ export function collectArtboardSnapTargets(
   const layerNodes = artboardEl.querySelectorAll<HTMLElement>('[data-layer-id]');
   layerNodes.forEach((node) => {
     const id = node.dataset.layerId;
-    if (!id || excluded.has(id)) return;
+    if (!id || id === 'layer-bg' || excluded.has(id)) return;
 
     const box = measureLayerBoxPct(artboardEl, node);
     if (!box) return;
@@ -380,15 +436,19 @@ function getLayerEstimatedBox(
   layer: CanvasLayer,
   prev: PosterConfig
 ): ElementBoxPct {
+  if (layer.type === 'background') {
+    return getBackgroundRenderedBoxPct(artEl, prev);
+  }
   const layerEl = artEl?.querySelector<HTMLElement>(`[data-layer-id="${layer.id}"]`) || null;
   const measured = measureLayerBoxPct(artEl, layerEl);
   if (measured) return measured;
 
   if (layer.type === 'calendar') {
-    const w = Math.min(94, Math.max(20, (prev.calendarWidthPercent ?? 100) * 0.94));
+    const span = 100 - SAFE_MARGIN_PCT * 2;
+    const w = Math.min(span, Math.max(20, (prev.calendarWidthPercent ?? 100) * (span / 100)));
     const h =
       prev.calendarHeightMode === 'custom'
-        ? Math.min(94, Math.max(16, (prev.calendarHeightPercent ?? 38) * 0.94))
+        ? Math.min(span, Math.max(16, (prev.calendarHeightPercent ?? 38) * (span / 100)))
         : 34;
     const alignX =
       prev.calendarPosition === 'side-right' ? 'right' : prev.calendarAlignX || 'center';
@@ -406,8 +466,8 @@ function getLayerEstimatedBox(
       : prev.calendarPosition === 'center-overlay' || prev.calendarPosition === 'side-right'
       ? 0.5
       : 1;
-    const left = SAFE_MARGIN_PCT + (94 - w) * normX;
-    const top = SAFE_MARGIN_PCT + (94 - h) * normY;
+    const left = SAFE_MARGIN_PCT + (span - w) * normX;
+    const top = SAFE_MARGIN_PCT + (span - h) * normY;
     return {
       left,
       cx: left + w / 2,
@@ -484,7 +544,39 @@ export function applyLayerAlignment(
     };
   }
 
-  if (layer.type === 'background' || (layer.type === 'color' && layer.fullCanvas)) {
+  if (layer.type === 'background') {
+    if (!prev.imageUrl) return prev;
+    const artEl =
+      typeof document !== 'undefined' ? document.getElementById('calendar-poster-artboard') : null;
+    const box = getBackgroundRenderedBoxPct(artEl, prev);
+    const marginX = SAFE_MARGIN_PCT;
+    const marginY = SAFE_MARGIN_PCT;
+
+    let nextImgX = prev.imageX;
+    let nextImgY = prev.imageY;
+
+    if (direction === 'left') {
+      nextImgX = marginX + box.halfW - 50;
+    } else if (direction === 'center-x') {
+      nextImgX = 0;
+    } else if (direction === 'right') {
+      nextImgX = 100 - marginX - box.halfW - 50;
+    } else if (direction === 'top') {
+      nextImgY = marginY + box.halfH - 50;
+    } else if (direction === 'center-y') {
+      nextImgY = 0;
+    } else if (direction === 'bottom') {
+      nextImgY = 100 - marginY - box.halfH - 50;
+    }
+
+    return {
+      ...prev,
+      imageX: Math.round(Math.max(-100, Math.min(100, nextImgX)) * 10) / 10,
+      imageY: Math.round(Math.max(-100, Math.min(100, nextImgY)) * 10) / 10,
+    };
+  }
+
+  if (layer.type === 'color' && layer.fullCanvas) {
     return prev;
   }
 
@@ -529,7 +621,10 @@ export function applySelectionAlignment(
   const selectedIds = getEffectiveSelectedIds(prev);
   const targets = selectedIds
     .map((id) => prev.layers.find((l) => l.id === id))
-    .filter((l): l is CanvasLayer => Boolean(l && !l.locked && isAlignableLayer(l)));
+    .filter(
+      (l): l is CanvasLayer =>
+        Boolean(l && !l.locked && isAlignableLayer(l) && (l.type !== 'background' || prev.imageUrl))
+    );
 
   if (targets.length === 0) return prev;
   if (targets.length === 1) {
@@ -640,11 +735,22 @@ export function applySelectionAlignment(
         : 50;
   }
 
+  let nextImageX = prev.imageX;
+  let nextImageY = prev.imageY;
+  const bgLayer = prev.layers.find((l) => l.type === 'background');
+  const bgUpdate = bgLayer ? updates.get(bgLayer.id) : undefined;
+  if (bgUpdate) {
+    nextImageX = Math.round(Math.max(-100, Math.min(100, bgUpdate.cx - 50)) * 10) / 10;
+    nextImageY = Math.round(Math.max(-100, Math.min(100, bgUpdate.cy - 50)) * 10) / 10;
+  }
+
   return {
     ...prev,
     calendarFreePos: nextCalendarFreePos,
     calendarX: nextCalendarX,
     calendarY: nextCalendarY,
+    imageX: nextImageX,
+    imageY: nextImageY,
     layers: prev.layers.map((l) => {
       const upd = updates.get(l.id);
       if (!upd || l.type === 'calendar' || l.type === 'background') return l;

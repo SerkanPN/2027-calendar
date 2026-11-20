@@ -30,7 +30,9 @@ export const CanvasAlignmentBar: React.FC<CanvasAlignmentBarProps> = ({
     .map((id) => config.layers.find((l) => l.id === id))
     .filter((l): l is CanvasLayer => Boolean(l));
 
-  const alignableUnlocked = selectedLayers.filter((l) => isAlignableLayer(l) && !l.locked);
+  const alignableUnlocked = selectedLayers.filter(
+    (l) => isAlignableLayer(l) && !l.locked && (l.type !== 'background' || Boolean(config.imageUrl))
+  );
   const count = alignableUnlocked.length;
   const isMulti = count >= 2;
   const canDistribute = count >= 3;
@@ -94,7 +96,7 @@ export const CanvasAlignmentBar: React.FC<CanvasAlignmentBarProps> = ({
           [
             {
               dir: 'left' as AlignDirection,
-              label: isMulti ? 'Align Left Edges of Selection' : 'Align Left to Canvas (3% Safe)',
+              label: isMulti ? 'Align Left Edges of Selection' : 'Align Left to Canvas',
               Icon: AlignHorizontalJustifyStart,
             },
             {
@@ -104,12 +106,12 @@ export const CanvasAlignmentBar: React.FC<CanvasAlignmentBarProps> = ({
             },
             {
               dir: 'right' as AlignDirection,
-              label: isMulti ? 'Align Right Edges of Selection' : 'Align Right to Canvas (3% Safe)',
+              label: isMulti ? 'Align Right Edges of Selection' : 'Align Right to Canvas',
               Icon: AlignHorizontalJustifyEnd,
             },
             {
               dir: 'top' as AlignDirection,
-              label: isMulti ? 'Align Top Edges of Selection' : 'Align Top to Canvas (3% Safe)',
+              label: isMulti ? 'Align Top Edges of Selection' : 'Align Top to Canvas',
               Icon: AlignVerticalJustifyStart,
             },
             {
@@ -119,7 +121,7 @@ export const CanvasAlignmentBar: React.FC<CanvasAlignmentBarProps> = ({
             },
             {
               dir: 'bottom' as AlignDirection,
-              label: isMulti ? 'Align Bottom Edges of Selection' : 'Align Bottom to Canvas (3% Safe)',
+              label: isMulti ? 'Align Bottom Edges of Selection' : 'Align Bottom to Canvas',
               Icon: AlignVerticalJustifyEnd,
             },
           ] as const

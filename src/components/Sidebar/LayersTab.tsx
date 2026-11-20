@@ -77,7 +77,9 @@ export const LayersTab: React.FC<LayersTabProps> = ({
   const selectedIds = getEffectiveSelectedIds(config);
   const alignableSelectedCount = selectedIds
     .map((id) => layers.find((l) => l.id === id))
-    .filter((l): l is CanvasLayer => Boolean(l && isAlignableLayer(l) && !l.locked)).length;
+    .filter((l): l is CanvasLayer =>
+      Boolean(l && isAlignableLayer(l) && !l.locked && (l.type !== 'background' || config.imageUrl))
+    ).length;
   const selectedLayer = layers.find((l) => l.id === config.activeLayerId) || null;
 
   const updateLayer = (layerId: string, patch: Partial<CanvasLayer>) => {
@@ -583,7 +585,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
           </div>
 
           {/* CONTEXTUAL ALIGNMENT TOOLS (SINGLE -> CANVAS, MULTI -> SELECTION BOUNDS) */}
-          {(isAlignableLayer(selectedLayer) || alignableSelectedCount >= 2) && (
+          {( (isAlignableLayer(selectedLayer) && (selectedLayer.type !== 'background' || Boolean(config.imageUrl))) || alignableSelectedCount >= 2 ) && (
             <div className="pt-2 border-t border-neutral-800/80 space-y-1.5">
               <div className="flex items-center justify-between text-[11px] text-neutral-300">
                 <span className="font-semibold">
@@ -594,7 +596,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                 <span className="text-[10px] text-neutral-500">
                   {alignableSelectedCount >= 2
                     ? 'Aligns selected items'
-                    : '3% Safe · Alt free-drag'}
+                    : 'Edge Snap · Alt free-drag'}
                 </span>
               </div>
               <div
@@ -609,7 +611,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                       label:
                         alignableSelectedCount >= 2
                           ? 'Align Left Edges of Selection'
-                          : 'Align Left (3% Safe Margin)',
+                          : 'Align Left Edge',
                       Icon: AlignHorizontalJustifyStart,
                     },
                     {
@@ -625,7 +627,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                       label:
                         alignableSelectedCount >= 2
                           ? 'Align Right Edges of Selection'
-                          : 'Align Right (3% Safe Margin)',
+                          : 'Align Right Edge',
                       Icon: AlignHorizontalJustifyEnd,
                     },
                     {
@@ -633,7 +635,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                       label:
                         alignableSelectedCount >= 2
                           ? 'Align Top Edges of Selection'
-                          : 'Align Top (3% Safe Margin)',
+                          : 'Align Top Edge',
                       Icon: AlignVerticalJustifyStart,
                     },
                     {
@@ -649,7 +651,7 @@ export const LayersTab: React.FC<LayersTabProps> = ({
                       label:
                         alignableSelectedCount >= 2
                           ? 'Align Bottom Edges of Selection'
-                          : 'Align Bottom (3% Safe Margin)',
+                          : 'Align Bottom Edge',
                       Icon: AlignVerticalJustifyEnd,
                     },
                   ] as const

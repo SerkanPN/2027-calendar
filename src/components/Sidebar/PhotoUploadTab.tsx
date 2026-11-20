@@ -14,15 +14,25 @@ import {
   Search,
   Disc3,
   Loader2,
+  Image as ImageIcon,
 } from 'lucide-react';
 
-interface AppleAlbumResult {
+interface AlbumCoverResult {
   collectionId: number;
   collectionName: string;
   artistName: string;
   artworkUrl100: string;
   thumbUrl: string;
   highResUrl: string;
+}
+
+interface ImageSearchResult {
+  id: string;
+  title: string;
+  subtitle: string;
+  thumbUrl: string;
+  highResUrl: string;
+  fallbackUrl?: string;
 }
 
 interface PhotoUploadTabProps {
@@ -39,48 +49,219 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const layerInputRef = useRef<HTMLInputElement>(null);
 
+  const [imageQuery, setImageQuery] = useState('');
+  const [imageResults, setImageResults] = useState<ImageSearchResult[]>([]);
+  const [imageLoading, setImageLoading] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const [hasSearchedImages, setHasSearchedImages] = useState(false);
+
   const [albumQuery, setAlbumQuery] = useState('');
-  const [albumResults, setAlbumResults] = useState<AppleAlbumResult[]>([]);
+  const [albumResults, setAlbumResults] = useState<AlbumCoverResult[]>([]);
   const [albumLoading, setAlbumLoading] = useState(false);
   const [albumError, setAlbumError] = useState<string | null>(null);
   const [hasSearchedAlbums, setHasSearchedAlbums] = useState(false);
 
-  const handleSearchAppleAlbums = async (e?: React.FormEvent) => {
+  const fetchJsonp = <T,>(url: string, timeoutMsg = 'Catalog request timed out'): Promise<T> =>
+    new Promise((resolve, reject) => {
+      const cbName = `__jsonpCb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const script = document.createElement('script');
+      let settled = false;
+      const win = window as unknown as Record<string, unknown>;
+      const cleanup = () => {
+        try {
+          delete win[cbName];
+        } catch {
+          win[cbName] = undefined;
+        }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(new Error(timeoutMsg));
+      }, 12000);
+      win[cbName] = (data: T) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        cleanup();
+        resolve(data);
+      };
+      script.onerror = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        cleanup();
+        reject(new Error('Network script load failed'));
+      };
+      script.referrerPolicy = 'no-referrer';
+      script.src = `${url}&callback=${encodeURIComponent(cbName)}`;
+      (document.head || document.body).appendChild(script);
+    });
+
+  const handleSearchImages = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const q = imageQuery.trim();
+    if (!q) return;
+    setImageLoading(true);
+    setImageError(null);
+    setHasSearchedImages(true);
+
+    const mapWikimediaPages = (data: {
+      query?: {
+        pages?: Record<
+          string,
+          {
+            pageid?: number;
+            title?: string;
+            imageinfo?: Array<{ url?: string; thumburl?: string; mime?: string }>;
+          }
+        >;
+      };
+    }): ImageSearchResult[] => {
+      const pages = Object.values(data?.query?.pages || {});
+      return pages
+        .filter((p) => {
+          const info = p?.imageinfo?.[0];
+          const mime = info?.mime || '';
+          return (
+            Boolean(info?.thumburl || info?.url) &&
+            (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp')
+          );
+        })
+        .map((p) => {
+          const info = p.imageinfo![0];
+          const imgUrl = info.thumburl || info.url!;
+          const cleanTitle = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+          return {
+            id: `wm-${p.pageid || Math.random()}`,
+            title: cleanTitle,
+            subtitle: 'High-Res Photo',
+            thumbUrl: imgUrl,
+            highResUrl: imgUrl,
+            fallbackUrl: info.url && info.url !== imgUrl ? info.url : undefined,
+          };
+        });
+    };
+
+    try {
+      let mapped: ImageSearchResult[] = [];
+      try {
+        const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
+          q
+        )}&source=flickr&page_size=24`;
+        const res = await fetch(ovUrl);
+        if (res.ok) {
+          const ovData = (await res.json()) as {
+            results?: Array<{
+              id?: string;
+              title?: string;
+              creator?: string;
+              provider?: string;
+              url?: string;
+              thumbnail?: string;
+              mature?: boolean;
+            }>;
+          };
+          const items = Array.isArray(ovData?.results) ? ovData.results : [];
+          mapped = items
+            .filter(
+              (item) =>
+                Boolean(item?.url) &&
+                !item.mature &&
+                (/\.(jpe?g|png|webp)(\?|$)/i.test(item.url!) || item.provider === 'flickr')
+            )
+            .map((item) => ({
+              id: item.id || String(Math.random()),
+              title: (item.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
+              subtitle: item.creator || 'Web Photo',
+              thumbUrl: item.url!,
+              highResUrl: item.url!,
+              fallbackUrl: item.thumbnail,
+            }));
+        }
+      } catch {
+        // Fallback to Wikimedia Commons below
+      }
+
+      if (mapped.length === 0) {
+        const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(
+          q
+        )}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&format=json`;
+        type WmResp = Parameters<typeof mapWikimediaPages>[0];
+        let wmData: WmResp | null = null;
+        if (window.location.protocol === 'file:') {
+          wmData = await fetchJsonp<WmResp>(wmBase, 'Image search request timed out');
+        } else {
+          try {
+            const res = await fetch(`${wmBase}&origin=*`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            wmData = (await res.json()) as WmResp;
+          } catch {
+            wmData = await fetchJsonp<WmResp>(wmBase, 'Image search request timed out');
+          }
+        }
+        mapped = mapWikimediaPages(wmData || {});
+      }
+
+      setImageResults(mapped);
+    } catch {
+      setImageError('Unable to reach image search right now. Please try again.');
+      setImageResults([]);
+    } finally {
+      setImageLoading(false);
+    }
+  };
+
+  const handleSearchAlbums = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const q = albumQuery.trim();
     if (!q) return;
     setAlbumLoading(true);
     setAlbumError(null);
     setHasSearchedAlbums(true);
+    const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`;
     try {
-      const res = await fetch(
-        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`
-      );
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      let data: { results?: unknown[] } | null = null;
+      if (window.location.protocol === 'file:') {
+        try {
+          data = await fetchJsonp<{ results?: unknown[] }>(baseUrl, 'Album catalog request timed out');
+        } catch {
+          const res = await fetch(baseUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+        }
+      } else {
+        try {
+          const res = await fetch(baseUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          data = await res.json();
+        } catch {
+          data = await fetchJsonp<{ results?: unknown[] }>(baseUrl, 'Album catalog request timed out');
+        }
       }
-      const data = await res.json();
       const rawItems = Array.isArray(data?.results) ? data.results : [];
-      const mapped: AppleAlbumResult[] = rawItems
-        .filter((item: { artworkUrl100?: string }) => Boolean(item?.artworkUrl100))
-        .map(
-          (item: {
-            collectionId?: number;
-            collectionName?: string;
-            artistName?: string;
-            artworkUrl100: string;
-          }) => ({
-            collectionId: item.collectionId || Math.random(),
-            collectionName: item.collectionName || 'Untitled Album',
-            artistName: item.artistName || 'Unknown Artist',
-            artworkUrl100: item.artworkUrl100,
-            thumbUrl: item.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/300x300bb.'),
-            highResUrl: item.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/1200x1200bb.'),
-          })
-        );
+      const mapped: AlbumCoverResult[] = (
+        rawItems as Array<{
+          collectionId?: number;
+          collectionName?: string;
+          artistName?: string;
+          artworkUrl100?: string;
+        }>
+      )
+        .filter((item) => Boolean(item?.artworkUrl100))
+        .map((item) => ({
+          collectionId: item.collectionId || Math.random(),
+          collectionName: item.collectionName || 'Untitled Album',
+          artistName: item.artistName || 'Unknown Artist',
+          artworkUrl100: item.artworkUrl100!,
+          thumbUrl: item.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/300x300bb.'),
+          highResUrl: item.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/1200x1200bb.'),
+        }));
       setAlbumResults(mapped);
     } catch {
-      setAlbumError('Unable to reach Apple Music catalog right now. Please try again.');
+      setAlbumError('Unable to reach album cover catalog right now. Please try again.');
       setAlbumResults([]);
     } finally {
       setAlbumLoading(false);
@@ -298,20 +479,156 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
         </div>
       </div>
 
-      {/* SECTION 1B: APPLE MUSIC ALBUM COVER SEARCH */}
+      {/* SECTION 1B: IMAGE SEARCH */}
+      <div className="pt-4 border-t border-neutral-800 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
+            <span>Image Search</span>
+          </label>
+          <span className="text-[10px] text-neutral-500 font-mono">HD Photos</span>
+        </div>
+        <p className="text-xs text-neutral-400">
+          Search any photo or visual topic and click a result to set as artwork or +Layer.
+        </p>
+
+        <form onSubmit={handleSearchImages} className="flex gap-1.5">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={imageQuery}
+              onChange={(e) => setImageQuery(e.target.value)}
+              placeholder="Search photos, art, landscapes..."
+              className="w-full bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl pl-8 pr-2.5 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none transition-colors"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={imageLoading || !imageQuery.trim()}
+            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-45 text-neutral-950 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            {imageLoading ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Search className="w-3.5 h-3.5" />
+            )}
+            <span>Search</span>
+          </button>
+        </form>
+
+        {imageError && (
+          <div className="p-2 rounded-lg bg-red-950/50 border border-red-800/60 text-[11px] text-red-300">
+            {imageError}
+          </div>
+        )}
+
+        {hasSearchedImages && !imageLoading && !imageError && imageResults.length === 0 && (
+          <div className="p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-center text-xs text-neutral-400">
+            No images found for "{imageQuery}". Try another keyword.
+          </div>
+        )}
+
+        {imageResults.length > 0 && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] text-neutral-400">
+              <span>{imageResults.length} images found</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setImageResults([]);
+                  setHasSearchedImages(false);
+                  setImageQuery('');
+                }}
+                className="text-neutral-500 hover:text-neutral-300"
+              >
+                Clear
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5">
+              {imageResults.map((img) => {
+                const isCurrent = config.imageUrl === img.highResUrl;
+                return (
+                  <div
+                    key={img.id}
+                    className={`group relative rounded-lg overflow-hidden border transition-all ${
+                      isCurrent
+                        ? 'border-amber-500 ring-2 ring-amber-500/30'
+                        : 'border-neutral-800 hover:border-neutral-600'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChangeConfig((prev) => ({
+                          ...prev,
+                          imageUrl: img.highResUrl,
+                          imageScale: 1,
+                          imageX: 0,
+                          imageY: 0,
+                          layers: ensureBgLayer(prev.layers),
+                          activeLayerId: 'layer-bg',
+                          selectedLayerIds: ['layer-bg'],
+                        }))
+                      }
+                      title={`${img.title} (Set as Base Artwork)`}
+                      className="w-full block text-left"
+                    >
+                      <img
+                        src={img.thumbUrl}
+                        alt={img.title}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={(e) => {
+                          const el = e.currentTarget;
+                          if (img.fallbackUrl && el.dataset.retried !== '1') {
+                            el.dataset.retried = '1';
+                            el.src = img.fallbackUrl;
+                          } else {
+                            setImageResults((prev) => prev.filter((item) => item.id !== img.id));
+                          }
+                        }}
+                        className="w-full aspect-square object-cover bg-neutral-900 group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="bg-neutral-950/90 px-1.5 py-1">
+                        <div className="text-[9px] font-semibold text-neutral-200 truncate">
+                          {img.title}
+                        </div>
+                        <div className="text-[8px] text-neutral-400 truncate">
+                          {img.subtitle}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddSampleAsLayer(img.highResUrl, img.title)}
+                      title="Add as Image Layer"
+                      className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-amber-500 text-amber-300 hover:text-neutral-950 text-[9px] font-bold border border-amber-500/40 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      +Layer
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* SECTION 1C: ALBUM COVER SEARCH */}
       <div className="pt-4 border-t border-neutral-800 space-y-2.5">
         <div className="flex items-center justify-between">
           <label className="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
             <Disc3 className="w-3.5 h-3.5 text-amber-400" />
-            <span>Apple Album Cover Search</span>
+            <span>Album Cover Search</span>
           </label>
           <span className="text-[10px] text-neutral-500 font-mono">1200px HD</span>
         </div>
         <p className="text-xs text-neutral-400">
-          Search any album or artist on Apple Music and click a cover to set as artwork or +Layer.
+          Search any album or artist and click a cover to set as artwork or +Layer.
         </p>
 
-        <form onSubmit={handleSearchAppleAlbums} className="flex gap-1.5">
+        <form onSubmit={handleSearchAlbums} className="flex gap-1.5">
           <div className="relative flex-1">
             <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -396,7 +713,6 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
                       <img
                         src={alb.thumbUrl}
                         alt={`${alb.collectionName} by ${alb.artistName}`}
-                        crossOrigin="anonymous"
                         className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="bg-neutral-950/90 px-1.5 py-1">

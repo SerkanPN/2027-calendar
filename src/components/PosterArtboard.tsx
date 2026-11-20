@@ -13,6 +13,7 @@ import {
   computeDragSnap,
   computeEdgeResizeSnap,
   findAlignedGuidesForBox,
+  getBackgroundRenderedBoxPct,
   getEffectiveSelectedIds,
   isAlignableLayer,
   measureLayerBoxPct,
@@ -170,7 +171,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     const weekendColor = config.weekendColor || config.accentColor;
 
     // Proportional baseline factor for text layers relative to poster width
-    const artboardWidthApprox = Math.max(200, safeDims.width / 0.94);
+    const artboardWidthApprox = Math.max(200, safeDims.width);
 
     // Mathematical Auto-Fit Typography & Grid Engine
     const layoutMetrics = useMemo(() => {
@@ -385,13 +386,60 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       }));
     };
 
-    // 1. Direct Background Pan Drag (Respects Lock)
+    // 1. Direct Background Pan Drag (Respects Lock, Multi-Select & Smart Snapping)
     const startDragBackground = (bgLayer: CanvasLayer) => (e: React.PointerEvent) => {
-      if (!onChangeConfig || !config.imageUrl || e.button !== 0 || bgLayer.locked) return;
+      if (
+        !onChangeConfig ||
+        !config.imageUrl ||
+        (e.pointerType === 'mouse' && e.button !== 0) ||
+        bgLayer.locked
+      )
+        return;
       if ((e.target as HTMLElement).closest('.no-export')) return;
       e.preventDefault();
 
-      const artRect = artboardLocalRef.current?.getBoundingClientRect();
+      const isMultiMod = e.shiftKey || e.metaKey || e.ctrlKey;
+      if (isMultiMod) {
+        onChangeConfig((prev) => toggleLayerSelection(prev, bgLayer.id, true));
+        return;
+      }
+
+      const currentSelected = getEffectiveSelectedIds(config);
+      const wasAlreadyInMultiGroup =
+        currentSelected.length > 1 && currentSelected.includes(bgLayer.id);
+
+      if (!wasAlreadyInMultiGroup) {
+        onChangeConfig((prev) => toggleLayerSelection(prev, bgLayer.id, false));
+      }
+
+      const activeGroupIds = wasAlreadyInMultiGroup
+        ? currentSelected.filter((id) => {
+            const target = layersList.find((l) => l.id === id);
+            return Boolean(target && target.visible && !target.locked && isAlignableLayer(target));
+          })
+        : [bgLayer.id];
+
+      const initialPosMap = new Map<string, { x: number; y: number }>();
+      layersList.forEach((l) => {
+        if (
+          activeGroupIds.includes(l.id) &&
+          (l.type === 'image' || l.type === 'text' || (l.type === 'color' && !l.fullCanvas))
+        ) {
+          initialPosMap.set(l.id, { x: l.x, y: l.y });
+        }
+      });
+
+      const safeRect = safeBoundaryRef.current?.getBoundingClientRect();
+      const frameRect = frameRef.current?.getBoundingClientRect();
+      const calAlsoSelected =
+        activeGroupIds.includes('layer-calendar') && Boolean(safeRect && frameRect);
+      const calMaxLeft = safeRect && frameRect ? Math.max(0, safeRect.width - frameRect.width) : 0;
+      const calMaxTop = safeRect && frameRect ? Math.max(0, safeRect.height - frameRect.height) : 0;
+      const calInitLeftPx = safeRect && frameRect ? frameRect.left - safeRect.left : 0;
+      const calInitTopPx = safeRect && frameRect ? frameRect.top - safeRect.top : 0;
+
+      const artEl = artboardLocalRef.current;
+      const artRect = artEl?.getBoundingClientRect();
       const artW = Math.max(1, artRect?.width || 560);
       const artH = Math.max(1, artRect?.height || 740);
       const startX = e.clientX;
@@ -399,27 +447,86 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       const initImgX = config.imageX;
       const initImgY = config.imageY;
 
+      const targets = collectArtboardSnapTargets(artEl, activeGroupIds);
+      const bgBox = getBackgroundRenderedBoxPct(artEl, config);
+
+      let didMove = false;
       setDragTarget(bgLayer.id);
-      onChangeConfig((prev) => ({
-        ...prev,
-        activeLayerId: bgLayer.id,
-        selectedLayerIds: [bgLayer.id],
-      }));
 
       const handleMove = (moveEvt: PointerEvent) => {
+        if (!didMove && Math.hypot(moveEvt.clientX - startX, moveEvt.clientY - startY) > 3) {
+          didMove = true;
+        }
         const dxPct = ((moveEvt.clientX - startX) / artW) * 100;
         const dyPct = ((moveEvt.clientY - startY) / artH) * 100;
-        const nextX = Math.round(Math.max(-100, Math.min(100, initImgX + dxPct)) * 10) / 10;
-        const nextY = Math.round(Math.max(-100, Math.min(100, initImgY + dyPct)) * 10) / 10;
-        onChangeConfig((prev) => ({
-          ...prev,
-          imageX: nextX,
-          imageY: nextY,
-        }));
+        const rawCx = 50 + Math.max(-100, Math.min(100, initImgX + dxPct));
+        const rawCy = 50 + Math.max(-100, Math.min(100, initImgY + dyPct));
+
+        const snapped = computeDragSnap({
+          candidateX: rawCx,
+          candidateY: rawCy,
+          halfW: bgBox.halfW,
+          halfH: bgBox.halfH,
+          xTargets: targets.xTargets,
+          yTargets: targets.yTargets,
+          bypass: moveEvt.altKey,
+        });
+
+        setSnapGuides(didMove ? snapped.guides : []);
+
+        const nextX = Math.round(Math.max(-100, Math.min(100, snapped.x - 50)) * 10) / 10;
+        const nextY = Math.round(Math.max(-100, Math.min(100, snapped.y - 50)) * 10) / 10;
+        const appliedDx = nextX - initImgX;
+        const appliedDy = nextY - initImgY;
+
+        onChangeConfig((prev) => {
+          let nextCalFree = prev.calendarFreePos;
+          let nextCalX = prev.calendarX;
+          let nextCalY = prev.calendarY;
+
+          if (calAlsoSelected && didMove) {
+            const calLeftPx = Math.max(
+              0,
+              Math.min(calMaxLeft, calInitLeftPx + (appliedDx / 100) * artW)
+            );
+            const calTopPx = Math.max(
+              0,
+              Math.min(calMaxTop, calInitTopPx + (appliedDy / 100) * artH)
+            );
+            nextCalFree = true;
+            nextCalX = calMaxLeft > 0 ? Math.round((calLeftPx / calMaxLeft) * 1000) / 10 : 50;
+            nextCalY = calMaxTop > 0 ? Math.round((calTopPx / calMaxTop) * 1000) / 10 : 100;
+          }
+
+          return {
+            ...prev,
+            imageX: nextX,
+            imageY: nextY,
+            calendarFreePos: nextCalFree,
+            calendarX: nextCalX,
+            calendarY: nextCalY,
+            layers:
+              initialPosMap.size > 0 && didMove
+                ? prev.layers.map((l) => {
+                    const orig = initialPosMap.get(l.id);
+                    if (!orig) return l;
+                    return {
+                      ...l,
+                      x: Math.round(Math.max(0, Math.min(100, orig.x + appliedDx)) * 10) / 10,
+                      y: Math.round(Math.max(0, Math.min(100, orig.y + appliedDy)) * 10) / 10,
+                    } as CanvasLayer;
+                  })
+                : prev.layers,
+          };
+        });
       };
 
       const handleUp = () => {
         setDragTarget(null);
+        setSnapGuides([]);
+        if (wasAlreadyInMultiGroup && !didMove) {
+          onChangeConfig((prev) => toggleLayerSelection(prev, bgLayer.id, false));
+        }
         window.removeEventListener('pointermove', handleMove);
         window.removeEventListener('pointerup', handleUp);
       };
@@ -431,7 +538,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
     // 2. Direct Drag for Movable Overlay Layers (Image, Text, Movable Color Block) with Smart Snapping & Multi-Select Support
     const startDragPositionedLayer =
       (layer: ImageLayer | TextLayer | ColorLayer) => (e: React.PointerEvent) => {
-        if (!onChangeConfig || e.button !== 0 || layer.locked) return;
+        if (!onChangeConfig || (e.pointerType === 'mouse' && e.button !== 0) || layer.locked) return;
         if (
           (e.target as HTMLElement).closest(
             '.no-export-btn, .text-resize-handle, .image-resize-handle, textarea'
@@ -878,9 +985,9 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
         window.addEventListener('pointerup', handleUp);
       };
 
-    // 3. Direct Free Drag for Calendar Frame (Respects Lock, 3% Safe Boundary, Multi-Select & Smart Snapping)
+    // 3. Direct Free Drag for Calendar Frame (Respects Lock, Multi-Select & Smart Snapping)
     const startDragCalendar = (calLayer: CanvasLayer) => (e: React.PointerEvent) => {
-      if (!onChangeConfig || e.button !== 0 || calLayer.locked) return;
+      if (!onChangeConfig || (e.pointerType === 'mouse' && e.button !== 0) || calLayer.locked) return;
       if ((e.target as HTMLElement).closest('.resize-handle, .no-export-btn')) return;
       e.preventDefault();
       e.stopPropagation();
@@ -922,10 +1029,10 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       const frameRect = frameRef.current?.getBoundingClientRect();
       if (!safeRect || !frameRect) return;
 
-      const artW = Math.max(1, artRect?.width || safeRect.width / 0.94);
-      const artH = Math.max(1, artRect?.height || safeRect.height / 0.94);
-      const safeLeftPct = artRect ? ((safeRect.left - artRect.left) / artW) * 100 : 3;
-      const safeTopPct = artRect ? ((safeRect.top - artRect.top) / artH) * 100 : 3;
+      const artW = Math.max(1, artRect?.width || safeRect.width);
+      const artH = Math.max(1, artRect?.height || safeRect.height);
+      const safeLeftPct = artRect ? ((safeRect.left - artRect.left) / artW) * 100 : 0;
+      const safeTopPct = artRect ? ((safeRect.top - artRect.top) / artH) * 100 : 0;
       const halfW = (frameRect.width / artW) * 50;
       const halfH = (frameRect.height / artH) * 50;
       const targets = collectArtboardSnapTargets(artEl, activeGroupIds);
@@ -1344,7 +1451,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
     const getBoundaryFlexClass = () => {
       if (config.calendarFreePos) {
-        return 'absolute inset-[3%] pointer-events-none';
+        return 'absolute inset-0 pointer-events-none';
       }
       let vertical = 'justify-end';
       if (config.calendarPosition === 'top-band') vertical = 'justify-start';
@@ -1360,7 +1467,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
       if (effectiveAlignX === 'left') horizontal = 'items-start';
       else if (effectiveAlignX === 'right') horizontal = 'items-end';
 
-      return `absolute inset-[3%] pointer-events-none flex flex-col ${vertical} ${horizontal}`;
+      return `absolute inset-0 pointer-events-none flex flex-col ${vertical} ${horizontal}`;
     };
 
     const effectiveWidthPct = Math.min(100, Math.max(28, config.calendarWidthPercent ?? 100));
@@ -1538,6 +1645,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
 
           // 1. BASE BACKGROUND PHOTO LAYER
           if (layer.type === 'background') {
+            const isBgSelected = selectedIds.includes(layer.id);
             return (
               <React.Fragment key={layer.id}>
                 {config.imageUrl && config.backdropFill === 'blur-image' && (
@@ -1551,6 +1659,8 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                   />
                 )}
                 <div
+                  data-layer-id={layer.id}
+                  data-layer-name={layer.name}
                   onPointerDown={startDragBackground(layer)}
                   style={{
                     zIndex,
@@ -1566,6 +1676,7 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                 >
                   {config.imageUrl ? (
                     <img
+                      id="poster-bg-img"
                       src={config.imageUrl}
                       alt="Calendar Artwork"
                       crossOrigin="anonymous"
@@ -1582,6 +1693,9 @@ export const PosterArtboard = forwardRef<HTMLDivElement, PosterArtboardProps>(
                       }}
                     />
                   ) : null}
+                  {onChangeConfig && isBgSelected && !layer.locked && config.imageUrl && (
+                    <div className="no-export pointer-events-none absolute inset-0 border-2 border-amber-400/70" />
+                  )}
                 </div>
               </React.Fragment>
             );
