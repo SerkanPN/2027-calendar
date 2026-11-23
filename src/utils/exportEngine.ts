@@ -1,4 +1,4 @@
-import { toPng, toJpeg } from 'html-to-image';
+import { toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import confetti from 'canvas-confetti';
 import { PosterConfig, PosterSize } from '../types/calendar';
@@ -174,44 +174,82 @@ function buildPngItxtChunk(keyword: string, text: string): Uint8Array {
   return chunk;
 }
 
-function injectPngMetadata(dataUrl: string, metadata: Record<string, string>): string {
+function buildPngPhysChunk(dpi: number): Uint8Array {
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(12 + 9);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, 9, false);
+  chunk.set([112, 72, 89, 115], 4); // "pHYs"
+  view.setUint32(8, ppm, false);
+  view.setUint32(12, ppm, false);
+  chunk[16] = 1; // unit: meter
+  const crc = crc32(chunk.subarray(4, 17));
+  view.setUint32(17, crc, false);
+  return chunk;
+}
+
+function injectPngMetadataBytes(
+  src: Uint8Array,
+  metadata: Record<string, string>,
+  dpi: number
+): string {
   try {
-    const src = dataUrlToUint8Array(dataUrl);
     if (src.length < 24 || src[0] !== 137 || src[1] !== 80 || src[2] !== 78 || src[3] !== 71) {
-      return dataUrl;
+      return uint8ArrayToBlobUrl(src, 'image/png');
     }
 
     const view = new DataView(src.buffer, src.byteOffset, src.byteLength);
     let pos = 8;
+    let firstIdatPos = -1;
     let iendPos = -1;
+    let hasPhys = false;
+
     while (pos + 12 <= src.length) {
       const len = view.getUint32(pos, false);
       const t0 = src[pos + 4];
       const t1 = src[pos + 5];
       const t2 = src[pos + 6];
       const t3 = src[pos + 7];
-      if (t0 === 73 && t1 === 69 && t2 === 78 && t3 === 68) {
+      if (t0 === 112 && t1 === 72 && t2 === 89 && t3 === 115) {
+        hasPhys = true;
+      } else if (firstIdatPos < 0 && t0 === 73 && t1 === 68 && t2 === 65 && t3 === 84) {
+        // "IDAT"
+        firstIdatPos = pos;
+      } else if (t0 === 73 && t1 === 69 && t2 === 78 && t3 === 68) {
         // "IEND"
         iendPos = pos;
         break;
       }
       pos += 12 + len;
     }
-    if (iendPos < 0) return dataUrl;
+    if (iendPos < 0) return uint8ArrayToBlobUrl(src, 'image/png');
 
-    const chunks = Object.entries(metadata).map(([k, v]) => buildPngItxtChunk(k, v));
-    const chunksTotal = chunks.reduce((sum, c) => sum + c.length, 0);
-    const out = new Uint8Array(src.length + chunksTotal);
-    out.set(src.subarray(0, iendPos), 0);
-    let offset = iendPos;
-    for (const c of chunks) {
+    const physChunk = !hasPhys && firstIdatPos > 0 ? buildPngPhysChunk(dpi) : new Uint8Array(0);
+    const itxtChunks = Object.entries(metadata).map(([k, v]) => buildPngItxtChunk(k, v));
+    const itxtTotal = itxtChunks.reduce((sum, c) => sum + c.length, 0);
+    const out = new Uint8Array(src.length + physChunk.length + itxtTotal);
+
+    let offset = 0;
+    if (physChunk.length > 0) {
+      out.set(src.subarray(0, firstIdatPos), offset);
+      offset += firstIdatPos;
+      out.set(physChunk, offset);
+      offset += physChunk.length;
+      out.set(src.subarray(firstIdatPos, iendPos), offset);
+      offset += iendPos - firstIdatPos;
+    } else {
+      out.set(src.subarray(0, iendPos), offset);
+      offset += iendPos;
+    }
+
+    for (const c of itxtChunks) {
       out.set(c, offset);
       offset += c.length;
     }
     out.set(src.subarray(iendPos), offset);
     return uint8ArrayToBlobUrl(out, 'image/png');
   } catch {
-    return dataUrl;
+    return uint8ArrayToBlobUrl(src, 'image/png');
   }
 }
 
@@ -292,14 +330,13 @@ function buildJpegComSegment(comment: string): Uint8Array {
   return seg;
 }
 
-function injectJpegMetadata(
-  dataUrl: string,
+function injectJpegMetadataBytes(
+  src: Uint8Array,
   info: { title: string; software: string; artist: string; copyright: string; description: string }
 ): string {
   try {
-    const src = dataUrlToUint8Array(dataUrl);
     if (src.length < 4 || src[0] !== 0xff || src[1] !== 0xd8) {
-      return dataUrl;
+      return uint8ArrayToBlobUrl(src, 'image/jpeg');
     }
     const app1 = buildJpegApp1Exif([
       { tag: 0x010e, value: info.description }, // ImageDescription
@@ -320,8 +357,77 @@ function injectJpegMetadata(
     out.set(src.subarray(2), 2 + app1.length + com.length);
     return uint8ArrayToBlobUrl(out, 'image/jpeg');
   } catch {
-    return dataUrl;
+    return uint8ArrayToBlobUrl(src, 'image/jpeg');
   }
+}
+
+export function getExportTargetDimensions(widthMm: number, heightMm: number, dpi: number) {
+  const rawWidthPx = Math.round((widthMm / 25.4) * dpi);
+  const rawHeightPx = Math.round((heightMm / 25.4) * dpi);
+  const MAX_EDGE = 16000;
+  const MAX_AREA = 220_000_000;
+  const edgeScale = Math.min(1, MAX_EDGE / Math.max(rawWidthPx, rawHeightPx));
+  const areaScale = Math.min(1, Math.sqrt(MAX_AREA / (rawWidthPx * rawHeightPx)));
+  const clamp = Math.min(edgeScale, areaScale);
+  return {
+    widthPx: Math.round(rawWidthPx * clamp),
+    heightPx: Math.round(rawHeightPx * clamp),
+  };
+}
+
+async function canvasToBlobBytes(
+  canvas: HTMLCanvasElement,
+  mime: 'image/png' | 'image/jpeg',
+  quality?: number
+): Promise<Uint8Array> {
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) => (b && b.size > 0 ? resolve(b) : reject(new Error('Canvas encoding failed'))),
+      mime,
+      quality
+    );
+  });
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+async function renderPosterCanvasWithFallback(
+  element: HTMLElement,
+  targetW: number,
+  targetH: number,
+  fontEmbedCSS: string,
+  mime: 'image/png' | 'image/jpeg',
+  quality?: number
+): Promise<{ canvas: HTMLCanvasElement; bytes: Uint8Array }> {
+  const attempts = [1, 0.78, 0.58];
+  let lastError: unknown;
+
+  for (const factor of attempts) {
+    const attemptW = Math.max(100, Math.round(targetW * factor));
+    const attemptH = Math.max(100, Math.round(targetH * factor));
+    try {
+      const canvas = await toCanvas(element, {
+        pixelRatio: 1,
+        canvasWidth: attemptW,
+        canvasHeight: attemptH,
+        skipAutoScale: true,
+        fontEmbedCSS,
+        filter: (node: HTMLElement) => {
+          if (node.classList && (node.classList.contains('no-export') || node.classList.contains('drag-handle'))) {
+            return false;
+          }
+          return true;
+        },
+      });
+      if (!canvas || canvas.width === 0 || canvas.height === 0) {
+        throw new Error('Rendered canvas is empty');
+      }
+      const bytes = await canvasToBlobBytes(canvas, mime, quality);
+      return { canvas, bytes };
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Failed to render high-resolution poster');
 }
 
 export async function exportPoster(
@@ -335,51 +441,56 @@ export async function exportPoster(
   const widthMm = isSquare ? size.widthMm : isLandscape ? size.heightMm : size.widthMm;
   const heightMm = isSquare ? size.widthMm : isLandscape ? size.widthMm : size.heightMm;
 
-  // Calculate target pixel dimensions based on DPI (1 inch = 25.4 mm)
   const dpi = options.qualityDpi || 300;
-  const targetWidthPx = Math.round((widthMm / 25.4) * dpi);
+  const { widthPx: targetWidthPx, heightPx: targetHeightPx } = getExportTargetDimensions(
+    widthMm,
+    heightMm,
+    dpi
+  );
 
   const baseFilename = options.filename || `calendar-poster-2027-${size.id}`;
   const posterTitle = config.mainTitle?.trim() || '2027 Calendar Poster';
   const localeName = getLocaleDisplayName(config.locale || 'en-US');
   const nowIso = new Date().toISOString();
 
-  const clientWidth = element.clientWidth || 800;
-  const scale = targetWidthPx / clientWidth;
-
   // Pre-build fontEmbedCSS safely so html-to-image never touches cross-origin document.styleSheets.cssRules
   const fontEmbedCSS = await buildFontEmbedCSS(element);
 
-  const htmlToImageOptions = {
-    quality: 0.98,
-    pixelRatio: Math.min(scale, 4), // Cap at 4x for device memory safety
-    fontEmbedCSS,
-    filter: (node: HTMLElement) => {
-      if (node.classList && (node.classList.contains('no-export') || node.classList.contains('drag-handle'))) {
-        return false;
-      }
-      return true;
-    },
-  };
-
   if (options.format === 'png') {
-    const rawDataUrl = await toPng(element, htmlToImageOptions);
-    const enrichedUrl = injectPngMetadata(rawDataUrl, {
-      Title: posterTitle,
-      Author: PUBLISHER_NAME,
-      Publisher: PUBLISHER_NAME,
-      Application: APP_NAME,
-      Software: `${APP_NAME} (${PUBLISHER_NAME})`,
-      Copyright: `Published by ${PUBLISHER_NAME}`,
-      Source: PUBLISHER_NAME,
-      Description: `2027 Calendar Poster (${size.name}, ${localeName}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
-      'Creation Time': nowIso,
-    });
+    const { bytes } = await renderPosterCanvasWithFallback(
+      element,
+      targetWidthPx,
+      targetHeightPx,
+      fontEmbedCSS,
+      'image/png'
+    );
+    const enrichedUrl = injectPngMetadataBytes(
+      bytes,
+      {
+        Title: posterTitle,
+        Author: PUBLISHER_NAME,
+        Publisher: PUBLISHER_NAME,
+        Application: APP_NAME,
+        Software: `${APP_NAME} (${PUBLISHER_NAME})`,
+        Copyright: `Published by ${PUBLISHER_NAME}`,
+        Source: PUBLISHER_NAME,
+        Description: `2027 Calendar Poster (${size.name}, ${localeName}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
+        'Creation Time': nowIso,
+      },
+      dpi
+    );
     downloadUrl(enrichedUrl, `${baseFilename}.png`);
     triggerCelebration();
   } else if (options.format === 'jpeg') {
-    const rawDataUrl = await toJpeg(element, { ...htmlToImageOptions, quality: 0.95 });
-    const enrichedUrl = injectJpegMetadata(rawDataUrl, {
+    const { bytes } = await renderPosterCanvasWithFallback(
+      element,
+      targetWidthPx,
+      targetHeightPx,
+      fontEmbedCSS,
+      'image/jpeg',
+      0.95
+    );
+    const enrichedUrl = injectJpegMetadataBytes(bytes, {
       title: posterTitle,
       software: APP_NAME,
       artist: PUBLISHER_NAME,
@@ -389,7 +500,18 @@ export async function exportPoster(
     downloadUrl(enrichedUrl, `${baseFilename}.jpg`);
     triggerCelebration();
   } else if (options.format === 'pdf') {
-    const dataUrl = await toPng(element, htmlToImageOptions);
+    const pdfScale = Math.min(1, 9600 / Math.max(targetWidthPx, targetHeightPx));
+    const pdfW = Math.round(targetWidthPx * pdfScale);
+    const pdfH = Math.round(targetHeightPx * pdfScale);
+    const { canvas } = await renderPosterCanvasWithFallback(
+      element,
+      pdfW,
+      pdfH,
+      fontEmbedCSS,
+      'image/jpeg',
+      0.96
+    );
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
 
     const orientation = isLandscape ? 'l' : 'p';
     const pdf = new jsPDF({
@@ -407,7 +529,7 @@ export async function exportPoster(
       creator: `${APP_NAME} (${PUBLISHER_NAME})`,
     });
 
-    pdf.addImage(dataUrl, 'PNG', 0, 0, widthMm, heightMm, undefined, 'FAST');
+    pdf.addImage(dataUrl, 'JPEG', 0, 0, widthMm, heightMm, undefined, 'FAST');
     pdf.save(`${baseFilename}.pdf`);
     triggerCelebration();
   }

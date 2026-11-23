@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PosterConfig, PosterSize } from '../types/calendar';
-import { exportPoster } from '../utils/exportEngine';
+import { exportPoster, getExportTargetDimensions } from '../utils/exportEngine';
 import { X, Check, FileDown, Image as ImageIcon, FileText, Sparkles, Loader2 } from 'lucide-react';
 
 interface ExportModalProps {
@@ -29,8 +29,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const isSquare = config.orientation === 'square';
   const widthMm = isSquare ? size.widthMm : isLandscape ? size.heightMm : size.widthMm;
   const heightMm = isSquare ? size.widthMm : isLandscape ? size.widthMm : size.heightMm;
-  const targetWidthPx = Math.round((widthMm / 25.4) * qualityDpi);
-  const targetHeightPx = Math.round((heightMm / 25.4) * qualityDpi);
+  const { widthPx: targetWidthPx, heightPx: targetHeightPx } = getExportTargetDimensions(
+    widthMm,
+    heightMm,
+    qualityDpi
+  );
 
   const handleExport = async () => {
     if (!artboardElement) return;

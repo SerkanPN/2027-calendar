@@ -690,7 +690,7 @@
               <span id="lbl-image-search-count">0 images found</span>
               <button type="button" onclick="window.clearImageSearch()" class="text-neutral-500 hover:text-neutral-300">Clear</button>
             </div>
-            <div id="image-search-grid" class="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
+            <div id="image-search-grid" class="grid grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
@@ -701,21 +701,21 @@
               <span>💿</span>
               <span>Album Cover Search</span>
             </label>
-            <span class="text-[10px] text-neutral-500 font-mono">1200px HD</span>
+            <span class="text-[10px] text-neutral-500 font-mono">1400px HD</span>
           </div>
           <p class="text-xs text-neutral-400">Search any album or artist and click a cover to set as artwork or +Layer.</p>
-          <form onsubmit="window.searchAppleAlbums(event)" class="flex gap-1.5">
-            <input type="text" id="inp-apple-album-query" placeholder="Album or artist name..." class="flex-1 bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none" />
-            <button type="submit" id="btn-apple-album-search" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold shrink-0 transition-colors">Search</button>
+          <form onsubmit="window.searchAlbumCovers(event)" class="flex gap-1.5">
+            <input type="text" id="inp-album-query" placeholder="Album or artist name..." class="flex-1 bg-neutral-950 border border-neutral-800 focus:border-amber-500/60 rounded-xl px-3 py-2 text-xs text-neutral-100 placeholder:text-neutral-500 outline-none" />
+            <button type="submit" id="btn-album-search" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold shrink-0 transition-colors">Search</button>
           </form>
-          <div id="apple-album-error" class="hidden p-2 rounded-lg bg-red-950/50 border border-red-800/60 text-[11px] text-red-300"></div>
-          <div id="apple-album-empty" class="hidden p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-center text-xs text-neutral-400"></div>
-          <div id="apple-album-results-wrap" class="hidden space-y-1.5">
+          <div id="album-error" class="hidden p-2 rounded-lg bg-red-950/50 border border-red-800/60 text-[11px] text-red-300"></div>
+          <div id="album-empty" class="hidden p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-center text-xs text-neutral-400"></div>
+          <div id="album-results-wrap" class="hidden space-y-1.5">
             <div class="flex items-center justify-between text-[10px] text-neutral-400">
-              <span id="lbl-apple-album-count">0 album covers found</span>
-              <button type="button" onclick="window.clearAppleAlbums()" class="text-neutral-500 hover:text-neutral-300">Clear</button>
+              <span id="lbl-album-count">0 album covers found</span>
+              <button type="button" onclick="window.clearAlbumCovers()" class="text-neutral-500 hover:text-neutral-300">Clear</button>
             </div>
-            <div id="apple-album-grid" class="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5"></div>
+            <div id="album-grid" class="grid grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
@@ -1383,7 +1383,7 @@
       ],
       activeLayerId: 'layer-calendar',
       selectedLayerIds: ['layer-calendar'],
-      appleAlbumResults: [],
+      albumResults: [],
       imageSearchResults: [],
       isPlacingText: false,
       editingTextId: null,
@@ -4114,7 +4114,7 @@
       applyBgTransformUI();
       window.setSingleSelection('layer-bg');
       window.renderSampleImages();
-      window.renderAppleAlbums();
+      window.renderAlbumCovers();
       window.renderImageSearchResults();
       window.renderLayers();
     };
@@ -4126,7 +4126,7 @@
       if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
       if (amb) amb.style.backgroundImage = 'none';
       window.renderSampleImages();
-      window.renderAppleAlbums();
+      window.renderAlbumCovers();
       window.renderImageSearchResults();
       window.renderLayers();
     };
@@ -4202,68 +4202,138 @@
       if (errEl) errEl.classList.add('hidden');
       if (emptyEl) emptyEl.classList.add('hidden');
 
-      const mapWm = (wmData) => {
-        const pages = Object.values(wmData?.query?.pages || {});
-        return pages
-          .filter(p => {
-            const info = p?.imageinfo?.[0];
-            const mime = info?.mime || '';
-            return Boolean(info?.thumburl || info?.url) && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp');
-          })
-          .map(p => {
-            const info = p.imageinfo[0];
-            const imgUrl = info.thumburl || info.url;
-            const title = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
-            return {
-              title,
-              subtitle: 'High-Res Photo',
-              thumbUrl: imgUrl,
-              highResUrl: imgUrl,
-              fallbackUrl: info.url && info.url !== imgUrl ? info.url : ''
-            };
-          });
+      const fetchWikiJson = async (baseUrl) => {
+        const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+        if (isLocalFile) {
+          return fetchItunesJsonp(baseUrl, 'Image search request timed out');
+        }
+        try {
+          const res = await fetch(`${baseUrl}&origin=*`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch {
+          return fetchItunesJsonp(baseUrl, 'Image search request timed out');
+        }
       };
 
+      const normalizeKey = (u) => decodeURIComponent((u || '').split('?')[0].split('/').pop() || u).toLowerCase();
+
       try {
-        let mapped = [];
-        try {
-          const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&source=flickr&page_size=24`;
-          const res = await fetch(ovUrl);
-          if (res.ok) {
-            const ovData = await res.json();
-            const items = Array.isArray(ovData?.results) ? ovData.results : [];
-            mapped = items
-              .filter(it => Boolean(it && it.url) && !it.mature && (/\.(jpe?g|png|webp)(\?|$)/i.test(it.url) || it.provider === 'flickr'))
+        const wpEnBase = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=12&prop=pageimages&piprop=original|thumbnail&pithumbsize=1200&pilicense=any&format=json`;
+        const wpTrBase = `https://tr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=8&prop=pageimages&piprop=original|thumbnail&pithumbsize=1200&pilicense=any&format=json`;
+        const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent('filetype:bitmap ' + q)}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1280&format=json`;
+        const nasaBase = `https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&page_size=8`;
+        const openverseBase = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&source=flickr&page_size=12`;
+
+        const [wpEnRes, wpTrRes, wmRes, nasaRes, ovRes] = await Promise.allSettled([
+          fetchWikiJson(wpEnBase),
+          fetchWikiJson(wpTrBase),
+          fetchWikiJson(wmBase),
+          fetch(nasaBase).then(r => r.json()),
+          fetch(openverseBase).then(r => r.json())
+        ]);
+
+        const mapWikiPages = (res, label) => {
+          if (res.status !== 'fulfilled') return [];
+          const pages = Object.values(res.value?.query?.pages || {}).sort((a, b) => (a.index ?? 999) - (b.index ?? 999));
+          return pages
+            .filter(p => {
+              const src = p.original?.source || p.thumbnail?.source || '';
+              const w = p.original?.width || p.thumbnail?.width || 0;
+              const h = p.original?.height || p.thumbnail?.height || 0;
+              return /\.(jpe?g|png|webp)(\?|$)/i.test(src) && w >= 450 && h >= 350;
+            })
+            .map(p => {
+              const origW = p.original?.width || p.thumbnail?.width || 0;
+              const origH = p.original?.height || p.thumbnail?.height || 0;
+              const thumb = p.thumbnail?.source || p.original.source;
+              const highRes = p.original?.source || thumb;
+              return {
+                title: p.title || q,
+                subtitle: origW && origH ? `${label} · ${origW}×${origH}` : `${label} HD`,
+                thumbUrl: thumb,
+                highResUrl: highRes,
+                fallbackUrl: thumb !== highRes ? thumb : ''
+              };
+            });
+        };
+
+        const wpEnMapped = mapWikiPages(wpEnRes, 'Wikipedia');
+        const wpTrMapped = mapWikiPages(wpTrRes, 'Vikipedi TR');
+
+        const wmMapped = wmRes.status === 'fulfilled'
+          ? Object.values(wmRes.value?.query?.pages || {})
+              .sort((a, b) => (a.index ?? 999) - (b.index ?? 999))
+              .filter(p => {
+                const info = p?.imageinfo?.[0];
+                const mime = info?.mime || '';
+                const w = info?.width || 0;
+                const h = info?.height || 0;
+                return Boolean(info?.thumburl || info?.url) && (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp') && w >= 600 && h >= 450;
+              })
+              .map(p => {
+                const info = p.imageinfo[0];
+                const thumb = info.thumburl || info.url;
+                const highRes = (info.url && (!info.size || info.size <= 16000000)) ? info.url : thumb;
+                const title = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+                const dimText = info.width && info.height ? `${info.width}×${info.height}` : 'HD';
+                return {
+                  title,
+                  subtitle: `Wikimedia Commons · ${dimText}`,
+                  thumbUrl: thumb,
+                  highResUrl: highRes,
+                  fallbackUrl: thumb !== highRes ? thumb : ''
+                };
+              })
+          : [];
+
+        const nasaMapped = (nasaRes.status === 'fulfilled' && Array.isArray(nasaRes.value?.collection?.items))
+          ? nasaRes.value.collection.items
+              .filter(it => Boolean(it.links?.[0]?.href && it.data?.[0]?.title))
+              .map(it => {
+                const thumb = it.links[0].href;
+                const highRes = thumb.replace(/~thumb\.jpg$/i, '~orig.jpg');
+                return {
+                  title: it.data[0].title || q,
+                  subtitle: 'NASA Open Library · HD',
+                  thumbUrl: thumb,
+                  highResUrl: highRes,
+                  fallbackUrl: thumb
+                };
+              })
+          : [];
+
+        const ovMapped = (ovRes.status === 'fulfilled' && Array.isArray(ovRes.value?.results))
+          ? ovRes.value.results
+              .filter(it => Boolean(it && it.url) && !it.mature && /\.(jpe?g|png|webp)(\?|$)/i.test(it.url))
               .map(it => ({
                 title: (it.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
-                subtitle: it.creator || 'Web Photo',
+                subtitle: it.creator ? `Flickr · ${it.creator}` : 'Open Photography',
                 thumbUrl: it.url,
                 highResUrl: it.url,
                 fallbackUrl: it.thumbnail || ''
-              }));
-          }
-        } catch {}
+              }))
+          : [];
 
-        if (!mapped.length) {
-          const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(q)}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&format=json`;
-          const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
-          let wmData = null;
-          if (isLocalFile) {
-            wmData = await fetchItunesJsonp(wmBase, 'Image search request timed out');
-          } else {
-            try {
-              const res = await fetch(`${wmBase}&origin=*`);
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              wmData = await res.json();
-            } catch {
-              wmData = await fetchItunesJsonp(wmBase, 'Image search request timed out');
-            }
-          }
-          mapped = mapWm(wmData || {});
-        }
+        const merged = [];
+        const seen = new Set();
+        const pushUnique = (item) => {
+          const key = normalizeKey(item.highResUrl);
+          if (seen.has(key)) return;
+          seen.add(key);
+          merged.push(item);
+        };
+        wpEnMapped.slice(0, 5).forEach(pushUnique);
+        wpTrMapped.slice(0, 5).forEach(pushUnique);
+        wmMapped.slice(0, 16).forEach(pushUnique);
+        nasaMapped.forEach(pushUnique);
+        ovMapped.forEach(pushUnique);
+        wpEnMapped.slice(5).forEach(pushUnique);
+        wpTrMapped.slice(5).forEach(pushUnique);
+        wmMapped.slice(16).forEach(pushUnique);
 
-        state.imageSearchResults = mapped;
-        if (!mapped.length && emptyEl) {
+        state.imageSearchResults = merged.slice(0, 48);
+        if (!state.imageSearchResults.length && emptyEl) {
           emptyEl.textContent = `No images found for "${q}". Try another keyword.`;
           emptyEl.classList.remove('hidden');
         }
@@ -4324,12 +4394,12 @@
       }).join('');
     };
 
-    window.searchAppleAlbums = async function(e) {
+    window.searchAlbumCovers = async function(e) {
       if (e) e.preventDefault();
-      const inp = document.getElementById('inp-apple-album-query');
-      const btn = document.getElementById('btn-apple-album-search');
-      const errEl = document.getElementById('apple-album-error');
-      const emptyEl = document.getElementById('apple-album-empty');
+      const inp = document.getElementById('inp-album-query');
+      const btn = document.getElementById('btn-album-search');
+      const errEl = document.getElementById('album-error');
+      const emptyEl = document.getElementById('album-empty');
       const q = (inp?.value || '').trim();
       if (!q) return;
 
@@ -4337,66 +4407,149 @@
       if (errEl) errEl.classList.add('hidden');
       if (emptyEl) emptyEl.classList.add('hidden');
 
-      const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`;
-      const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+      const isTributeQuery = /tribute|karaoke|cover|remake/i.test(q);
+      const filterBootleg = (title, artist) => {
+        if (isTributeQuery) return true;
+        const txt = `${title} ${artist}`.toLowerCase();
+        return !/\b(tribute to|karaoke|originally performed by|in the style of|tribute band|sound-a-like|hit crew)\b/i.test(txt);
+      };
+      const qClean = q.toLowerCase();
 
       try {
-        let data = null;
-        if (isLocalFile) {
-          try {
-            data = await fetchItunesJsonp(baseUrl, 'Album catalog request timed out');
-          } catch {
-            const res = await fetch(baseUrl);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            data = await res.json();
+        const dzArtistUrl = `https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=5&output=jsonp`;
+        const dzAlbumUrl = `https://api.deezer.com/search/album?q=${encodeURIComponent(q)}&limit=40&output=jsonp`;
+        const itunesAlbumUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=50`;
+
+        const fetchItunesData = async () => {
+          const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+          if (isLocalFile) {
+            return fetchItunesJsonp(itunesAlbumUrl, 'Album catalog request timed out');
           }
-        } else {
           try {
-            const res = await fetch(baseUrl);
+            const res = await fetch(itunesAlbumUrl);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            data = await res.json();
+            return await res.json();
           } catch {
-            data = await fetchItunesJsonp(baseUrl, 'Album catalog request timed out');
+            return fetchItunesJsonp(itunesAlbumUrl, 'Album catalog request timed out');
           }
+        };
+
+        const [dzArtistRes, dzAlbumRes, itunesRes] = await Promise.allSettled([
+          fetchItunesJsonp(dzArtistUrl, 'Artist lookup timed out'),
+          fetchItunesJsonp(dzAlbumUrl, 'Album lookup timed out'),
+          fetchItunesData()
+        ]);
+
+        let officialArtistAlbums = [];
+        const artists = (dzArtistRes.status === 'fulfilled' && Array.isArray(dzArtistRes.value?.data)) ? dzArtistRes.value.data : [];
+        const matchedArtist = artists.find(a => (a.name || '').toLowerCase() === qClean) ||
+          artists.filter(a => (a.name || '').toLowerCase().includes(qClean) || qClean.includes((a.name || '').toLowerCase())).sort((a,b) => (b.nb_album || 0) - (a.nb_album || 0))[0];
+
+        if (matchedArtist && matchedArtist.id) {
+          try {
+            const artAlbumsUrl = `https://api.deezer.com/artist/${matchedArtist.id}/albums?limit=80&output=jsonp`;
+            const artAlbumsData = await fetchItunesJsonp(artAlbumsUrl, 'Artist discography timed out');
+            officialArtistAlbums = (artAlbumsData?.data || [])
+              .filter(a => Boolean(a.md5_image && a.title))
+              .map(a => {
+                const hash = a.md5_image;
+                const typeStr = a.record_type ? a.record_type.toUpperCase() : 'ALBUM';
+                const yr = (a.release_date || '').slice(0, 4);
+                return {
+                  collectionName: a.title,
+                  artistName: matchedArtist.name || 'Artist',
+                  thumbUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/500x500-000000-80-0-0.jpg`,
+                  highResUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/1400x1400-000000-80-0-0.jpg`,
+                  fallbackUrl: a.cover_xl,
+                  source: 'Deezer Official',
+                  releaseType: yr ? `${typeStr} · ${yr}` : typeStr
+                };
+              });
+          } catch {}
         }
 
-        const items = Array.isArray(data?.results) ? data.results : [];
-        state.appleAlbumResults = items
-          .filter(it => Boolean(it && it.artworkUrl100))
-          .map(it => ({
-            collectionName: it.collectionName || 'Untitled Album',
-            artistName: it.artistName || 'Unknown Artist',
-            thumbUrl: it.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/300x300bb.'),
-            highResUrl: it.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/1200x1200bb.')
-          }));
-        if (!state.appleAlbumResults.length && emptyEl) {
+        const dzAlbums = (dzAlbumRes.status === 'fulfilled' && Array.isArray(dzAlbumRes.value?.data))
+          ? dzAlbumRes.value.data
+              .filter(it => Boolean(it.md5_image && it.title) && it.md5_image !== 'd41d8cd98f00b204e9800998ecf8427e')
+              .map(it => {
+                const hash = it.md5_image;
+                const typeStr = it.record_type ? it.record_type.toUpperCase() : 'ALBUM';
+                return {
+                  collectionName: it.title,
+                  artistName: it.artist?.name || 'Unknown Artist',
+                  thumbUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/500x500-000000-80-0-0.jpg`,
+                  highResUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/1400x1400-000000-80-0-0.jpg`,
+                  fallbackUrl: it.cover_xl,
+                  source: 'Deezer',
+                  releaseType: typeStr
+                };
+              })
+          : [];
+
+        const itunesAlbums = (itunesRes.status === 'fulfilled' && Array.isArray(itunesRes.value?.results))
+          ? itunesRes.value.results
+              .filter(it => Boolean(it.artworkUrl100 && it.collectionName))
+              .map(it => {
+                const yr = (it.releaseDate || '').slice(0, 4);
+                return {
+                  collectionName: it.collectionName,
+                  artistName: it.artistName || 'Unknown Artist',
+                  thumbUrl: it.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/500x500bb.'),
+                  highResUrl: it.artworkUrl100.replace(/\/\d+x\d+bb\./i, '/1400x1400bb.'),
+                  fallbackUrl: it.artworkUrl100,
+                  source: 'Apple Music',
+                  releaseType: yr ? `ALBUM · ${yr}` : 'ALBUM'
+                };
+              })
+          : [];
+
+        const merged = [];
+        const seen = new Set();
+        const pushUnique = (item) => {
+          if (!filterBootleg(item.collectionName, item.artistName)) return;
+          const normKey = `${item.collectionName}:::${item.artistName}`.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (seen.has(normKey)) return;
+          seen.add(normKey);
+          merged.push(item);
+        };
+
+        officialArtistAlbums.forEach(pushUnique);
+        const isArtistMatch = (item) => {
+          const a = (item.artistName || '').toLowerCase();
+          return a === qClean || a.includes(qClean) || qClean.includes(a);
+        };
+        [...dzAlbums, ...itunesAlbums].filter(isArtistMatch).forEach(pushUnique);
+        [...dzAlbums, ...itunesAlbums].forEach(pushUnique);
+
+        state.albumResults = merged.slice(0, 80);
+        if (!state.albumResults.length && emptyEl) {
           emptyEl.textContent = `No album covers found for "${q}". Try another album or artist name.`;
           emptyEl.classList.remove('hidden');
         }
-        window.renderAppleAlbums();
+        window.renderAlbumCovers();
       } catch (err) {
-        state.appleAlbumResults = [];
+        state.albumResults = [];
         if (errEl) {
           errEl.textContent = 'Unable to reach album cover catalog right now. Please check your internet connection and try again.';
           errEl.classList.remove('hidden');
         }
-        window.renderAppleAlbums();
+        window.renderAlbumCovers();
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'Search'; }
       }
     };
 
-    window.clearAppleAlbums = function() {
-      state.appleAlbumResults = [];
-      const inp = document.getElementById('inp-apple-album-query');
+    window.clearAlbumCovers = function() {
+      state.albumResults = [];
+      const inp = document.getElementById('inp-album-query');
       if (inp) inp.value = '';
-      document.getElementById('apple-album-empty')?.classList.add('hidden');
-      document.getElementById('apple-album-error')?.classList.add('hidden');
-      window.renderAppleAlbums();
+      document.getElementById('album-empty')?.classList.add('hidden');
+      document.getElementById('album-error')?.classList.add('hidden');
+      window.renderAlbumCovers();
     };
 
-    window.pickAppleAlbum = function(idx, asLayer) {
-      const alb = (state.appleAlbumResults || [])[idx];
+    window.pickAlbumCover = function(idx, asLayer) {
+      const alb = (state.albumResults || [])[idx];
       if (!alb) return;
       if (asLayer) {
         window.addSampleAsLayer(alb.highResUrl, `${alb.artistName} - ${alb.collectionName}`);
@@ -4405,26 +4558,29 @@
       }
     };
 
-    window.renderAppleAlbums = function() {
-      const wrap = document.getElementById('apple-album-results-wrap');
-      const grid = document.getElementById('apple-album-grid');
-      const countLbl = document.getElementById('lbl-apple-album-count');
+    window.renderAlbumCovers = function() {
+      const wrap = document.getElementById('album-results-wrap');
+      const grid = document.getElementById('album-grid');
+      const countLbl = document.getElementById('lbl-album-count');
       if (!wrap || !grid) return;
-      const list = state.appleAlbumResults || [];
+      const list = state.albumResults || [];
       wrap.classList.toggle('hidden', list.length === 0);
       if (countLbl) countLbl.textContent = `${list.length} album covers found`;
       grid.innerHTML = list.map((alb, idx) => {
         const active = state.imageUrl === alb.highResUrl;
         return `
-          <div class="group relative rounded-lg overflow-hidden border transition-all ${active ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-neutral-800 hover:border-neutral-600'}">
-            <button type="button" onclick="window.pickAppleAlbum(${idx}, false)" title="${escapeHtml(alb.collectionName)} — ${escapeHtml(alb.artistName)} (Set as Base Artwork)" class="w-full block text-left">
-              <img src="${alb.thumbUrl}" class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300" />
+          <div data-album-card class="group relative rounded-lg overflow-hidden border transition-all ${active ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-neutral-800 hover:border-neutral-600'}">
+            <button type="button" onclick="window.pickAlbumCover(${idx}, false)" title="${escapeHtml(alb.collectionName)} — ${escapeHtml(alb.artistName)} (Set as Base Artwork)" class="w-full block text-left">
+              <img src="${escapeHtml(alb.thumbUrl)}" referrerpolicy="no-referrer" loading="lazy" data-fallback="${escapeHtml(alb.fallbackUrl || '')}" onerror="if(!this.dataset.retried && this.dataset.fallback){this.dataset.retried='1';this.src=this.dataset.fallback;}else{this.closest('[data-album-card]')?.remove();}" class="w-full aspect-square object-cover bg-neutral-900 group-hover:scale-105 transition-transform duration-300" />
               <div class="bg-neutral-950/90 px-1.5 py-1">
                 <div class="text-[9px] font-semibold text-neutral-200 truncate">${escapeHtml(alb.collectionName)}</div>
-                <div class="text-[8px] text-neutral-400 truncate">${escapeHtml(alb.artistName)}</div>
+                <div class="text-[8px] text-neutral-400 truncate flex items-center justify-between gap-1">
+                  <span class="truncate">${escapeHtml(alb.artistName)}</span>
+                  ${alb.releaseType ? `<span class="text-[7.5px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-300 font-mono shrink-0">${escapeHtml(alb.releaseType)}</span>` : ''}
+                </div>
               </div>
             </button>
-            <button type="button" onclick="window.pickAppleAlbum(${idx}, true)" title="Add Cover as Image Layer" class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-amber-500 text-amber-300 hover:text-neutral-950 text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity border border-amber-500/40">+Layer</button>
+            <button type="button" onclick="window.pickAlbumCover(${idx}, true)" title="Add Cover as Image Layer" class="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-neutral-950/90 hover:bg-amber-500 text-amber-300 hover:text-neutral-950 text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity border border-amber-500/40">+Layer</button>
           </div>
         `;
       }).join('');
@@ -4793,32 +4949,65 @@
       return chunk;
     }
 
-    function injectPngMetadata(dataUrl, metadata) {
+    function buildPngPhysChunk(dpi) {
+      const ppm = Math.round((dpi || 300) / 0.0254);
+      const chunk = new Uint8Array(21);
+      const view = new DataView(chunk.buffer);
+      view.setUint32(0, 9, false);
+      chunk.set([112, 72, 89, 115], 4);
+      view.setUint32(8, ppm, false);
+      view.setUint32(12, ppm, false);
+      chunk[16] = 1;
+      view.setUint32(17, pngCrc32(chunk.subarray(4, 17)), false);
+      return chunk;
+    }
+
+    function injectPngMetadataBytes(src, metadata, dpi) {
       try {
-        const bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
-        const src = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) src[i] = bin.charCodeAt(i);
-        const view = new DataView(src.buffer);
-        let pos = 8, iendPos = -1;
+        if (src.length < 24 || src[0] !== 137 || src[1] !== 80 || src[2] !== 78 || src[3] !== 71) {
+          return URL.createObjectURL(new Blob([src], { type: 'image/png' }));
+        }
+        const view = new DataView(src.buffer, src.byteOffset, src.byteLength);
+        let pos = 8, firstIdatPos = -1, iendPos = -1, hasPhys = false;
         while (pos + 12 <= src.length) {
           const len = view.getUint32(pos, false);
-          if (src[pos + 4] === 73 && src[pos + 5] === 69 && src[pos + 6] === 78 && src[pos + 7] === 68) {
-            iendPos = pos; break;
-          }
+          const t0 = src[pos + 4], t1 = src[pos + 5], t2 = src[pos + 6], t3 = src[pos + 7];
+          if (t0 === 112 && t1 === 72 && t2 === 89 && t3 === 115) hasPhys = true;
+          else if (firstIdatPos < 0 && t0 === 73 && t1 === 68 && t2 === 65 && t3 === 84) firstIdatPos = pos;
+          else if (t0 === 73 && t1 === 69 && t2 === 78 && t3 === 68) { iendPos = pos; break; }
           pos += 12 + len;
         }
-        if (iendPos < 0) return dataUrl;
+        if (iendPos < 0) return URL.createObjectURL(new Blob([src], { type: 'image/png' }));
+        const physChunk = !hasPhys && firstIdatPos > 0 ? buildPngPhysChunk(dpi) : new Uint8Array(0);
         const chunks = Object.entries(metadata).map(([k, v]) => buildPngItxtChunk(k, v));
         const total = chunks.reduce((s, c) => s + c.length, 0);
-        const out = new Uint8Array(src.length + total);
-        out.set(src.subarray(0, iendPos), 0);
-        let off = iendPos;
+        const out = new Uint8Array(src.length + physChunk.length + total);
+        let off = 0;
+        if (physChunk.length > 0) {
+          out.set(src.subarray(0, firstIdatPos), off); off += firstIdatPos;
+          out.set(physChunk, off); off += physChunk.length;
+          out.set(src.subarray(firstIdatPos, iendPos), off); off += iendPos - firstIdatPos;
+        } else {
+          out.set(src.subarray(0, iendPos), off); off += iendPos;
+        }
         for (const c of chunks) { out.set(c, off); off += c.length; }
         out.set(src.subarray(iendPos), off);
         return URL.createObjectURL(new Blob([out], { type: 'image/png' }));
       } catch {
-        return dataUrl;
+        return URL.createObjectURL(new Blob([src], { type: 'image/png' }));
       }
+    }
+
+    function getExportTargetDimensions(wMm, hMm, dpi) {
+      const rawW = Math.round((wMm / 25.4) * dpi);
+      const rawH = Math.round((hMm / 25.4) * dpi);
+      const edgeScale = Math.min(1, 16000 / Math.max(rawW, rawH));
+      const areaScale = Math.min(1, Math.sqrt(220000000 / (rawW * rawH)));
+      const clamp = Math.min(edgeScale, areaScale);
+      return {
+        widthPx: Math.round(rawW * clamp),
+        heightPx: Math.round(rawH * clamp)
+      };
     }
 
     function updateArtboardDimensions() {
@@ -4859,8 +5048,7 @@
       const isSquare = state.orientation === 'square';
       const wMm = isSquare ? sz.widthMm : isLandscape ? sz.heightMm : sz.widthMm;
       const hMm = isSquare ? sz.widthMm : isLandscape ? sz.widthMm : sz.heightMm;
-      const pxW = Math.round((wMm / 25.4) * state.exportDpi);
-      const pxH = Math.round((hMm / 25.4) * state.exportDpi);
+      const { widthPx: pxW, heightPx: pxH } = getExportTargetDimensions(wMm, hMm, state.exportDpi);
       const dpiEl = document.getElementById('exp-dpi-label');
       const pxEl = document.getElementById('exp-px-label');
       const dimEl = document.getElementById('exp-dim-label');
@@ -4899,6 +5087,34 @@
       updateExportModalInfo();
     };
 
+    async function renderHighResPosterCanvas(artboard, targetW, targetH, fontEmbedCSS, mime, quality) {
+      const attempts = [1, 0.78, 0.58];
+      let lastErr;
+      for (const factor of attempts) {
+        const w = Math.max(100, Math.round(targetW * factor));
+        const h = Math.max(100, Math.round(targetH * factor));
+        try {
+          const canvas = await htmlToImage.toCanvas(artboard, {
+            pixelRatio: 1,
+            canvasWidth: w,
+            canvasHeight: h,
+            skipAutoScale: true,
+            fontEmbedCSS,
+            filter: (node) => !(node.classList && node.classList.contains('no-export'))
+          });
+          if (!canvas || canvas.width === 0 || canvas.height === 0) throw new Error('Empty canvas');
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(b => (b && b.size > 0 ? resolve(b) : reject(new Error('Canvas encode failed'))), mime, quality);
+          });
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          return { canvas, bytes, blob };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Export render failed');
+    }
+
     window.executeModalExport = async function() {
       const format = state.exportFormat || 'png';
       const dpi = state.exportDpi || 300;
@@ -4915,57 +5131,54 @@
       const isSquare = state.orientation === 'square';
       const wMm = isSquare ? sz.widthMm : isLandscape ? sz.heightMm : sz.widthMm;
       const hMm = isSquare ? sz.widthMm : isLandscape ? sz.widthMm : sz.heightMm;
-      const targetWidthPx = Math.round((wMm / 25.4) * dpi);
-      const clientW = artboard.clientWidth || 800;
-      const pixelRatio = Math.min(targetWidthPx / clientW, 4);
+      const { widthPx: targetWidthPx, heightPx: targetHeightPx } = getExportTargetDimensions(wMm, hMm, dpi);
 
       try {
         const fontEmbedCSS = await buildSafeFontEmbedCSS(artboard);
-        const commonOpts = {
-          pixelRatio,
-          quality: 0.98,
-          fontEmbedCSS,
-          filter: (node) => !(node.classList && node.classList.contains('no-export'))
-        };
 
         if (format === 'jpeg') {
-          const dataUrl = await htmlToImage.toJpeg(artboard, commonOpts);
+          const { blob } = await renderHighResPosterCanvas(artboard, targetWidthPx, targetHeightPx, fontEmbedCSS, 'image/jpeg', 0.95);
+          const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = dataUrl;
+          a.href = url;
           a.download = `calendar-poster-2027-${state.sizeId}-${state.orientation}.jpg`;
           a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        } else if (format === 'png') {
+          const { bytes } = await renderHighResPosterCanvas(artboard, targetWidthPx, targetHeightPx, fontEmbedCSS, 'image/png');
+          const url = injectPngMetadataBytes(bytes, {
+            Title: posterTitle,
+            Author: PUBLISHER_NAME,
+            Publisher: PUBLISHER_NAME,
+            Application: APP_NAME,
+            Software: `${APP_NAME} (${PUBLISHER_NAME})`,
+            Copyright: `Published by ${PUBLISHER_NAME}`,
+            Source: PUBLISHER_NAME,
+            Description: `2027 Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
+            'Creation Time': new Date().toISOString()
+          }, dpi);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `calendar-poster-2027-${state.sizeId}-${state.orientation}.png`;
+          a.click();
+          if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 10000);
         } else {
-          const dataUrl = await htmlToImage.toPng(artboard, commonOpts);
-          if (format === 'png') {
-            const url = injectPngMetadata(dataUrl, {
-              Title: posterTitle,
-              Author: PUBLISHER_NAME,
-              Publisher: PUBLISHER_NAME,
-              Application: APP_NAME,
-              Software: `${APP_NAME} (${PUBLISHER_NAME})`,
-              Copyright: `Published by ${PUBLISHER_NAME}`,
-              Source: PUBLISHER_NAME,
-              Description: `2027 Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) generated with ${APP_NAME} by ${PUBLISHER_NAME}`,
-              'Creation Time': new Date().toISOString()
-            });
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `calendar-poster-2027-${state.sizeId}-${state.orientation}.png`;
-            a.click();
-            if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 10000);
-          } else {
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF({ orientation: isLandscape ? 'l' : 'p', unit: 'mm', format: [wMm, hMm], compress: true });
-            pdf.setProperties({
-              title: `${posterTitle} — ${APP_NAME}`,
-              subject: `2027 Printable Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) · Published by ${PUBLISHER_NAME}`,
-              author: PUBLISHER_NAME,
-              keywords: `${APP_NAME}, ${PUBLISHER_NAME}, 2027 Calendar, Printable Poster, ${sz.name}, ${langLabel}`,
-              creator: `${APP_NAME} (${PUBLISHER_NAME})`
-            });
-            pdf.addImage(dataUrl, 'PNG', 0, 0, wMm, hMm, undefined, 'FAST');
-            pdf.save(`calendar-poster-2027-${state.sizeId}-${state.orientation}.pdf`);
-          }
+          const pdfScale = Math.min(1, 9600 / Math.max(targetWidthPx, targetHeightPx));
+          const pdfW = Math.round(targetWidthPx * pdfScale);
+          const pdfH = Math.round(targetHeightPx * pdfScale);
+          const { canvas } = await renderHighResPosterCanvas(artboard, pdfW, pdfH, fontEmbedCSS, 'image/jpeg', 0.96);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: isLandscape ? 'l' : 'p', unit: 'mm', format: [wMm, hMm], compress: true });
+          pdf.setProperties({
+            title: `${posterTitle} — ${APP_NAME}`,
+            subject: `2027 Printable Calendar Poster (${sz.name}, ${state.orientation}, ${langLabel}) · Published by ${PUBLISHER_NAME}`,
+            author: PUBLISHER_NAME,
+            keywords: `${APP_NAME}, ${PUBLISHER_NAME}, 2027 Calendar, Printable Poster, ${sz.name}, ${langLabel}`,
+            creator: `${APP_NAME} (${PUBLISHER_NAME})`
+          });
+          pdf.addImage(dataUrl, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+          pdf.save(`calendar-poster-2027-${state.sizeId}-${state.orientation}.pdf`);
         }
         if (typeof window.confetti === 'function') {
           try { window.confetti({ particleCount: 60, spread: 70, origin: { y: 0.8 } }); } catch (err) {}

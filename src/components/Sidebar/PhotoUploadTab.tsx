@@ -18,12 +18,14 @@ import {
 } from 'lucide-react';
 
 interface AlbumCoverResult {
-  collectionId: number;
+  collectionId: string | number;
   collectionName: string;
   artistName: string;
-  artworkUrl100: string;
   thumbUrl: string;
   highResUrl: string;
+  fallbackUrl?: string;
+  source?: string;
+  releaseType?: string;
 }
 
 interface ImageSearchResult {
@@ -108,104 +110,200 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
     setImageError(null);
     setHasSearchedImages(true);
 
-    const mapWikimediaPages = (data: {
-      query?: {
-        pages?: Record<
-          string,
-          {
-            pageid?: number;
-            title?: string;
-            imageinfo?: Array<{ url?: string; thumburl?: string; mime?: string }>;
-          }
-        >;
-      };
-    }): ImageSearchResult[] => {
-      const pages = Object.values(data?.query?.pages || {});
-      return pages
-        .filter((p) => {
-          const info = p?.imageinfo?.[0];
-          const mime = info?.mime || '';
-          return (
-            Boolean(info?.thumburl || info?.url) &&
-            (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp')
-          );
-        })
-        .map((p) => {
-          const info = p.imageinfo![0];
-          const imgUrl = info.thumburl || info.url!;
-          const cleanTitle = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
-          return {
-            id: `wm-${p.pageid || Math.random()}`,
-            title: cleanTitle,
-            subtitle: 'High-Res Photo',
-            thumbUrl: imgUrl,
-            highResUrl: imgUrl,
-            fallbackUrl: info.url && info.url !== imgUrl ? info.url : undefined,
-          };
-        });
+    const fetchWikiJson = async <T,>(baseUrl: string): Promise<T> => {
+      if (window.location.protocol === 'file:') {
+        return fetchJsonp<T>(baseUrl, 'Image search request timed out');
+      }
+      try {
+        const res = await fetch(`${baseUrl}&origin=*`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()) as T;
+      } catch {
+        return fetchJsonp<T>(baseUrl, 'Image search request timed out');
+      }
     };
 
+    type WikiPage = {
+      pageid?: number;
+      index?: number;
+      title?: string;
+      thumbnail?: { source?: string; width?: number; height?: number };
+      original?: { source?: string; width?: number; height?: number };
+      imageinfo?: Array<{
+        url?: string;
+        thumburl?: string;
+        mime?: string;
+        width?: number;
+        height?: number;
+        size?: number;
+      }>;
+    };
+
+    const normalizeKey = (u: string) =>
+      decodeURIComponent(u.split('?')[0].split('/').pop() || u).toLowerCase();
+
     try {
-      let mapped: ImageSearchResult[] = [];
-      try {
-        const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
-          q
-        )}&source=flickr&page_size=24`;
-        const res = await fetch(ovUrl);
-        if (res.ok) {
-          const ovData = (await res.json()) as {
-            results?: Array<{
-              id?: string;
-              title?: string;
-              creator?: string;
-              provider?: string;
-              url?: string;
-              thumbnail?: string;
-              mature?: boolean;
-            }>;
-          };
-          const items = Array.isArray(ovData?.results) ? ovData.results : [];
-          mapped = items
-            .filter(
-              (item) =>
-                Boolean(item?.url) &&
-                !item.mature &&
-                (/\.(jpe?g|png|webp)(\?|$)/i.test(item.url!) || item.provider === 'flickr')
-            )
-            .map((item) => ({
-              id: item.id || String(Math.random()),
-              title: (item.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
-              subtitle: item.creator || 'Web Photo',
-              thumbUrl: item.url!,
-              highResUrl: item.url!,
-              fallbackUrl: item.thumbnail,
-            }));
-        }
-      } catch {
-        // Fallback to Wikimedia Commons below
+      const wpEnBase = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+        q
+      )}&gsrlimit=12&prop=pageimages&piprop=original|thumbnail&pithumbsize=1200&pilicense=any&format=json`;
+      const wpTrBase = `https://tr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+        q
+      )}&gsrlimit=8&prop=pageimages&piprop=original|thumbnail&pithumbsize=1200&pilicense=any&format=json`;
+      const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(
+        `filetype:bitmap ${q}`
+      )}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1280&format=json`;
+      const nasaBase = `https://images-api.nasa.gov/search?q=${encodeURIComponent(
+        q
+      )}&media_type=image&page_size=8`;
+      const openverseBase = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
+        q
+      )}&source=flickr&page_size=12`;
+
+      const [wpEnRes, wpTrRes, wmRes, nasaRes, ovRes] = await Promise.allSettled([
+        fetchWikiJson<{ query?: { pages?: Record<string, WikiPage> } }>(wpEnBase),
+        fetchWikiJson<{ query?: { pages?: Record<string, WikiPage> } }>(wpTrBase),
+        fetchWikiJson<{ query?: { pages?: Record<string, WikiPage> } }>(wmBase),
+        fetch(nasaBase).then((r) => r.json()),
+        fetch(openverseBase).then((r) => r.json()),
+      ]);
+
+      const mapWikiPages = (
+        res: PromiseSettledResult<{ query?: { pages?: Record<string, WikiPage> } }>,
+        prefix: string,
+        label: string
+      ): ImageSearchResult[] => {
+        if (res.status !== 'fulfilled') return [];
+        const pages = Object.values(res.value?.query?.pages || {}).sort(
+          (a, b) => (a.index ?? 999) - (b.index ?? 999)
+        );
+        return pages
+          .filter((p) => {
+            const src = p.original?.source || p.thumbnail?.source || '';
+            const w = p.original?.width || p.thumbnail?.width || 0;
+            const h = p.original?.height || p.thumbnail?.height || 0;
+            return /\.(jpe?g|png|webp)(\?|$)/i.test(src) && w >= 450 && h >= 350;
+          })
+          .map((p) => {
+            const origW = p.original?.width || p.thumbnail?.width || 0;
+            const origH = p.original?.height || p.thumbnail?.height || 0;
+            const thumb = p.thumbnail?.source || p.original!.source!;
+            const highRes = p.original?.source || thumb;
+            return {
+              id: `${prefix}-${p.pageid || Math.random()}`,
+              title: p.title || q,
+              subtitle: origW && origH ? `${label} · ${origW}×${origH}` : `${label} HD`,
+              thumbUrl: thumb,
+              highResUrl: highRes,
+              fallbackUrl: thumb !== highRes ? thumb : undefined,
+            };
+          });
+      };
+
+      const wpEnMapped = mapWikiPages(wpEnRes, 'wp-en', 'Wikipedia');
+      const wpTrMapped = mapWikiPages(wpTrRes, 'wp-tr', 'Vikipedi TR');
+
+      const wmMapped: ImageSearchResult[] =
+        wmRes.status === 'fulfilled'
+          ? Object.values(wmRes.value?.query?.pages || {})
+              .sort((a, b) => (a.index ?? 999) - (b.index ?? 999))
+              .filter((p) => {
+                const info = p.imageinfo?.[0];
+                const mime = info?.mime || '';
+                const w = info?.width || 0;
+                const h = info?.height || 0;
+                return (
+                  Boolean(info?.thumburl || info?.url) &&
+                  (mime === 'image/jpeg' || mime === 'image/png' || mime === 'image/webp') &&
+                  w >= 600 &&
+                  h >= 450
+                );
+              })
+              .map((p) => {
+                const info = p.imageinfo![0];
+                const thumb = info.thumburl || info.url!;
+                const highRes =
+                  info.url && (!info.size || info.size <= 16_000_000) ? info.url : thumb;
+                const cleanTitle = (p.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+                const dimText = info.width && info.height ? `${info.width}×${info.height}` : 'HD';
+                return {
+                  id: `wm-${p.pageid || Math.random()}`,
+                  title: cleanTitle,
+                  subtitle: `Wikimedia Commons · ${dimText}`,
+                  thumbUrl: thumb,
+                  highResUrl: highRes,
+                  fallbackUrl: thumb !== highRes ? thumb : undefined,
+                };
+              })
+          : [];
+
+      const nasaMapped: ImageSearchResult[] =
+        nasaRes.status === 'fulfilled' && Array.isArray(nasaRes.value?.collection?.items)
+          ? nasaRes.value.collection.items
+              .filter(
+                (it: { data?: Array<{ title?: string }>; links?: Array<{ href?: string }> }) =>
+                  Boolean(it.links?.[0]?.href && it.data?.[0]?.title)
+              )
+              .map(
+                (
+                  it: { data?: Array<{ title?: string }>; links?: Array<{ href?: string }> },
+                  idx: number
+                ) => {
+                  const thumb = it.links![0].href!;
+                  const highRes = thumb.replace(/~thumb\.jpg$/i, '~orig.jpg');
+                  return {
+                    id: `nasa-${idx}`,
+                    title: it.data![0].title || q,
+                    subtitle: 'NASA Open Library · HD',
+                    thumbUrl: thumb,
+                    highResUrl: highRes,
+                    fallbackUrl: thumb,
+                  };
+                }
+              )
+          : [];
+
+      const ovMapped: ImageSearchResult[] =
+        ovRes.status === 'fulfilled' && Array.isArray(ovRes.value?.results)
+          ? ovRes.value.results
+              .filter(
+                (item: { url?: string; mature?: boolean }) =>
+                  Boolean(item?.url) &&
+                  !item.mature &&
+                  /\.(jpe?g|png|webp)(\?|$)/i.test(item.url!)
+              )
+              .map((item: { id?: string; title?: string; creator?: string; url?: string }) => ({
+                id: `ov-${item.id || Math.random()}`,
+                title: (item.title || q).replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
+                subtitle: item.creator ? `Flickr · ${item.creator}` : 'Open Photography',
+                thumbUrl: item.url!,
+                highResUrl: item.url!,
+              }))
+          : [];
+
+      const merged: ImageSearchResult[] = [];
+      const seen = new Set<string>();
+      const pushUnique = (item: ImageSearchResult) => {
+        const key = normalizeKey(item.highResUrl);
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push(item);
+      };
+
+      // Interleave top encyclopedia & Turkish articles, then Commons, NASA, and Flickr
+      wpEnMapped.slice(0, 5).forEach(pushUnique);
+      wpTrMapped.slice(0, 5).forEach(pushUnique);
+      wmMapped.slice(0, 16).forEach(pushUnique);
+      nasaMapped.forEach(pushUnique);
+      ovMapped.forEach(pushUnique);
+      wpEnMapped.slice(5).forEach(pushUnique);
+      wpTrMapped.slice(5).forEach(pushUnique);
+      wmMapped.slice(16).forEach(pushUnique);
+
+      if (merged.length === 0) {
+        throw new Error('No images found across open sources');
       }
 
-      if (mapped.length === 0) {
-        const wmBase = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(
-          q
-        )}&gsrlimit=24&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&format=json`;
-        type WmResp = Parameters<typeof mapWikimediaPages>[0];
-        let wmData: WmResp | null = null;
-        if (window.location.protocol === 'file:') {
-          wmData = await fetchJsonp<WmResp>(wmBase, 'Image search request timed out');
-        } else {
-          try {
-            const res = await fetch(`${wmBase}&origin=*`);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            wmData = (await res.json()) as WmResp;
-          } catch {
-            wmData = await fetchJsonp<WmResp>(wmBase, 'Image search request timed out');
-          }
-        }
-        mapped = mapWikimediaPages(wmData || {});
-      }
-
-      setImageResults(mapped);
+      setImageResults(merged.slice(0, 48));
     } catch {
       setImageError('Unable to reach image search right now. Please try again.');
       setImageResults([]);
@@ -221,45 +319,195 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
     setAlbumLoading(true);
     setAlbumError(null);
     setHasSearchedAlbums(true);
-    const baseUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=18`;
+
+    const isTributeQuery = /tribute|karaoke|cover|remake/i.test(q);
+    const filterBootleg = (title: string, artist: string) => {
+      if (isTributeQuery) return true;
+      const txt = `${title} ${artist}`.toLowerCase();
+      return !/\b(tribute to|karaoke|originally performed by|in the style of|tribute band|sound-a-like|hit crew)\b/i.test(
+        txt
+      );
+    };
+
+    const qClean = q.toLowerCase();
+
     try {
-      let data: { results?: unknown[] } | null = null;
-      if (window.location.protocol === 'file:') {
-        try {
-          data = await fetchJsonp<{ results?: unknown[] }>(baseUrl, 'Album catalog request timed out');
-        } catch {
-          const res = await fetch(baseUrl);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          data = await res.json();
+      // 1. Fetch Deezer Artist & Album in parallel with Apple Music / iTunes
+      const dzArtistUrl = `https://api.deezer.com/search/artist?q=${encodeURIComponent(
+        q
+      )}&limit=5&output=jsonp`;
+      const dzAlbumUrl = `https://api.deezer.com/search/album?q=${encodeURIComponent(
+        q
+      )}&limit=40&output=jsonp`;
+      const itunesAlbumUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(
+        q
+      )}&entity=album&limit=50`;
+
+      const fetchItunesData = async (): Promise<{ results?: unknown[] }> => {
+        if (window.location.protocol === 'file:') {
+          return fetchJsonp<{ results?: unknown[] }>(itunesAlbumUrl, 'Album catalog timed out');
         }
-      } else {
         try {
-          const res = await fetch(baseUrl);
+          const res = await fetch(itunesAlbumUrl);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          data = await res.json();
+          return (await res.json()) as { results?: unknown[] };
         } catch {
-          data = await fetchJsonp<{ results?: unknown[] }>(baseUrl, 'Album catalog request timed out');
+          return fetchJsonp<{ results?: unknown[] }>(itunesAlbumUrl, 'Album catalog timed out');
+        }
+      };
+
+      const [dzArtistRes, dzAlbumRes, itunesRes] = await Promise.allSettled([
+        fetchJsonp<{
+          data?: Array<{ id?: number; name?: string; nb_album?: number }>;
+        }>(dzArtistUrl, 'Artist lookup timed out'),
+        fetchJsonp<{
+          data?: Array<{
+            id?: number;
+            title?: string;
+            md5_image?: string;
+            cover_big?: string;
+            cover_xl?: string;
+            record_type?: string;
+            artist?: { name?: string };
+          }>;
+        }>(dzAlbumUrl, 'Album lookup timed out'),
+        fetchItunesData(),
+      ]);
+
+      // 2. Discover artist's complete official discography from Deezer if query matches an artist
+      let officialArtistAlbums: AlbumCoverResult[] = [];
+      const artists = dzArtistRes.status === 'fulfilled' ? dzArtistRes.value?.data || [] : [];
+      const matchedArtist =
+        artists.find((a) => (a.name || '').toLowerCase() === qClean) ||
+        artists
+          .filter(
+            (a) =>
+              (a.name || '').toLowerCase().includes(qClean) ||
+              qClean.includes((a.name || '').toLowerCase())
+          )
+          .sort((a, b) => (b.nb_album || 0) - (a.nb_album || 0))[0];
+
+      if (matchedArtist && matchedArtist.id) {
+        try {
+          const artAlbumsUrl = `https://api.deezer.com/artist/${matchedArtist.id}/albums?limit=80&output=jsonp`;
+          const artAlbumsData = await fetchJsonp<{
+            data?: Array<{
+              id?: number;
+              title?: string;
+              md5_image?: string;
+              record_type?: string;
+              release_date?: string;
+              cover_xl?: string;
+            }>;
+          }>(artAlbumsUrl, 'Artist discography timed out');
+
+          officialArtistAlbums = (artAlbumsData?.data || [])
+            .filter((a) => Boolean(a.md5_image && a.title))
+            .map((a) => {
+              const hash = a.md5_image!;
+              const typeStr = a.record_type ? a.record_type.toUpperCase() : 'ALBUM';
+              const yr = (a.release_date || '').slice(0, 4);
+              return {
+                collectionId: `dz-art-${a.id || Math.random()}`,
+                collectionName: a.title!,
+                artistName: matchedArtist.name || 'Artist',
+                thumbUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/500x500-000000-80-0-0.jpg`,
+                highResUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/1400x1400-000000-80-0-0.jpg`,
+                fallbackUrl: a.cover_xl,
+                source: 'Deezer Official',
+                releaseType: yr ? `${typeStr} · ${yr}` : typeStr,
+              };
+            });
+        } catch {
+          // Discography lookup failed; fall back to general album results
         }
       }
-      const rawItems = Array.isArray(data?.results) ? data.results : [];
-      const mapped: AlbumCoverResult[] = (
-        rawItems as Array<{
-          collectionId?: number;
-          collectionName?: string;
-          artistName?: string;
-          artworkUrl100?: string;
-        }>
-      )
-        .filter((item) => Boolean(item?.artworkUrl100))
-        .map((item) => ({
-          collectionId: item.collectionId || Math.random(),
-          collectionName: item.collectionName || 'Untitled Album',
-          artistName: item.artistName || 'Unknown Artist',
-          artworkUrl100: item.artworkUrl100!,
-          thumbUrl: item.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/300x300bb.'),
-          highResUrl: item.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/1200x1200bb.'),
-        }));
-      setAlbumResults(mapped);
+
+      // 3. Map general Deezer albums
+      const dzAlbums: AlbumCoverResult[] =
+        dzAlbumRes.status === 'fulfilled' && Array.isArray(dzAlbumRes.value?.data)
+          ? dzAlbumRes.value.data
+              .filter(
+                (it) =>
+                  Boolean(it.md5_image && it.title) &&
+                  it.md5_image !== 'd41d8cd98f00b204e9800998ecf8427e'
+              )
+              .map((it) => {
+                const hash = it.md5_image!;
+                const typeStr = it.record_type ? it.record_type.toUpperCase() : 'ALBUM';
+                return {
+                  collectionId: `dz-${it.id || Math.random()}`,
+                  collectionName: it.title!,
+                  artistName: it.artist?.name || 'Unknown Artist',
+                  thumbUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/500x500-000000-80-0-0.jpg`,
+                  highResUrl: `https://cdn-images.dzcdn.net/images/cover/${hash}/1400x1400-000000-80-0-0.jpg`,
+                  fallbackUrl: it.cover_xl,
+                  source: 'Deezer',
+                  releaseType: typeStr,
+                };
+              })
+          : [];
+
+      // 4. Map Apple Music / iTunes albums
+      const rawItunes =
+        itunesRes.status === 'fulfilled' && Array.isArray(itunesRes.value?.results)
+          ? (itunesRes.value.results as Array<{
+              collectionId?: number;
+              collectionName?: string;
+              artistName?: string;
+              artworkUrl100?: string;
+              releaseDate?: string;
+            }>)
+          : [];
+
+      const itunesAlbums: AlbumCoverResult[] = rawItunes
+        .filter((it) => Boolean(it.artworkUrl100 && it.collectionName))
+        .map((it) => {
+          const yr = (it.releaseDate || '').slice(0, 4);
+          return {
+            collectionId: `it-${it.collectionId || Math.random()}`,
+            collectionName: it.collectionName!,
+            artistName: it.artistName || 'Unknown Artist',
+            thumbUrl: it.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/500x500bb.'),
+            highResUrl: it.artworkUrl100!.replace(/\/\d+x\d+bb\./i, '/1400x1400bb.'),
+            fallbackUrl: it.artworkUrl100,
+            source: 'Apple Music',
+            releaseType: yr ? `ALBUM · ${yr}` : 'ALBUM',
+          };
+        });
+
+      // 5. Deduplicate by normalized title + artist
+      const merged: AlbumCoverResult[] = [];
+      const seen = new Set<string>();
+
+      const pushUnique = (item: AlbumCoverResult) => {
+        if (!filterBootleg(item.collectionName, item.artistName)) return;
+        const normKey = `${item.collectionName}:::${item.artistName}`
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '');
+        if (seen.has(normKey)) return;
+        seen.add(normKey);
+        merged.push(item);
+      };
+
+      // Priority 1: Official verified discography from the artist
+      officialArtistAlbums.forEach(pushUnique);
+
+      // Priority 2: Albums from Deezer & Apple Music where the artist name closely matches the query
+      const isArtistMatch = (item: AlbumCoverResult) => {
+        const a = item.artistName.toLowerCase();
+        return a === qClean || a.includes(qClean) || qClean.includes(a);
+      };
+      [...dzAlbums, ...itunesAlbums].filter(isArtistMatch).forEach(pushUnique);
+
+      // Priority 3: General album title matches from Deezer & Apple Music
+      [...dzAlbums, ...itunesAlbums].forEach(pushUnique);
+
+      if (merged.length === 0) {
+        throw new Error('No album covers found');
+      }
+
+      setAlbumResults(merged.slice(0, 80));
     } catch {
       setAlbumError('Unable to reach album cover catalog right now. Please try again.');
       setAlbumResults([]);
@@ -545,7 +793,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
                 Clear
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5">
+            <div className="grid grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-0.5">
               {imageResults.map((img) => {
                 const isCurrent = config.imageUrl === img.highResUrl;
                 return (
@@ -622,7 +870,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
             <Disc3 className="w-3.5 h-3.5 text-amber-400" />
             <span>Album Cover Search</span>
           </label>
-          <span className="text-[10px] text-neutral-500 font-mono">1200px HD</span>
+          <span className="text-[10px] text-neutral-500 font-mono">1400px HD</span>
         </div>
         <p className="text-xs text-neutral-400">
           Search any album or artist and click a cover to set as artwork or +Layer.
@@ -681,7 +929,7 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
                 Clear
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-0.5">
+            <div className="grid grid-cols-3 gap-2 max-h-80 overflow-y-auto pr-0.5">
               {albumResults.map((alb) => {
                 const isCurrent = config.imageUrl === alb.highResUrl;
                 return (
@@ -713,14 +961,32 @@ export const PhotoUploadTab: React.FC<PhotoUploadTabProps> = ({
                       <img
                         src={alb.thumbUrl}
                         alt={`${alb.collectionName} by ${alb.artistName}`}
-                        className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        onError={(e) => {
+                          const el = e.currentTarget;
+                          if (alb.fallbackUrl && el.dataset.retried !== '1') {
+                            el.dataset.retried = '1';
+                            el.src = alb.fallbackUrl;
+                          } else {
+                            setAlbumResults((prev) =>
+                              prev.filter((item) => item.collectionId !== alb.collectionId)
+                            );
+                          }
+                        }}
+                        className="w-full aspect-square object-cover bg-neutral-900 group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="bg-neutral-950/90 px-1.5 py-1">
                         <div className="text-[9px] font-semibold text-neutral-200 truncate">
                           {alb.collectionName}
                         </div>
-                        <div className="text-[8px] text-neutral-400 truncate">
-                          {alb.artistName}
+                        <div className="text-[8px] text-neutral-400 truncate flex items-center justify-between gap-1">
+                          <span className="truncate">{alb.artistName}</span>
+                          {alb.releaseType && (
+                            <span className="text-[7.5px] px-1 py-0.5 rounded bg-amber-500/10 text-amber-300 font-mono shrink-0">
+                              {alb.releaseType}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </button>
